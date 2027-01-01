@@ -63,26 +63,26 @@ dev_dependencies:
   mocktail: ^1.0.4
   flutter_launcher_icons: ^0.14.1
   flutter_native_splash: ^2.4.3
-  # Used by tool/generate_icon.dart to programmatically draw the app icon PNG.
+  # Used by flutter_launcher_icons.
   image: ^4.1.0
 
 # ── App icon generation ───────────────────────────────────────────────────────
 # Source SVG: assets/icon/icon.svg  (design reference)
-# PNG output: dart run tool/generate_icon.dart
-# Then:       dart run flutter_launcher_icons
+# The PNGs beside it are renders of the same drawing.
+# Apply: dart run flutter_launcher_icons
 flutter_launcher_icons:
-  android: "launcher_icon"
+  android: true
   ios: true
   image_path: "assets/icon/icon.png"
   min_sdk_android: 21
   remove_alpha_ios: true
-  # Adaptive icon (Android 8+): solid green background + white star foreground
-  adaptive_icon_background: "#1B6B3A"
+  # Adaptive icon (Android 8+): navy background, arch and sun in front
+  adaptive_icon_background: "#14263A"
   adaptive_icon_foreground: "assets/icon/icon_foreground.png"
   web:
     generate: true
     image_path: "assets/icon/icon.png"
-    background_color: "#1B6B3A"
+    background_color: "#14263A"
   windows:
     generate: false
   macos:
@@ -91,28 +91,23 @@ flutter_launcher_icons:
 # ── Native splash screen ──────────────────────────────────────────────────────
 # After running: dart run flutter_native_splash:create
 flutter_native_splash:
-  color: "#1B6B3A"
-  color_dark: "#0D3B1F"
+  color: "#14263A"
+  color_dark: "#14263A"
   image: assets/icons/splash_logo.png
   android: true
   ios: true
   web: false
   fullscreen: false
   android_12:
-    color: "#1B6B3A"
-    color_dark: "#0D3B1F"
+    color: "#14263A"
+    color_dark: "#14263A"
     image: assets/icons/splash_logo.png
-    icon_background_color: "#1B6B3A"
-    icon_background_color_dark: "#0D3B1F"
+    icon_background_color: "#14263A"
+    icon_background_color_dark: "#14263A"
 
 flutter:
   generate: true  # Enables flutter gen-l10n for lib/l10n/*.arb files
   uses-material-design: true
-  assets:
-    - assets/icon/
-    - assets/notifications/
-    - assets/audio/
-    - assets/privacy_policy.md
   fonts:
     - family: Alexandria
       fonts:

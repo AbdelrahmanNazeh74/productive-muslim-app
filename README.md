@@ -6,9 +6,12 @@ A Flutter app that plans your day around the five daily prayers. It works out
 prayer times on the device, then fits work, sleep, meals, Quran and exercise
 into the time between them.
 
-| Today | Schedule | Habits | Analytics |
-|---|---|---|---|
-| <img src="docs/screenshots/timeline.png" width="200" alt="Today screen with the next prayer and daily progress"> | <img src="docs/screenshots/schedule.png" width="200" alt="The day's schedule from Fajr onwards"> | <img src="docs/screenshots/habits.png" width="200" alt="Habit list with streaks"> | <img src="docs/screenshots/analytics.png" width="200" alt="Weekly score and trend chart"> |
+| Afternoon | Sunset | Night, in Arabic | Habits | Insights |
+|---|---|---|---|---|
+| <img src="docs/screenshots/today.png" width="160" alt="Today in the afternoon: the sun on its path between the prayers, and the day's schedule"> | <img src="docs/screenshots/sunset.png" width="160" alt="Today just after Maghrib, with the prayers marked"> | <img src="docs/screenshots/night.png" width="160" alt="Today at night in Arabic, dark theme"> | <img src="docs/screenshots/habits.png" width="160" alt="Prayers and habits with their last two weeks"> | <img src="docs/screenshots/insights.png" width="160" alt="The week's prayers, and the one that needs care"> |
+
+The sky on Today follows the real prayer times where you are: it brightens after
+Fajr, the sun crosses each prayer, and the moon shows the day of the Hijri month.
 
 ## What it does
 
@@ -17,17 +20,28 @@ into the time between them.
   to its own time.
 - **Habits and streaks.** A starter set comes from your profile. An excused day
   pauses a streak instead of breaking it.
-- **Analytics.** Weekly score, trend, per-prayer and per-habit completion, and a
-  monthly heatmap.
+- **Insights.** Which prayer needs care this week, each habit against its own
+  target, the weekly score and a monthly calendar.
 - **Prayer notifications.** A reminder before each prayer and an alert at its
-  time, with a switch per prayer and quiet hours.
+  time, with a switch per prayer and quiet hours. Optional daily reminders for
+  Quran and habits.
+- **English and Arabic.** Every screen in both, right to left in Arabic, in light
+  and dark.
 - **Ramadan mode.** The day is rebuilt around Suhoor, Iftar and Tarawih.
 - **Cloud backup.** Optional Google sign-in saves the profile, habits, streak
   history and settings to Firestore, and restores them on another device.
 - **Android home screen widget** with the next prayer.
 
-Prayer times and all data stay on the device, so the schedule and habits need no
-connection or account.
+## Privacy and security
+
+- A guest needs no account, and their data stays on the device. Prayer times are
+  calculated there too.
+- Location can be replaced by choosing a city.
+- [Firestore rules](firestore.rules) let an account reach only its own backups,
+  check what is written, and allow no edits to a saved backup.
+- An account and all its backups can be deleted in the app.
+- Release builds are shrunk and obfuscated, refuse plain HTTP, and keep the
+  database out of Android's system backup.
 
 ## How it is built
 
@@ -54,6 +68,10 @@ Some places worth reading:
 - [`prayer_notification_planner.dart`](lib/core/services/prayer_notification_planner.dart)
   decides what to schedule, staying under the iOS limit of 64 pending
   notifications.
+- [`sky_painter.dart`](lib/shared/sky/sky_painter.dart) draws the sky, sun, moon
+  and city in code, with no image files. A
+  [test](test/shared/sky/sky_look_test.dart) checks that the headline is readable
+  at every minute of the day.
 - [`isar_local_data_store.dart`](lib/features/backup/data/services/isar_local_data_store.dart)
   restores a backup in one transaction, so a damaged backup never leaves half
   the data behind. Its
@@ -79,16 +97,10 @@ signing and store steps are in [docs](docs).
 
 ## Known limits
 
-- Arabic can be chosen in settings and switches the layout to right-to-left, but
-  the screens still show English text. The strings in `lib/l10n` are not used
-  yet.
-- Dark mode is incomplete: several screens keep light colours.
-- Quran and habit reminder switches are saved, but those reminders are not
-  scheduled yet.
+- Google sign-in, cloud backup and notifications are covered by tests but have
+  not been checked on a physical phone yet.
 - The iOS widget code is in the repository, but its Xcode target has to be
   added by hand.
-- A backup is one Firestore document, which is limited to 1 MiB, so very long
-  streak histories will need splitting.
 
 ## License
 

@@ -30,14 +30,10 @@ class ProductiveMuslimWidgetProvider : AppWidgetProvider() {
 
         val nextPrayerName  = prefs.getString("nextPrayerName",  "—") ?: "—"
         val nextPrayerTime  = prefs.getString("nextPrayerTime",  "—") ?: "—"
-        val timeRemaining   = prefs.getString("timeRemaining",   "—") ?: "—"
-        val currentBlock    = prefs.getString("currentBlockTitle","—") ?: "—"
 
         val views = RemoteViews(context.packageName, R.layout.productive_muslim_widget)
         views.setTextViewText(R.id.tv_next_prayer_name, nextPrayerName)
         views.setTextViewText(R.id.tv_next_prayer_time, nextPrayerTime)
-        views.setTextViewText(R.id.tv_time_remaining,   "in $timeRemaining")
-        views.setTextViewText(R.id.tv_current_block,    currentBlock)
 
         // Tapping anywhere on the widget opens the app
         val launchIntent = Intent(context, MainActivity::class.java)

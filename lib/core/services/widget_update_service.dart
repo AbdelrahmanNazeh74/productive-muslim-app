@@ -1,7 +1,12 @@
+import 'dart:ui' show Locale;
+
 import 'package:home_widget/home_widget.dart';
 
 import '../../features/prayer/domain/entities/prayer_times.dart';
+import '../../features/settings/data/services/settings_service.dart';
 import '../../features/timeline/domain/entities/time_block.dart';
+import '../../l10n/app_localizations.dart';
+import '../../shared/l10n/labels.dart';
 
 /// Writes the next prayer and current timeline block to the home_widget
 /// shared data store, then triggers a native widget redraw on both platforms.
@@ -27,7 +32,8 @@ class WidgetUpdateService {
       final d = buildData(timeline: timeline, prayerTimes: prayerTimes, now: now);
 
       await Future.wait([
-        HomeWidget.saveWidgetData<String>('nextPrayerName', d.nextPrayerName),
+        HomeWidget.saveWidgetData<String>('nextPrayerName',
+            await _inAppLanguage(d.nextPrayerName)),
         HomeWidget.saveWidgetData<String>('nextPrayerTime', d.nextPrayerTime),
         HomeWidget.saveWidgetData<String>('timeRemaining', d.timeRemaining),
         HomeWidget.saveWidgetData<String>('currentBlockTitle', d.currentBlockTitle),
@@ -43,6 +49,15 @@ class WidgetUpdateService {
       // Platform channel unavailable in unit tests or when widget is not
       // installed — silently ignore so app behaviour is unaffected.
     }
+  }
+
+  static Future<String> _inAppLanguage(String title) async {
+    final settings = await SettingsService().load();
+    final l = lookupAppLocalizations(Locale(settings.language));
+    for (final prayer in PrayerName.values) {
+      if (title.startsWith(prayer.label)) return prayerNameIn(l, prayer);
+    }
+    return title;
   }
 
   /// Formats widget display data from domain objects.

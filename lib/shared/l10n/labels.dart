@@ -37,6 +37,15 @@ class DisplayPrefs extends InheritedWidget {
       old.use24Hour != use24Hour || old.showHijri != showHijri;
 }
 
+/// For code that runs without a screen: notifications and the widget.
+String prayerNameIn(AppLocalizations l, PrayerName name) => switch (name) {
+      PrayerName.fajr => l.prayerFajr,
+      PrayerName.dhuhr => l.prayerDhuhr,
+      PrayerName.asr => l.prayerAsr,
+      PrayerName.maghrib => l.prayerMaghrib,
+      PrayerName.isha => l.prayerIsha,
+    };
+
 /// Words, numbers and dates in the language of the screen.
 extension LabelContext on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
@@ -171,13 +180,7 @@ extension LabelContext on BuildContext {
         StreakPauseReason.excused || StreakPauseReason.none => l10n.excuseOther,
       };
 
-  String prayer(PrayerName name) => switch (name) {
-        PrayerName.fajr => l10n.prayerFajr,
-        PrayerName.dhuhr => l10n.prayerDhuhr,
-        PrayerName.asr => l10n.prayerAsr,
-        PrayerName.maghrib => l10n.prayerMaghrib,
-        PrayerName.isha => l10n.prayerIsha,
-      };
+  String prayer(PrayerName name) => prayerNameIn(l10n, name);
 
   /// What to call a block. Saved blocks carry an English title, so the words
   /// come from the block's type; a workout keeps its own name in English.

@@ -4,8 +4,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
 
-import '../../features/prayer/domain/entities/prayer_times.dart';
 import '../../l10n/app_localizations.dart';
+import '../../shared/l10n/labels.dart';
 import 'notification_sound_config.dart';
 import 'prayer_notification_planner.dart';
 
@@ -36,7 +36,7 @@ class PrayerNotificationService {
     tz.initializeTimeZones();
 
     const androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+        AndroidInitializationSettings('ic_notification');
     const iosSettings = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
@@ -80,7 +80,7 @@ class PrayerNotificationService {
 
     for (final n in planned) {
       final slot = n.prayer.index + n.dayIndex * 10;
-      final prayer = _prayerName(l, n.prayer);
+      final prayer = prayerNameIn(l, n.prayer);
       switch (n.kind) {
         case PlannedNotificationKind.buffer:
           await _scheduleNotification(
@@ -128,15 +128,6 @@ class PrayerNotificationService {
     }
   }
 
-  static String _prayerName(AppLocalizations l, PrayerName prayer) =>
-      switch (prayer) {
-        PrayerName.fajr => l.prayerFajr,
-        PrayerName.dhuhr => l.prayerDhuhr,
-        PrayerName.asr => l.prayerAsr,
-        PrayerName.maghrib => l.prayerMaghrib,
-        PrayerName.isha => l.prayerIsha,
-      };
-
   static Future<void> _scheduleNotification({
     required int id,
     required String title,
@@ -158,8 +149,6 @@ class PrayerNotificationService {
       priority: Priority.high,
       playSound: true,
       sound: androidSound,
-      // App icon shown as the large icon in the expanded notification view.
-      largeIcon: const DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
       enableLights: true,
       enableVibration: importance == Importance.max,
       styleInformation: const BigTextStyleInformation(''),
