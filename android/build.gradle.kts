@@ -24,6 +24,18 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// Plugins that still compile against an old Android version (geocoding uses 33)
+// are raised to the app's own, which their newer AndroidX libraries ask for.
+subprojects {
+    plugins.withId("com.android.library") {
+        extensions.configure<com.android.build.api.variant.LibraryAndroidComponentsExtension> {
+            finalizeDsl { library ->
+                if ((library.compileSdk ?: 0) < 36) library.compileSdk = 36
+            }
+        }
+    }
+}
+
 // AGP 8.0+ requires an explicit `namespace` in every Android library module.
 // Older pub packages (e.g. isar_flutter_libs 3.1.0+1) still rely on the
 // `package` attribute in AndroidManifest.xml which is no longer accepted.
