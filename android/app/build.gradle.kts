@@ -64,6 +64,21 @@ android {
         // No code change needed here — Firebase reads SHA-1 from the console, not gradle.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // Crashlytics refuses to start without the id its Gradle plugin adds,
+        // and takes the rest of Firebase down with it. The plugin only runs
+        // where google-services.json exists, so give other builds an empty id.
+        if (!file("google-services.json").exists()) {
+            resValue(
+                "string",
+                "com.google.firebase.crashlytics.mapping_file_id",
+                "00000000000000000000000000000000",
+            )
+        }
+    }
+
+    buildFeatures {
+        resValues = true
     }
 
     buildTypes {

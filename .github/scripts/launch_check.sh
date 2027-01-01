@@ -28,4 +28,9 @@ if grep -qE "Process: $app|>>> $app <<<" "$out/crash.txt"; then
   echo "::error::The app crashed"
   failed=1
 fi
+# Without this id Firebase never starts, and sign-in and backup go quiet.
+if grep -q "Crashlytics build ID is missing" "$out/logcat.txt"; then
+  echo "::error::Firebase did not start"
+  failed=1
+fi
 exit $failed
