@@ -22,6 +22,7 @@ void main() {
     messaging = _MockMessaging();
     when(() => messaging.setAutoInitEnabled(any())).thenAnswer((_) async {});
     when(() => messaging.deleteToken()).thenAnswer((_) async {});
+    when(() => messaging.getToken()).thenAnswer((_) async => 'token');
     when(() => messaging.requestPermission())
         .thenAnswer((_) async => _MockSettings());
     when(() => messaging.subscribeToTopic(any())).thenAnswer((_) async {});
@@ -33,7 +34,7 @@ void main() {
     await push.apply(enabled: true, language: 'ar');
     await push.apply(enabled: true, language: 'ar');
     verify(() => messaging.subscribeToTopic('updates_ar')).called(1);
-    verify(() => messaging.unsubscribeFromTopic('updates_en')).called(1);
+    verifyNever(() => messaging.unsubscribeFromTopic(any()));
   });
 
   test('a new language moves to the other topic', () async {

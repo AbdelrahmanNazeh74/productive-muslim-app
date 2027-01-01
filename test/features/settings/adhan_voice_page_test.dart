@@ -99,6 +99,18 @@ void main() {
     expect(calls.last.method, 'stop');
   });
 
+  testWidgets('the row that leads here is a button of its own', (tester) async {
+    final handle = tester.ensureSemantics();
+    await open(tester, const NotificationsPage());
+    await tester.scrollUntilVisible(find.text('Adhan voice'), 100);
+    expect(
+        tester.getSemantics(find.text('Adhan voice')),
+        isSemantics(
+            label: 'Adhan voice\nAhmed Khalaf', isButton: true,
+            hasTapAction: true));
+    handle.dispose();
+  });
+
   testWidgets('it fits in Arabic with large text', (tester) async {
     await open(tester, const AdhanVoicePage(),
         locale: const Locale('ar'), text: 1.6);

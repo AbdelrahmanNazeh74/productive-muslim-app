@@ -115,6 +115,11 @@ class _RowText extends StatelessWidget {
       );
 }
 
+/// One thing for a screen reader. Without it, a row that is the only button in
+/// its group is read together with the heading.
+Widget _rowButton(Widget child) =>
+    MergeSemantics(child: Semantics(button: true, child: child));
+
 /// Opens something.
 class LinkRow extends StatelessWidget {
   final String title;
@@ -131,7 +136,7 @@ class LinkRow extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => InkWell(
+  Widget build(BuildContext context) => _rowButton(InkWell(
         onTap: onTap,
         child: _RowFrame(
           child: Row(
@@ -146,7 +151,7 @@ class LinkRow extends StatelessWidget {
             ],
           ),
         ),
-      );
+      ));
 }
 
 /// Turns something on or off. The whole row is the target.
@@ -328,7 +333,7 @@ class TimeRow extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => InkWell(
+  Widget build(BuildContext context) => _rowButton(InkWell(
         onTap: () async {
           final picked = await showTimePicker(
             context: context,
@@ -347,7 +352,7 @@ class TimeRow extends StatelessWidget {
             ],
           ),
         ),
-      );
+      ));
 }
 
 /// The seven days, 0 being Monday as in the saved profile. They are laid out

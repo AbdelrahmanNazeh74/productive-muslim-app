@@ -59,10 +59,10 @@ class PushService {
       if (enabled) {
         await _messaging.setAutoInitEnabled(true);
         await _messaging.requestPermission();
-        for (final other in languages) {
-          if (other != language) {
-            await _messaging.unsubscribeFromTopic(topicFor(other));
-          }
+        await _messaging.getToken();
+        // Only a topic that was joined can be left: Firebase refuses the rest.
+        if (languages.contains(applied)) {
+          await _messaging.unsubscribeFromTopic(topicFor(applied!));
         }
         await _messaging.subscribeToTopic(topicFor(language));
       } else {
