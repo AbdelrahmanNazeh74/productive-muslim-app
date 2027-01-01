@@ -27,10 +27,10 @@ enum AdhanVoice {
 
   /// How long each recording is, in seconds.
   static const Map<String, int> lengths = {
-    'adhan_khalaf_1': 140,
-    'adhan_khalaf_2': 132,
+    'adhan_khalaf_1': 141,
+    'adhan_khalaf_2': 88,
     'adhan_aaqib': 84,
-    'adhan_asim': 220,
+    'adhan_asim': 195,
     fajrSound: 99,
   };
 

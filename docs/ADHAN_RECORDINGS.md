@@ -14,7 +14,13 @@ muezzins and of the Haram are not openly licensed.
 | `adhan_asim.ogg` | Asim Javed | CC0 | [Internet Archive](https://archive.org/details/icr-friday-prayer-1st-adhan-17th-may-2024-9th-dhul-qadah-1445-by-asim-javed) |
 
 Changes made: converted to mono Ogg Vorbis, volume evened out, silence at the
-ends trimmed, short fades added.
+ends trimmed, short fades added. `Developer_Athan-2.mp3` starts a second adhan
+after the first one ends, and Asim Javed's recording goes on with a dua and an
+announcement; both are cut where the adhan ends.
+
+Each file's wording was checked phrase by phrase with speech recognition: every
+phrase is there and in order, and only the Fajr one has "prayer is better than
+sleep". Do the same for any new recording.
 
 Android plays them as notification sounds. iPhone limits a notification sound
 to 30 seconds, so it uses the phone's own sound.
