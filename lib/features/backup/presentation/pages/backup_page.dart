@@ -100,17 +100,7 @@ class _BackupPageState extends State<BackupPage> {
 
   void _onBackupNow(BuildContext context, AuthState authState) {
     if (authState is! AuthAuthenticated) return;
-    // Build a minimal snapshot — in production, gather from Isar.
-    final snapshot = BackupSnapshot(
-      userId: authState.user.id,
-      createdAt: DateTime.now(),
-      appVersion: '1.0.0',
-      userProfile: const {},
-      habits: const [],
-      streakRecords: const [],
-      settings: const {},
-    );
-    context.read<BackupBloc>().add(BackupRequested(snapshot));
+    context.read<BackupBloc>().add(const BackupRequested());
   }
 
   void _onRestore(BuildContext context, BackupMetadata metadata) {

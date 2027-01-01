@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -425,6 +427,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
         );
       },
       (savedProfile) {
+        unawaited(AppDependencies.refreshPrayerNotifications());
         // Recalculate today's timeline with the updated profile
         if (context.mounted) {
           context.read<TimelineBloc>().add(TimelineGenerateRequested(

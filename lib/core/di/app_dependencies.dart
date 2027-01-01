@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:isar/isar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -6,6 +8,7 @@ import 'environment_config.dart';
 import '../../features/auth/domain/usecases/auth_usecases.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/backup/data/repositories/mock_backup_repository_impl.dart';
+import '../../features/backup/data/services/isar_local_data_store.dart';
 import '../../features/backup/domain/repositories/backup_repository.dart';
 import '../../features/backup/domain/usecases/backup_usecases.dart';
 import '../../features/backup/presentation/bloc/backup_bloc.dart';
@@ -20,10 +23,13 @@ import '../../features/onboarding/domain/usecases/onboarding_usecases.dart';
 import '../../features/onboarding/presentation/bloc/onboarding_bloc.dart';
 import '../../features/prayer/data/repositories/prayer_cache_repository_impl.dart';
 import '../../features/prayer/data/repositories/prayer_time_service.dart';
+import '../../features/prayer/domain/entities/prayer_times.dart';
 import '../../features/prayer/domain/repositories/prayer_cache_repository.dart';
 import '../../features/ramadan/domain/usecases/hijri_converter.dart';
 import '../usecases/usecase.dart';
 import '../services/prayer_cache_service.dart';
+import '../services/prayer_notification_planner.dart';
+import '../services/prayer_notification_service.dart';
 import '../../features/ramadan/domain/usecases/ramadan_timeline_generator.dart';
 import '../../features/analytics/data/repositories/analytics_repository_impl.dart';
 import '../../features/analytics/domain/repositories/analytics_repository.dart';
@@ -32,6 +38,7 @@ import '../../features/analytics/presentation/bloc/analytics_bloc.dart';
 import '../../features/ramadan/presentation/bloc/ramadan_bloc.dart';
 import '../../features/settings/data/repositories/settings_repository_impl.dart';
 import '../../features/settings/data/services/settings_service.dart';
+import '../../features/settings/domain/entities/app_settings.dart';
 import '../../features/settings/domain/repositories/settings_repository.dart';
 import '../../features/settings/domain/usecases/settings_usecases.dart';
 import '../../features/settings/presentation/bloc/settings_bloc.dart';
@@ -132,8 +139,11 @@ class AppDependencies {
     // by default; returns FirebaseBackupRepositoryImpl when useFirebase = true.
     backupThrottle = BackupThrottleImpl(prefs);
     backupRepository = EnvironmentConfig.backupRepository();
-    createBackup = CreateBackup(backupRepository);
-    restoreBackup = RestoreBackup(backupRepository);
+    final settingsService = SettingsService();
+    final localDataStore =
+        IsarLocalDataStore(isar: _isar, settings: settingsService);
+    createBackup = CreateBackup(backupRepository, localDataStore);
+    restoreBackup = RestoreBackup(backupRepository, localDataStore);
     listBackups = ListBackups(backupRepository);
 
     // Prayer cache — must be created before PrayerTimeService so the service
@@ -186,7 +196,6 @@ class AppDependencies {
     setEveningReflection = SetEveningReflection(timelineRepository);
 
     // Settings
-    final settingsService = SettingsService();
     settingsRepository = SettingsRepositoryImpl(settingsService);
     loadSettings = LoadSettings(settingsRepository);
     saveSettings = SaveSettings(settingsRepository);
@@ -215,6 +224,43 @@ class AppDependencies {
     getDailyHabitSummary = GetDailyHabitSummary(habitsRepository);
     getWeeklySpiritualScore = GetWeeklySpiritualScore(habitsRepository);
     seedDefaultHabits = SeedDefaultHabits(habitsRepository);
+  }
+
+  // ── Prayer notifications ─────────────────────────────────────────────────────
+
+  /// Re-plans the next few days of prayer notifications from the saved profile
+  /// and settings. Call it on launch, on resume and after either one changes.
+  static Future<void> refreshPrayerNotifications() async {
+    try {
+      final profile = (await getUserProfile(const NoParams()))
+          .fold((_) => null, (p) => p);
+      if (profile == null || !profile.isOnboardingComplete) return;
+      final settings = (await loadSettings(const NoParams()))
+          .fold((_) => AppSettings.defaults, (s) => s);
+      final now = DateTime.now();
+      final days = prayerTimeService
+          .getPrayerTimesRange(
+            profile: profile,
+            startDate: now,
+            days: PrayerNotificationPlanner.daysAhead,
+          )
+          .fold((_) => const <DailyPrayerTimes>[], (d) => d);
+
+      await PrayerNotificationService.schedule(
+        PrayerNotificationPlanner.plan(
+          days: days,
+          profile: profile,
+          settings: settings,
+          now: now,
+        ),
+        bufferMinutes: profile.prayerBufferMinutes,
+      );
+    } catch (e, stack) {
+      // Scheduling must never stop the app, e.g. on a desktop platform that
+      // has no scheduled notifications.
+      log('Could not schedule prayer notifications',
+          name: 'AppDependencies', error: e, stackTrace: stack);
+    }
   }
 
   // ── BLoC Factories ───────────────────────────────────────────────────────────

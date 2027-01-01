@@ -1,0 +1,126 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:productive_muslim/core/services/prayer_notification_planner.dart';
+import 'package:productive_muslim/features/onboarding/domain/entities/user_profile.dart';
+import 'package:productive_muslim/features/prayer/domain/entities/prayer_times.dart';
+import 'package:productive_muslim/features/settings/domain/entities/app_settings.dart';
+
+UserProfile _profile({int buffer = 10}) => UserProfile(
+      name: 'Aisha',
+      gender: 'female',
+      occupationId: 'dev',
+      occupationLabel: 'Developer',
+      occupationType: 'remote',
+      workStartHour: 9,
+      workStartMinute: 0,
+      workEndHour: 17,
+      workEndMinute: 0,
+      workDays: const [0, 1, 2],
+      latitude: 30.0444,
+      longitude: 31.2357,
+      city: 'Cairo',
+      timezone: 'Africa/Cairo',
+      calculationMethod: 'Egyptian',
+      madhab: 'shafi',
+      prayerBufferMinutes: buffer,
+      fitnessActivityIds: const [],
+      gymDays: const [],
+      gymDurationMinutes: 0,
+      preferredGymTime: 'after_asr',
+      targetSleepHours: 7,
+      wakeUpOffsetFromFajrMinutes: -20,
+      dailyQuranPagesGoal: 2,
+      isRamadanMode: false,
+      cycleAwareStreaks: false,
+      createdAt: DateTime(2026),
+      isOnboardingComplete: true,
+    );
+
+DailyPrayerTimes _day(int day) {
+  PrayerTime at(PrayerName name, int hour, int minute) => PrayerTime(
+        name: name,
+        time: DateTime(2026, 7, day, hour, minute),
+        date: DateTime(2026, 7, day),
+      );
+  return DailyPrayerTimes(
+    date: DateTime(2026, 7, day),
+    fajr: at(PrayerName.fajr, 4, 20),
+    sunrise: at(PrayerName.fajr, 6, 0),
+    dhuhr: at(PrayerName.dhuhr, 13, 0),
+    asr: at(PrayerName.asr, 16, 35),
+    maghrib: at(PrayerName.maghrib, 20, 0),
+    isha: at(PrayerName.isha, 21, 55),
+  );
+}
+
+List<PlannedNotification> _plan({
+  int days = 1,
+  int buffer = 10,
+  AppSettings settings = AppSettings.defaults,
+  DateTime? now,
+}) =>
+    PrayerNotificationPlanner.plan(
+      days: [for (var d = 1; d <= days; d++) _day(d)],
+      profile: _profile(buffer: buffer),
+      settings: settings,
+      now: now ?? DateTime(2026, 7, 1),
+    );
+
+void main() {
+  test('each prayer gets a reminder and an alert', () {
+    final plan = _plan();
+    expect(plan, hasLength(10));
+    expect(plan.first.kind, PlannedNotificationKind.buffer);
+    expect(plan.first.time, DateTime(2026, 7, 1, 4, 10));
+    expect(plan[1].time, DateTime(2026, 7, 1, 4, 20));
+  });
+
+  test('no reminders when the lead time is zero', () {
+    final plan = _plan(buffer: 0);
+    expect(plan, hasLength(5));
+    expect(plan.every((n) => n.kind == PlannedNotificationKind.adhan), isTrue);
+  });
+
+  test('skips what has already passed', () {
+    // 16:30 is between the Asr reminder and Asr itself.
+    final plan = _plan(now: DateTime(2026, 7, 1, 16, 30));
+    expect(plan.first.prayer, PrayerName.asr);
+    expect(plan.first.kind, PlannedNotificationKind.adhan);
+    expect(plan, hasLength(5));
+  });
+
+  test('respects the switch for each prayer', () {
+    final plan = _plan(settings: const AppSettings(asrNotification: false));
+    expect(plan.any((n) => n.prayer == PrayerName.asr), isFalse);
+    expect(plan, hasLength(8));
+  });
+
+  test('quiet hours across midnight silence Fajr and late Isha', () {
+    final plan = _plan(
+      settings: const AppSettings(
+        quietHoursEnabled: true,
+        quietHoursStartHour: 21,
+        quietHoursStartMinute: 50,
+      ),
+    );
+    expect(plan.any((n) => n.prayer == PrayerName.fajr), isFalse);
+    // The reminder at 21:45 is before the window, the alert at 21:55 is in it.
+    final isha = plan.where((n) => n.prayer == PrayerName.isha);
+    expect(isha.single.kind, PlannedNotificationKind.buffer);
+  });
+
+  test('quiet hours within one day', () {
+    final plan = _plan(
+      settings: const AppSettings(
+        quietHoursEnabled: true,
+        quietHoursStartHour: 12,
+        quietHoursEndHour: 15,
+      ),
+    );
+    expect(plan.any((n) => n.prayer == PrayerName.dhuhr), isFalse);
+    expect(plan, hasLength(8));
+  });
+
+  test('stays under the iOS limit of 64 pending notifications', () {
+    expect(_plan(days: 30).length, lessThanOrEqualTo(64));
+  });
+}

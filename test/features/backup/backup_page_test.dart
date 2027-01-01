@@ -46,22 +46,12 @@ Widget _buildPage(MockAuthBloc authBloc, MockBackupBloc backupBloc) {
   );
 }
 
-final _dummySnapshot = BackupSnapshot(
-  userId: 'dummy',
-  createdAt: DateTime(2025),
-  appVersion: '1.0.0',
-  userProfile: const {},
-  habits: const [],
-  streakRecords: const [],
-  settings: const {},
-);
-
 void main() {
   setUpAll(() {
     // BackupPage calls add() in initState — register fallback values so mocktail
     // can match any BackupEvent without throwing a TypeError.
     registerFallbackValue(const BackupListRequested('dummy'));
-    registerFallbackValue(BackupRequested(_dummySnapshot));
+    registerFallbackValue(const BackupRequested());
     registerFallbackValue(const RestoreRequested('dummy'));
   });
 

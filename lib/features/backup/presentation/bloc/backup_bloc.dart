@@ -18,18 +18,12 @@ abstract class BackupEvent extends Equatable {
 
 // Manual backup triggered by user.
 class BackupRequested extends BackupEvent {
-  final BackupSnapshot snapshot;
-  const BackupRequested(this.snapshot);
-  @override
-  List<Object?> get props => [snapshot];
+  const BackupRequested();
 }
 
 // Auto-backup triggered when app goes to background — respects throttle.
 class BackupAutoRequested extends BackupEvent {
-  final BackupSnapshot snapshot;
-  const BackupAutoRequested(this.snapshot);
-  @override
-  List<Object?> get props => [snapshot];
+  const BackupAutoRequested();
 }
 
 class RestoreRequested extends BackupEvent {
@@ -44,13 +38,6 @@ class BackupListRequested extends BackupEvent {
   const BackupListRequested(this.userId);
   @override
   List<Object?> get props => [userId];
-}
-
-class BackupDeleteRequested extends BackupEvent {
-  final String backupId;
-  const BackupDeleteRequested(this.backupId);
-  @override
-  List<Object?> get props => [backupId];
 }
 
 // ─── STATES ───────────────────────────────────────────────────────────────────
@@ -118,7 +105,6 @@ class BackupBloc extends Bloc<BackupEvent, BackupState> {
     on<BackupAutoRequested>(_onBackupAutoRequested);
     on<RestoreRequested>(_onRestoreRequested);
     on<BackupListRequested>(_onListRequested);
-    on<BackupDeleteRequested>(_onDeleteRequested);
   }
 
   Future<void> _onBackupRequested(
@@ -135,7 +121,7 @@ class BackupBloc extends Bloc<BackupEvent, BackupState> {
 
     emit(const BackupInProgress());
     final result = await _createBackup(
-        CreateBackupParams(snapshot: event.snapshot));
+        CreateBackupParams(userId: user.id));
     if (result.isLeft()) {
       result.fold(
           (f) => emit(BackupError(f.message)), (_) => null);
@@ -171,7 +157,7 @@ class BackupBloc extends Bloc<BackupEvent, BackupState> {
 
     emit(const BackupInProgress());
     final result = await _createBackup(
-        CreateBackupParams(snapshot: event.snapshot));
+        CreateBackupParams(userId: user.id));
     if (result.isLeft()) {
       result.fold((f) {
         log('Auto-backup failed: ${f.message}', name: 'BackupBloc');
@@ -220,27 +206,6 @@ class BackupBloc extends Bloc<BackupEvent, BackupState> {
     emit(const BackupInProgress());
     final result = await _listBackups(ListBackupsParams(userId: event.userId));
     result.fold(
-      (f) => emit(BackupError(f.message)),
-      (backups) => emit(BackupLoaded(
-          backups: backups, lastBackupAt: _throttle.lastBackupAt)),
-    );
-  }
-
-  Future<void> _onDeleteRequested(
-    BackupDeleteRequested event,
-    Emitter<BackupState> emit,
-  ) async {
-    // Fire-and-forget delete; refresh list from current state.
-    final currentState = state;
-    final userId = currentState is BackupLoaded && currentState.backups.isNotEmpty
-        ? currentState.backups.first.userId
-        : '';
-    if (userId.isEmpty) return;
-
-    emit(const BackupInProgress());
-    // Refresh list regardless of delete result.
-    final listResult = await _listBackups(ListBackupsParams(userId: userId));
-    listResult.fold(
       (f) => emit(BackupError(f.message)),
       (backups) => emit(BackupLoaded(
           backups: backups, lastBackupAt: _throttle.lastBackupAt)),

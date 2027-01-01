@@ -41,15 +41,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const BackupListRequested('dummy'));
-    registerFallbackValue(BackupRequested(BackupSnapshot(
-      userId: 'dummy',
-      createdAt: DateTime(2025),
-      appVersion: '1.0.0',
-      userProfile: const {},
-      habits: const [],
-      streakRecords: const [],
-      settings: const {},
-    )));
+    registerFallbackValue(const BackupRequested());
     registerFallbackValue(const RestoreRequested('dummy'));
   });
 

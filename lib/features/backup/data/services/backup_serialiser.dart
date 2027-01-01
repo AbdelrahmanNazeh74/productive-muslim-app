@@ -164,6 +164,7 @@ class BackupSerialiser {
         'themeMode': s.themeMode,
         'showHijriDate': s.showHijriDate,
         'show24HourTime': s.show24HourTime,
+        'language': s.language,
       };
 
   static AppSettings settingsFromJson(Map<String, dynamic> m) => AppSettings(
@@ -182,5 +183,6 @@ class BackupSerialiser {
         themeMode: m['themeMode'] as String? ?? 'system',
         showHijriDate: m['showHijriDate'] as bool? ?? true,
         show24HourTime: m['show24HourTime'] as bool? ?? false,
+        language: m['language'] as String? ?? 'en',
       );
 }

@@ -5,8 +5,8 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
 
 import '../../features/prayer/domain/entities/prayer_times.dart';
-import '../../features/onboarding/domain/entities/user_profile.dart';
 import 'notification_sound_config.dart';
+import 'prayer_notification_planner.dart';
 
 /// Schedules prayer adhan notifications using flutter_local_notifications.
 ///
@@ -46,7 +46,12 @@ class PrayerNotificationService {
     );
 
     await _plugin.initialize(
-      const InitializationSettings(android: androidSettings, iOS: iosSettings),
+      const InitializationSettings(
+        android: androidSettings,
+        iOS: iosSettings,
+        macOS: iosSettings,
+        linux: LinuxInitializationSettings(defaultActionName: 'Open'),
+      ),
       onDidReceiveNotificationResponse: _onNotificationTapped,
     );
 
@@ -64,13 +69,14 @@ class PrayerNotificationService {
   }
 
   static List<AndroidNotificationChannel> _arabicChannels() => [
-    const AndroidNotificationChannel(
+    AndroidNotificationChannel(
       'prayer_adhan',
       'أوقات الصلاة',
       description: 'تنبيهات الأذان في وقت الصلاة',
       importance: Importance.max,
       playSound: true,
-      sound: RawResourceAndroidNotificationSound('adhan'),
+      sound: NotificationSoundConfig.androidSound(
+          NotificationSoundType.adhan),
       enableLights: true,
       enableVibration: true,
       showBadge: true,
@@ -98,13 +104,14 @@ class PrayerNotificationService {
       importance: Importance.defaultImportance,
       showBadge: false,
     ),
-    const AndroidNotificationChannel(
+    AndroidNotificationChannel(
       'iftar_adhan',
       'وقت الإفطار',
       description: 'أذان الإفطار عند المغرب في رمضان',
       importance: Importance.max,
       playSound: true,
-      sound: RawResourceAndroidNotificationSound('iftar_adhan'),
+      sound: NotificationSoundConfig.androidSound(
+          NotificationSoundType.iftarAdhan),
       enableLights: true,
       enableVibration: true,
       showBadge: true,
@@ -118,56 +125,53 @@ class PrayerNotificationService {
     ),
   ];
 
-  /// Schedule all prayer notifications for the supplied days.
-  static Future<void> schedulePrayerNotifications({
-    required UserProfile profile,
-    required List<DailyPrayerTimes> upcomingPrayerTimes,
+  /// Replaces every scheduled prayer notification with [planned].
+  static Future<void> schedule(
+    List<PlannedNotification> planned, {
+    required int bufferMinutes,
   }) async {
     await initialize();
     await cancelAllPrayerNotifications();
+    if (planned.isEmpty) return;
 
-    for (int dayIndex = 0; dayIndex < upcomingPrayerTimes.length; dayIndex++) {
-      await _scheduleForDay(upcomingPrayerTimes[dayIndex], profile, dayIndex);
-    }
-  }
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    // Android 13+ asks the user; older versions return at once.
+    await android?.requestNotificationsPermission();
+    // Android 14+ withholds exact alarms unless the user grants them, and
+    // scheduling one without the grant throws.
+    final exact = await android?.canScheduleExactNotifications() ?? true;
+    final mode = exact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
 
-  static Future<void> _scheduleForDay(
-      DailyPrayerTimes day, UserProfile profile, int dayIndex) async {
-    for (int i = 0; i < day.ordered.length; i++) {
-      final prayer = day.ordered[i];
-      final now = DateTime.now();
-
-      if (prayer.time.isBefore(now)) continue;
-
-      // ── Buffer notification ───────────────────────────────────────────────
-      if (profile.prayerBufferMinutes > 0) {
-        final bufferTime = prayer.bufferStart(profile.prayerBufferMinutes);
-        if (bufferTime.isAfter(now)) {
+    for (final n in planned) {
+      final slot = n.prayer.index + n.dayIndex * 10;
+      switch (n.kind) {
+        case PlannedNotificationKind.buffer:
           await _scheduleNotification(
-            id: _bufferBaseId + i + (dayIndex * 10),
-            title: '${prayer.name.emoji} ${prayer.name.label} soon',
-            body:
-                '${prayer.name.label} in ${profile.prayerBufferMinutes} min — time to make Wudu',
-            scheduledTime: bufferTime,
+            id: _bufferBaseId + slot,
+            title: '${n.prayer.emoji} ${n.prayer.label} soon',
+            body: '${n.prayer.label} in $bufferMinutes min — '
+                'time to make Wudu',
+            scheduledTime: n.time,
             channelId: NotificationChannels.prayerBuffer.id,
             channelName: NotificationChannels.prayerBuffer.name,
-            importance: Importance.high,
-            soundType: NotificationSoundType.generalReminder,
+            scheduleMode: mode,
           );
-        }
+        case PlannedNotificationKind.adhan:
+          await _scheduleNotification(
+            id: _prayerBaseId + slot,
+            title: '${n.prayer.emoji} ${n.prayer.label} — Allahu Akbar',
+            body: _adhanMessage(n.prayer),
+            scheduledTime: n.time,
+            channelId: NotificationChannels.prayerAdhan.id,
+            channelName: NotificationChannels.prayerAdhan.name,
+            importance: Importance.max,
+            soundType: NotificationSoundType.adhan,
+            scheduleMode: mode,
+          );
       }
-
-      // ── Adhan notification ────────────────────────────────────────────────
-      await _scheduleNotification(
-        id: _prayerBaseId + i + (dayIndex * 10),
-        title: '${prayer.name.emoji} ${prayer.name.label} — Allahu Akbar',
-        body: _adhanMessage(prayer.name),
-        scheduledTime: prayer.time,
-        channelId: NotificationChannels.prayerAdhan.id,
-        channelName: NotificationChannels.prayerAdhan.name,
-        importance: Importance.max,
-        soundType: NotificationSoundType.adhan,
-      );
     }
   }
 
@@ -178,6 +182,7 @@ class PrayerNotificationService {
     required DateTime scheduledTime,
     required String channelId,
     required String channelName,
+    required AndroidScheduleMode scheduleMode,
     Importance importance = Importance.high,
     NotificationSoundType soundType = NotificationSoundType.generalReminder,
   }) async {
@@ -212,7 +217,7 @@ class PrayerNotificationService {
       body,
       tzTime,
       NotificationDetails(android: androidDetails, iOS: iosDetails),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      androidScheduleMode: scheduleMode,
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
     );

@@ -3,7 +3,7 @@ import 'package:productive_muslim/features/backup/data/services/backup_serialise
 import 'package:productive_muslim/features/settings/domain/entities/app_settings.dart';
 
 void main() {
-  // ── AppSettings — all 15 fields verified individually ───────────────────────
+  // ── AppSettings — all 16 fields verified individually ───────────────────────
 
   group('BackupSerialiser — AppSettings individual fields', () {
     test('fajrNotification roundtrip (false)', () {
@@ -120,9 +120,9 @@ void main() {
       expect(out.show24HourTime, isFalse);
     });
 
-    test('settingsToJson produces exactly 15 keys', () {
+    test('settingsToJson produces exactly 16 keys', () {
       final map = BackupSerialiser.settingsToJson(const AppSettings());
-      expect(map.keys.length, 15);
+      expect(map.keys.length, 16);
     });
   });
 }

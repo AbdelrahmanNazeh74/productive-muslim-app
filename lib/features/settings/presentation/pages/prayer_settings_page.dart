@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../../shared/theme/app_theme.dart';
@@ -228,6 +230,7 @@ class _PrayerSettingsPageState extends State<PrayerSettingsPage> {
         );
       },
       (saved) {
+        unawaited(AppDependencies.refreshPrayerNotifications());
         if (context.mounted) {
           context.read<TimelineBloc>().add(TimelineGenerateRequested(
                 profile: saved,

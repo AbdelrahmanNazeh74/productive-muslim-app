@@ -47,7 +47,9 @@ class NotificationChannels {
     description: 'Prayer adhan alerts at the exact prayer time',
     importance: Importance.max,
     playSound: true,
-    sound: RawResourceAndroidNotificationSound('adhan'),
+    sound: NotificationSoundConfig.kSoundFilesPresent
+        ? RawResourceAndroidNotificationSound('adhan')
+        : null,
     enableLights: true,
     enableVibration: true,
     showBadge: true,
@@ -85,7 +87,9 @@ class NotificationChannels {
     description: 'Iftar adhan alert at Maghrib during Ramadan',
     importance: Importance.max,
     playSound: true,
-    sound: RawResourceAndroidNotificationSound('iftar_adhan'),
+    sound: NotificationSoundConfig.kSoundFilesPresent
+        ? RawResourceAndroidNotificationSound('iftar_adhan')
+        : null,
     enableLights: true,
     enableVibration: true,
     showBadge: true,

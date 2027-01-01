@@ -40,6 +40,9 @@ class BackupSnapshot extends Equatable {
     required this.settings,
   });
 
+  /// True when there is no profile, which every set-up device has.
+  bool get isEmpty => userProfile.isEmpty;
+
   String get id => '${userId}_${createdAt.millisecondsSinceEpoch}';
 
   BackupMetadata get metadata => BackupMetadata(

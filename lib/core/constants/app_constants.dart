@@ -1,3 +1,10 @@
+class AppConstants {
+  AppConstants._();
+
+  /// Keep in step with `version` in pubspec.yaml.
+  static const String appVersion = '1.0.0';
+}
+
 // ─── OCCUPATION CONSTANTS ────────────────────────────────────────────────────
 class OccupationConstants {
   OccupationConstants._();

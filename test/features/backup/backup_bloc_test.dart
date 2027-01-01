@@ -75,7 +75,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const NoParams());
-    registerFallbackValue(CreateBackupParams(snapshot: _snapshot()));
+    registerFallbackValue(const CreateBackupParams(userId: 'user_001'));
     registerFallbackValue(const RestoreBackupParams(backupId: 'id'));
     registerFallbackValue(const ListBackupsParams(userId: 'user_001'));
   });
@@ -121,7 +121,7 @@ void main() {
       when(() => mockList(any()))
           .thenAnswer((_) async => Right([_meta()]));
     },
-    act: (b) => b.add(BackupRequested(_snapshot())),
+    act: (b) => b.add(const BackupRequested()),
     expect: () => [
       const BackupInProgress(),
       BackupLoaded(backups: [_meta()], lastBackupAt: null),
@@ -147,7 +147,7 @@ void main() {
       when(() => mockCreate(any())).thenAnswer(
           (_) async => const Left(BackupFailure('disk full')));
     },
-    act: (b) => b.add(BackupRequested(_snapshot())),
+    act: (b) => b.add(const BackupRequested()),
     expect: () =>
         [const BackupInProgress(), const BackupError('disk full')],
     verify: (_) =>
@@ -165,7 +165,7 @@ void main() {
         throttle: mockThrottle),
     setUp: () => when(() => mockGetUser(any()))
         .thenAnswer((_) async => const Right(_guestUser)),
-    act: (b) => b.add(BackupRequested(_snapshot())),
+    act: (b) => b.add(const BackupRequested()),
     expect: () => [
       const BackupError('Sign in to enable cloud backup'),
     ],
@@ -294,7 +294,7 @@ void main() {
         throttle: mockThrottle),
     setUp: () => when(() => mockGetUser(any()))
         .thenAnswer((_) async => const Right(_guestUser)),
-    act: (b) => b.add(BackupAutoRequested(_snapshot())),
+    act: (b) => b.add(const BackupAutoRequested()),
     expect: () => [],
     verify: (_) => verifyNever(() => mockCreate(any())),
   );
@@ -313,7 +313,7 @@ void main() {
           .thenAnswer((_) async => const Right(_authUser));
       when(() => mockThrottle.shouldBackup).thenReturn(false);
     },
-    act: (b) => b.add(BackupAutoRequested(_snapshot())),
+    act: (b) => b.add(const BackupAutoRequested()),
     expect: () => [],
     verify: (_) => verifyNever(() => mockCreate(any())),
   );
@@ -336,7 +336,7 @@ void main() {
       when(() => mockList(any()))
           .thenAnswer((_) async => Right([_meta()]));
     },
-    act: (b) => b.add(BackupAutoRequested(_snapshot())),
+    act: (b) => b.add(const BackupAutoRequested()),
     expect: () => [
       const BackupInProgress(),
       BackupLoaded(backups: [_meta()], lastBackupAt: null),
@@ -364,7 +364,7 @@ void main() {
       when(() => mockList(any()))
           .thenAnswer((_) async => const Right([]));
     },
-    act: (b) => b.add(BackupAutoRequested(_snapshot())),
+    act: (b) => b.add(const BackupAutoRequested()),
     verify: (_) => verify(() => mockThrottle.recordBackup()).called(1),
   );
 

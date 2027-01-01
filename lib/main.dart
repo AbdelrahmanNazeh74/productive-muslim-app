@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -10,14 +11,13 @@ import 'core/di/environment_config.dart';
 import 'l10n/app_localizations.dart';
 import 'core/navigation/app_router.dart';
 import 'core/services/isar_service.dart';
-import 'core/services/prayer_notification_service.dart';
 import 'core/usecases/usecase.dart';
 import 'features/auth/domain/entities/auth_user.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
-import 'features/backup/domain/entities/backup_snapshot.dart';
 import 'features/backup/presentation/bloc/backup_bloc.dart';
 import 'features/habits/domain/usecases/habit_usecases.dart';
 import 'features/onboarding/domain/entities/user_profile.dart';
+import 'features/onboarding/presentation/bloc/onboarding_bloc.dart';
 import 'features/settings/presentation/bloc/settings_bloc.dart';
 import 'shared/theme/app_theme.dart';
 
@@ -46,13 +46,10 @@ void main() async {
 
   final isar = await IsarService.instance;
   await AppDependencies.init(isar);
-  await PrayerNotificationService.initialize();
 
   // Check onboarding + seed habits
-  final profileResult =
-      await AppDependencies.getUserProfile(const NoParams());
-  final existingProfile =
-      profileResult.fold((_) => null, (p) => p);
+  final profileResult = await AppDependencies.getUserProfile(const NoParams());
+  final existingProfile = profileResult.fold((_) => null, (p) => p);
 
   if (existingProfile != null && existingProfile.isOnboardingComplete) {
     await AppDependencies.seedDefaultHabits(
@@ -68,28 +65,27 @@ void main() async {
   }
 
   // Check auth state — auto-guest existing users who have no auth stored
-  final authResult =
-      await AppDependencies.getCurrentAuthUser(const NoParams());
+  final authResult = await AppDependencies.getCurrentAuthUser(const NoParams());
   AuthUser? authUser = authResult.fold((_) => null, (u) => u);
 
   if (existingProfile != null &&
       existingProfile.isOnboardingComplete &&
       authUser == null) {
-    final guestResult =
-        await AppDependencies.signInAsGuest(const NoParams());
+    final guestResult = await AppDependencies.signInAsGuest(const NoParams());
     authUser = guestResult.fold((_) => null, (u) => u);
   }
 
   // Pre-load settings so the first frame uses the correct theme/locale
   // instead of the ThemeMode.system flash.
-  final settingsResult =
-      await AppDependencies.loadSettings(const NoParams());
+  final settingsResult = await AppDependencies.loadSettings(const NoParams());
   String initialThemeMode = 'system';
   String initialLanguage = 'en';
   settingsResult.fold((_) {}, (s) {
     initialThemeMode = s.themeMode;
     initialLanguage = s.language;
   });
+
+  unawaited(AppDependencies.refreshPrayerNotifications());
 
   runApp(ProductiveMuslimApp(
     existingProfile: existingProfile,
@@ -132,6 +128,7 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
     with WidgetsBindingObserver {
   late final AuthBloc _authBloc;
   late final BackupBloc _backupBloc;
+  Timer? _notificationTimer;
 
   @override
   void initState() {
@@ -142,8 +139,17 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
     _backupBloc = AppDependencies.createBackupBloc();
   }
 
+  /// Waits for a burst of changes to settle, and for the settings to be saved.
+  void _refreshNotificationsSoon() {
+    _notificationTimer?.cancel();
+    _notificationTimer = Timer(const Duration(seconds: 1), () {
+      unawaited(AppDependencies.refreshPrayerNotifications());
+    });
+  }
+
   @override
   void dispose() {
+    _notificationTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _authBloc.close();
     _backupBloc.close();
@@ -152,18 +158,14 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Keeps the rolling window full for people who open the app daily.
+      unawaited(AppDependencies.refreshPrayerNotifications());
+    }
     if (state == AppLifecycleState.paused) {
       final authState = _authBloc.state;
       if (authState is AuthAuthenticated && !authState.user.isAnonymous) {
-        _backupBloc.add(BackupAutoRequested(BackupSnapshot(
-          userId: authState.user.id,
-          createdAt: DateTime.now(),
-          appVersion: '1.0.0',
-          userProfile: const {},
-          habits: const [],
-          streakRecords: const [],
-          settings: const {},
-        )));
+        _backupBloc.add(const BackupAutoRequested());
       }
     }
   }
@@ -189,36 +191,53 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
             ..add(const SettingsLoadRequested()),
         ),
       ],
-      child: BlocBuilder<SettingsBloc, SettingsState>(
-        buildWhen: (prev, curr) {
-          if (prev is SettingsLoaded && curr is SettingsLoaded) {
-            return prev.settings.themeMode != curr.settings.themeMode ||
-                prev.settings.language != curr.settings.language;
-          }
-          return curr is SettingsLoaded;
-        },
-        builder: (context, settingsState) {
-          final themeMode = settingsState is SettingsLoaded
-              ? _parseThemeMode(settingsState.settings.themeMode)
-              : _parseThemeMode(widget.initialThemeMode);
-          final locale = settingsState is SettingsLoaded
-              ? Locale(settingsState.settings.language)
-              : Locale(widget.initialLanguage);
-          return MaterialApp.router(
-            title: 'Productive Muslim',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.light,
-            darkTheme: AppTheme.dark,
-            themeMode: themeMode,
-            locale: locale,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: const [
-              Locale('en'),
-              Locale('ar'),
-            ],
-            routerConfig: router,
-          );
-        },
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<SettingsBloc, SettingsState>(
+            listenWhen: (prev, curr) =>
+                prev is SettingsLoaded &&
+                curr is SettingsLoaded &&
+                prev.settings != curr.settings,
+            listener: (_, __) => _refreshNotificationsSoon(),
+          ),
+          BlocListener<OnboardingBloc, OnboardingState>(
+            listenWhen: (prev, curr) =>
+                prev.status != curr.status &&
+                curr.status == OnboardingStatus.success,
+            listener: (_, __) => _refreshNotificationsSoon(),
+          ),
+        ],
+        child: BlocBuilder<SettingsBloc, SettingsState>(
+          buildWhen: (prev, curr) {
+            if (prev is SettingsLoaded && curr is SettingsLoaded) {
+              return prev.settings.themeMode != curr.settings.themeMode ||
+                  prev.settings.language != curr.settings.language;
+            }
+            return curr is SettingsLoaded;
+          },
+          builder: (context, settingsState) {
+            final themeMode = settingsState is SettingsLoaded
+                ? _parseThemeMode(settingsState.settings.themeMode)
+                : _parseThemeMode(widget.initialThemeMode);
+            final locale = settingsState is SettingsLoaded
+                ? Locale(settingsState.settings.language)
+                : Locale(widget.initialLanguage);
+            return MaterialApp.router(
+              title: 'Productive Muslim',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.light,
+              darkTheme: AppTheme.dark,
+              themeMode: themeMode,
+              locale: locale,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: const [
+                Locale('en'),
+                Locale('ar'),
+              ],
+              routerConfig: router,
+            );
+          },
+        ),
       ),
     );
   }
