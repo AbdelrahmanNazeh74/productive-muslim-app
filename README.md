@@ -1,136 +1,95 @@
 # Productive Muslim
 
-**A Flutter productivity app for Muslims who want to build a structured daily life anchored around the five daily prayers.**
+[![CI](https://github.com/AbdelrahmanNazeh74/productive-muslim-app/actions/workflows/ci.yml/badge.svg)](https://github.com/AbdelrahmanNazeh74/productive-muslim-app/actions/workflows/ci.yml)
 
-![Tests](https://img.shields.io/badge/tests-535%20passing-brightgreen)
-![Analyze](https://img.shields.io/badge/flutter%20analyze-0%20issues-brightgreen)
-![Flutter](https://img.shields.io/badge/Flutter-3.22%2B-blue)
-![Firebase](https://img.shields.io/badge/Firebase-active-orange)
-![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS-lightgrey)
-![License](https://img.shields.io/badge/license-MIT-green)
+A Flutter app that plans your day around the five daily prayers. It works out
+prayer times on the device, then fits work, sleep, meals, Quran and exercise
+into the time between them.
 
----
+| Today | Schedule | Habits | Analytics |
+|---|---|---|---|
+| <img src="docs/screenshots/timeline.png" width="200" alt="Today screen with the next prayer and daily progress"> | <img src="docs/screenshots/schedule.png" width="200" alt="The day's schedule from Fajr onwards"> | <img src="docs/screenshots/habits.png" width="200" alt="Habit list with streaks"> | <img src="docs/screenshots/analytics.png" width="200" alt="Weekly score and trend chart"> |
 
-## Features
+## What it does
 
-- **Prayer-anchored scheduling** — generates a complete daily timeline with Deep Work blocks, Quran time, and meals scheduled around the five prayers using offline adhan calculation (no API key required)
-- **Habit streaks** — 12–15 personalised habits seeded from your profile; streak counting with excused-day support (travel, illness, menstrual cycle) and personal-best celebrations
-- **Weekly Spiritual Score** — weighted composite of prayer rate (50%), Quran (20%), general habits (20%), and fitness (10%)
-- **Ramadan mode** — separate scheduling engine with Suhoor, Iftar, Tarawih, and extended Qiyam al-Layl on the Last Ten Nights; activates automatically when the Hijri month is Ramadan
-- **Analytics dashboard** — weekly score line chart, per-prayer bar chart, habit completion bars, monthly heatmap calendar, habit leaderboard; periods: this week / this month / last 3 months
-- **Home screen widget** — next prayer name, countdown, and current block title on Android (AppWidget) and iOS (WidgetKit)
-- **Prayer notifications** — configurable lead time per prayer, quiet hours window, powered by `flutter_local_notifications`
-- **Full settings suite** — prayer calculation method (10 options), Hanafi/Shafi madhab, work schedule, sleep goals, Quran pages target, notification config, light/dark/system theme
-- **Responsive layout** — two-column tablet layout at ≥768dp; four breakpoints (small / medium / large / tablet)
-- **Google Sign-In + Cloud Backup** — Firebase Auth (Google + anonymous) and Firestore backup with offline persistence; gracefully falls back to local-only mode if Firebase is unavailable
-- **Fully offline-first** — all features work without internet; prayer times computed on-device, data stored in local Isar database
+- **Daily schedule.** Prayers and sleep are fixed, work is split around any
+  prayer inside working hours, and everything else goes in the free gap closest
+  to its own time.
+- **Habits and streaks.** A starter set comes from your profile. An excused day
+  pauses a streak instead of breaking it.
+- **Analytics.** Weekly score, trend, per-prayer and per-habit completion, and a
+  monthly heatmap.
+- **Prayer notifications.** A reminder before each prayer and an alert at its
+  time, with a switch per prayer and quiet hours.
+- **Ramadan mode.** The day is rebuilt around Suhoor, Iftar and Tarawih.
+- **Cloud backup.** Optional Google sign-in saves the profile, habits, streak
+  history and settings to Firestore, and restores them on another device.
+- **Android home screen widget** with the next prayer.
 
----
+Prayer times and all data stay on the device, so the schedule and habits need no
+connection or account.
 
-## Tech Stack
+## How it is built
 
-| Concern | Library |
+Feature-first Clean Architecture. Each folder in `lib/features` has `domain`
+(entities and use cases), `data` (Isar, Firestore, services) and `presentation`
+(BLoCs and widgets).
+
+| Concern | Choice |
 |---|---|
-| State management | `flutter_bloc ^8.1.5` |
-| Local database | `isar ^3.1.0+1` |
-| Navigation | `go_router ^14.2.0` |
-| Prayer times | `adhan ^1.1.0` |
-| Notifications | `flutter_local_notifications ^17.2.2` |
-| Home screen widget | `home_widget ^0.6.0` |
-| Charts | `fl_chart ^0.68.0` |
-| Location | `geolocator` + `geocoding` |
-| Functional | `dartz ^0.10.1` |
-| Auth / Backup | `firebase_auth ^5.3.1` + `cloud_firestore ^5.4.4` |
-| Crash / Analytics | `firebase_crashlytics ^4.1.3` + `firebase_analytics ^11.3.3` |
-| Google Sign-In | `google_sign_in ^6.2.2` |
-| Testing | `bloc_test ^9.1.7` + `mocktail ^1.0.4` |
+| State | `flutter_bloc` |
+| Local database | `isar` |
+| Navigation | `go_router` |
+| Prayer times | `adhan`, calculated offline |
+| Notifications | `flutter_local_notifications` |
+| Backup and sign-in | `cloud_firestore`, `firebase_auth`, `google_sign_in` |
+| Tests | `flutter_test`, `bloc_test`, `mocktail` |
 
----
+Some places worth reading:
 
-## Quick Start
+- [`timeline_generator_service.dart`](lib/features/timeline/domain/usecases/timeline_generator_service.dart)
+  builds the schedule.
+- [`streak_calculator.dart`](lib/features/habits/domain/usecases/streak_calculator.dart)
+  handles streaks with excused days and weekly targets.
+- [`prayer_notification_planner.dart`](lib/core/services/prayer_notification_planner.dart)
+  decides what to schedule, staying under the iOS limit of 64 pending
+  notifications.
+- [`isar_local_data_store.dart`](lib/features/backup/data/services/isar_local_data_store.dart)
+  restores a backup in one transaction, so a damaged backup never leaves half
+  the data behind. Its
+  [test](test/features/backup/backup_round_trip_test.dart) runs on a real
+  database.
+
+## Run it
+
+Built and tested with Flutter 3.50.4.
 
 ```bash
-# Prerequisites: Flutter 3.22+ on stable channel
-flutter --version
-
-# Install dependencies
 flutter pub get
-
-# Run on a connected device / emulator
 flutter run
+```
 
-# Run the full test suite
+```bash
+flutter analyze --no-fatal-infos
 flutter test
-# → 535 tests passed
-
-# Static analysis
-flutter analyze
-# → No issues found!
 ```
 
-> The generated Isar schema files (`*.g.dart`) are committed. You do **not** need to run `build_runner` to get started.
+The generated Isar files are committed, so `build_runner` is not needed. Release
+signing and store steps are in [docs](docs).
 
----
+## Known limits
 
-## Building for Release
-
-**Android (App Bundle):**
-```bash
-# 1. Create android/key.properties (see docs/ANDROID_SIGNING.md)
-# 2. Build
-flutter build appbundle --release
-# Output: build/app/outputs/bundle/release/app-release.aab
-```
-
-**iOS (Archive):**
-```bash
-flutter build ios --release
-# Then: Xcode → Product → Archive → Distribute App → App Store Connect
-```
-
-Full submission checklists:
-- [docs/ANDROID_SIGNING.md](docs/ANDROID_SIGNING.md)
-- [docs/IOS_SUBMISSION.md](docs/IOS_SUBMISSION.md)
-- [docs/PLAY_STORE_SUBMISSION.md](docs/PLAY_STORE_SUBMISSION.md)
-- [docs/SCREENSHOT_GUIDE.md](docs/SCREENSHOT_GUIDE.md)
-
----
-
-## Developer Handover
-
-If you are picking up this codebase, read **[HANDOVER.md](HANDOVER.md)** first. It covers:
-
-- What is fully built and working (with entry point file paths and test coverage)
-- What needs manual configuration before release (signing, iOS App Group, icons, splash)
-- What is missing / not yet built (adhan audio, localisation, backend sync, Quran text)
-- Annotated project structure reference
-- Key architectural decisions explained in prose
-- Known issues and technical debt
-
----
-
-## Project Structure
-
-```
-lib/
-├── core/           — DI, navigation, services, responsive utils
-├── features/
-│   ├── onboarding/ — 6-step first-launch flow
-│   ├── prayer/     — adhan wrapper + 30-day cache
-│   ├── timeline/   — scheduling engine + dashboard UI
-│   ├── habits/     — streak calculator + seeder
-│   ├── ramadan/    — Hijri converter + Ramadan generator
-│   ├── analytics/  — charts + heatmap dashboard
-│   └── settings/   — SharedPreferences + 6 sub-pages
-└── shared/         — theme, splash screen, celebration overlay
-```
-
----
+- Arabic can be chosen in settings and switches the layout to right-to-left, but
+  the screens still show English text. The strings in `lib/l10n` are not used
+  yet.
+- Dark mode is incomplete: several screens keep light colours.
+- Quran and habit reminder switches are saved, but those reminders are not
+  scheduled yet.
+- The iOS widget code is in the repository, but its Xcode target has to be
+  added by hand.
+- A backup is one Firestore document, which is limited to 1 MiB, so very long
+  streak histories will need splitting.
 
 ## License
 
-MIT — see LICENSE for details.
-
----
-
-*Package ID: `com.productivemuslim.app` · Version: 1.0.0+1 · Flutter 3.22+ / Dart 3.x*
+[MIT](LICENSE)
