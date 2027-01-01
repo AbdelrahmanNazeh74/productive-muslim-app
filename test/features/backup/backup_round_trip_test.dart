@@ -20,6 +20,8 @@ import 'package:productive_muslim/features/onboarding/data/models/user_profile_m
 import 'package:productive_muslim/features/onboarding/domain/entities/user_profile.dart';
 import 'package:productive_muslim/features/prayer/data/models/cached_prayer_day_model.dart';
 import 'package:productive_muslim/features/prayer/domain/entities/prayer_times.dart';
+import 'package:productive_muslim/features/quran/data/quran_marks_store.dart';
+import 'package:productive_muslim/features/quran/domain/quran_marks.dart';
 import 'package:productive_muslim/features/ramadan/data/models/ramadan_profile_model.dart';
 import 'package:productive_muslim/features/ramadan/domain/entities/ramadan_entities.dart';
 import 'package:productive_muslim/features/timeline/data/models/daily_timeline_model.dart';
@@ -117,6 +119,7 @@ void main() {
   late Directory dir;
   late Isar isar;
   late SettingsService settings;
+  late QuranMarksStore quran;
   late _InMemoryBackups remote;
   late CreateBackup createBackup;
   late RestoreBackup restoreBackup;
@@ -143,9 +146,11 @@ void main() {
       name: 'backup_test',
     );
     settings = SettingsService();
+    quran = QuranMarksStore(await SharedPreferences.getInstance());
     remote = _InMemoryBackups();
     log = PrefsBackupLog(await SharedPreferences.getInstance());
-    final local = IsarLocalDataStore(isar: isar, settings: settings);
+    final local =
+        IsarLocalDataStore(isar: isar, settings: settings, quran: quran);
     createBackup = CreateBackup(remote, local, log);
     restoreBackup = RestoreBackup(remote, local, log);
     check = CheckAccount(remote, local, log);
@@ -308,6 +313,7 @@ void main() {
             ramadanQuranPagesGoal: 33,
             createdAt: day,
             updatedAt: day))));
+    await quran.save(const QuranMarks(page: 293, bookmarks: [261]));
     await createBackup(const CreateBackupParams(userId: 'u1'));
     // What Firestore keeps has to hold everything too.
     final content = BackupCodec.unpack(
@@ -334,6 +340,7 @@ void main() {
         (await isar.ramadanProfileModels.where().findFirst())!
             .ramadanQuranPagesGoal,
         33);
+    expect(quran.load(), const QuranMarks(page: 293, bookmarks: [261]));
     // And the phone goes on saving to this account.
     expect(log.isLinked('u1'), isTrue);
   });
@@ -365,7 +372,9 @@ void main() {
 
   test('a change to the data is noticed', () async {
     final changed =
-        IsarLocalDataStore(isar: isar, settings: settings).changes.first;
+        IsarLocalDataStore(isar: isar, settings: settings, quran: quran)
+            .changes
+            .first;
     await seed();
     await changed.timeout(const Duration(seconds: 5));
   });

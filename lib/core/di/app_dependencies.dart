@@ -10,6 +10,10 @@ import '../../features/auth/domain/usecases/auth_usecases.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/backup/data/services/isar_local_data_store.dart';
 import '../../features/backup/data/services/prefs_backup_log.dart';
+import '../../features/quran/data/page_fonts.dart';
+import '../../features/quran/data/quran_library.dart';
+import '../../features/quran/data/quran_marks_store.dart';
+import '../../features/quran/data/tafsir_source.dart';
 import '../../features/backup/domain/repositories/backup_repository.dart';
 import '../../features/backup/domain/usecases/backup_usecases.dart';
 import '../../features/backup/presentation/bloc/backup_bloc.dart';
@@ -73,6 +77,12 @@ class AppDependencies {
   // ── Backup ────────────────────────────────────────────────────────────────────
   static late BackupRepository backupRepository;
   static late BackupLog backupLog;
+  static late QuranMarksStore quranMarks;
+
+  /// Read from the app's own files, so they work before [init] as well.
+  static QuranLibrary quran = QuranLibrary();
+  static PageFonts pageFonts = PageFonts();
+  static TafsirSource tafsir = TafsirSource(quran);
   static late IsarLocalDataStore localData;
   static late CheckAccount checkAccount;
   static late LinkAccount linkAccount;
@@ -156,8 +166,10 @@ class AppDependencies {
     backupLog = PrefsBackupLog(prefs);
     backupRepository = EnvironmentConfig.backupRepository(prefs);
     final settingsService = SettingsService();
+    quranMarks = QuranMarksStore(prefs);
     localData =
-        IsarLocalDataStore(isar: _isar, settings: settingsService);
+        IsarLocalDataStore(
+            isar: _isar, settings: settingsService, quran: quranMarks);
     createBackup = CreateBackup(backupRepository, localData, backupLog);
     restoreBackup = RestoreBackup(backupRepository, localData, backupLog);
     listBackups = ListBackups(backupRepository);
@@ -419,6 +431,7 @@ class AppDependencies {
         .fold((_) => AppSettings.defaults, (s) => s);
     await _isar.writeTxn(() => _isar.clear());
     await backupLog.unlink();
+    await quranMarks.clear();
     await _forgetOwnAdhan(await SharedPreferences.getInstance());
     await saveSettings(SaveSettingsParams(AppSettings.defaults
         .copyWith(language: old.language, themeMode: old.themeMode)));

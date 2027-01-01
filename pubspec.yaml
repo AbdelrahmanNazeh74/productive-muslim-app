@@ -57,6 +57,8 @@ dependencies:
   firebase_messaging: ^15.2.10
   firebase_remote_config: ^5.5.0
   url_launcher: ^6.3.1
+  just_audio: ^0.10.6
+  wakelock_plus: ^1.8.0
 
 dev_dependencies:
   flutter_test:
@@ -112,7 +114,14 @@ flutter_native_splash:
 flutter:
   generate: true  # Enables flutter gen-l10n for lib/l10n/*.arb files
   uses-material-design: true
+  assets:
+    - assets/quran/
+    # Put there by tool/mushaf/fetch_fonts.sh. Run it once after cloning.
+    - assets/mushaf_fonts/
   fonts:
     - family: Alexandria
       fonts:
         - asset: assets/fonts/Alexandria.ttf
+    - family: UthmanicHafs
+      fonts:
+        - asset: assets/mushaf_fonts/UthmanicHafs.ttf

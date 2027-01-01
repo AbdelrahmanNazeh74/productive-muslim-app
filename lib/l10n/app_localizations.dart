@@ -2144,7 +2144,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyBody2.
   ///
   /// In en, this message translates to:
-  /// **'If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Without signing in, three things use the internet: crash reports with no personal details, a check for urgent security updates, and App news, which gives this phone an anonymous number so messages can reach it. You can turn App news off in Notifications.'**
+  /// **'If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Without signing in, five things use the internet: recitations, which play from everyayah.com, and the longer tafsir books, both only when you open them; crash reports with no personal details, a check for urgent security updates, and App news, which gives this phone an anonymous number so messages can reach it. You can turn App news off in Notifications.'**
   String get privacyBody2;
 
   /// No description provided for @resetSettings.
@@ -3052,6 +3052,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The page could not be opened.'**
   String get updateFailed;
+
+  /// No description provided for @quranOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the mushaf'**
+  String get quranOpen;
+
+  /// No description provided for @quranContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get quranContinue;
+
+  /// No description provided for @quranTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The Holy Quran'**
+  String get quranTitle;
+
+  /// No description provided for @quranAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah}, page {page}'**
+  String quranAt(String surah, String page);
+
+  /// No description provided for @quranSurahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Surahs'**
+  String get quranSurahs;
+
+  /// No description provided for @quranJuz.
+  ///
+  /// In en, this message translates to:
+  /// **'Juz'**
+  String get quranJuz;
+
+  /// No description provided for @quranBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get quranBookmarks;
+
+  /// No description provided for @quranJuzNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Juz {n}'**
+  String quranJuzNumber(String n);
+
+  /// No description provided for @quranPageNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {n}'**
+  String quranPageNumber(String n);
+
+  /// No description provided for @quranAyahs.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 ayah} other{{n} ayahs}}'**
+  String quranAyahs(int n);
+
+  /// No description provided for @quranMakki.
+  ///
+  /// In en, this message translates to:
+  /// **'Meccan'**
+  String get quranMakki;
+
+  /// No description provided for @quranMadani.
+  ///
+  /// In en, this message translates to:
+  /// **'Medinan'**
+  String get quranMadani;
+
+  /// No description provided for @quranNoBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookmarks yet. Long-press an ayah in the mushaf, then choose Bookmark.'**
+  String get quranNoBookmarks;
+
+  /// No description provided for @quranSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the Quran'**
+  String get quranSearch;
+
+  /// No description provided for @quranSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Words, a surah, 2:255 or a page'**
+  String get quranSearchHint;
+
+  /// No description provided for @quranSearchNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found. Try fewer words.'**
+  String get quranSearchNone;
+
+  /// No description provided for @quranFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 ayah found} other{{n} ayahs found}}'**
+  String quranFound(int n);
+
+  /// No description provided for @quranHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press an ayah to select it, then tap another to select up to it'**
+  String get quranHint;
+
+  /// No description provided for @quranCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get quranCopy;
+
+  /// No description provided for @quranCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get quranCopied;
+
+  /// No description provided for @quranTafsir.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir'**
+  String get quranTafsir;
+
+  /// No description provided for @quranListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get quranListen;
+
+  /// No description provided for @quranBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark'**
+  String get quranBookmark;
+
+  /// No description provided for @quranUnbookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove mark'**
+  String get quranUnbookmark;
+
+  /// No description provided for @quranClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get quranClear;
+
+  /// No description provided for @quranOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Mushaf options'**
+  String get quranOptions;
+
+  /// No description provided for @quranTajweed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tajweed colours'**
+  String get quranTajweed;
+
+  /// No description provided for @quranTajweedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Each colour shows how the letter is read'**
+  String get quranTajweedSub;
+
+  /// No description provided for @tajNecessary.
+  ///
+  /// In en, this message translates to:
+  /// **'Necessary madd, 6 counts'**
+  String get tajNecessary;
+
+  /// No description provided for @tajObligatory.
+  ///
+  /// In en, this message translates to:
+  /// **'Madd before a hamza, 4 or 5 counts'**
+  String get tajObligatory;
+
+  /// No description provided for @tajPermissible.
+  ///
+  /// In en, this message translates to:
+  /// **'Madd when stopping, 2, 4 or 6 counts'**
+  String get tajPermissible;
+
+  /// No description provided for @tajNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Small madd letter, 2 counts'**
+  String get tajNormal;
+
+  /// No description provided for @tajGhunnah.
+  ///
+  /// In en, this message translates to:
+  /// **'Ghunnah or hidden noon, 2 counts'**
+  String get tajGhunnah;
+
+  /// No description provided for @tajHeavy.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy letter'**
+  String get tajHeavy;
+
+  /// No description provided for @tajQalqalah.
+  ///
+  /// In en, this message translates to:
+  /// **'Qalqalah'**
+  String get tajQalqalah;
+
+  /// No description provided for @tajSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not pronounced'**
+  String get tajSilent;
+
+  /// No description provided for @quranReciter.
+  ///
+  /// In en, this message translates to:
+  /// **'Reciter'**
+  String get quranReciter;
+
+  /// No description provided for @quranReciterSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays from everyayah.com, so it needs internet'**
+  String get quranReciterSub;
+
+  /// No description provided for @quranSources.
+  ///
+  /// In en, this message translates to:
+  /// **'The text and the page writing come from the King Fahd Complex in Madinah. The tajweed colours are by Dar Al-Maarifa. Both are free here and may not be sold.'**
+  String get quranSources;
+
+  /// No description provided for @quranPlayFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The recitation did not play. Check your internet and try again.'**
+  String get quranPlayFailed;
+
+  /// No description provided for @quranPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get quranPause;
+
+  /// No description provided for @quranPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get quranPlay;
+
+  /// No description provided for @quranRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get quranRepeat;
+
+  /// No description provided for @quranStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get quranStop;
+
+  /// No description provided for @quranNextAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Next ayah'**
+  String get quranNextAyah;
+
+  /// No description provided for @quranPreviousAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous ayah'**
+  String get quranPreviousAyah;
+
+  /// No description provided for @quranBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir or translation'**
+  String get quranBook;
+
+  /// No description provided for @quranBookOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs internet'**
+  String get quranBookOnline;
+
+  /// No description provided for @quranNoTafsir.
+  ///
+  /// In en, this message translates to:
+  /// **'This book has no separate text for this ayah. See the ayahs around it.'**
+  String get quranNoTafsir;
+
+  /// No description provided for @quranTafsirFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'It could not be loaded. Check your internet, or choose At-Tafsir Al-Muyassar, which works without it.'**
+  String get quranTafsirFailed;
+
+  /// No description provided for @quranFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The page could not be opened.'**
+  String get quranFailed;
+
+  /// No description provided for @navQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get navQuran;
 }
 
 class _AppLocalizationsDelegate

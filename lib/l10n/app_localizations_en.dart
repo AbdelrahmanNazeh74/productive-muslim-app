@@ -1241,7 +1241,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyBody2 =>
-      'If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Without signing in, three things use the internet: crash reports with no personal details, a check for urgent security updates, and App news, which gives this phone an anonymous number so messages can reach it. You can turn App news off in Notifications.';
+      'If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Without signing in, five things use the internet: recitations, which play from everyayah.com, and the longer tafsir books, both only when you open them; crash reports with no personal details, a check for urgent security updates, and App news, which gives this phone an anonymous number so messages can reach it. You can turn App news off in Notifications.';
 
   @override
   String get resetSettings => 'Reset settings';
@@ -1746,4 +1746,189 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateFailed => 'The page could not be opened.';
+
+  @override
+  String get quranOpen => 'Open the mushaf';
+
+  @override
+  String get quranContinue => 'Continue reading';
+
+  @override
+  String get quranTitle => 'The Holy Quran';
+
+  @override
+  String quranAt(String surah, String page) {
+    return '$surah, page $page';
+  }
+
+  @override
+  String get quranSurahs => 'Surahs';
+
+  @override
+  String get quranJuz => 'Juz';
+
+  @override
+  String get quranBookmarks => 'Bookmarks';
+
+  @override
+  String quranJuzNumber(String n) {
+    return 'Juz $n';
+  }
+
+  @override
+  String quranPageNumber(String n) {
+    return 'Page $n';
+  }
+
+  @override
+  String quranAyahs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ayahs',
+      one: '1 ayah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quranMakki => 'Meccan';
+
+  @override
+  String get quranMadani => 'Medinan';
+
+  @override
+  String get quranNoBookmarks =>
+      'No bookmarks yet. Long-press an ayah in the mushaf, then choose Bookmark.';
+
+  @override
+  String get quranSearch => 'Search the Quran';
+
+  @override
+  String get quranSearchHint => 'Words, a surah, 2:255 or a page';
+
+  @override
+  String get quranSearchNone => 'Nothing found. Try fewer words.';
+
+  @override
+  String quranFound(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ayahs found',
+      one: '1 ayah found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quranHint =>
+      'Long-press an ayah to select it, then tap another to select up to it';
+
+  @override
+  String get quranCopy => 'Copy';
+
+  @override
+  String get quranCopied => 'Copied';
+
+  @override
+  String get quranTafsir => 'Tafsir';
+
+  @override
+  String get quranListen => 'Listen';
+
+  @override
+  String get quranBookmark => 'Bookmark';
+
+  @override
+  String get quranUnbookmark => 'Remove mark';
+
+  @override
+  String get quranClear => 'Clear selection';
+
+  @override
+  String get quranOptions => 'Mushaf options';
+
+  @override
+  String get quranTajweed => 'Tajweed colours';
+
+  @override
+  String get quranTajweedSub => 'Each colour shows how the letter is read';
+
+  @override
+  String get tajNecessary => 'Necessary madd, 6 counts';
+
+  @override
+  String get tajObligatory => 'Madd before a hamza, 4 or 5 counts';
+
+  @override
+  String get tajPermissible => 'Madd when stopping, 2, 4 or 6 counts';
+
+  @override
+  String get tajNormal => 'Small madd letter, 2 counts';
+
+  @override
+  String get tajGhunnah => 'Ghunnah or hidden noon, 2 counts';
+
+  @override
+  String get tajHeavy => 'Heavy letter';
+
+  @override
+  String get tajQalqalah => 'Qalqalah';
+
+  @override
+  String get tajSilent => 'Not pronounced';
+
+  @override
+  String get quranReciter => 'Reciter';
+
+  @override
+  String get quranReciterSub =>
+      'Plays from everyayah.com, so it needs internet';
+
+  @override
+  String get quranSources =>
+      'The text and the page writing come from the King Fahd Complex in Madinah. The tajweed colours are by Dar Al-Maarifa. Both are free here and may not be sold.';
+
+  @override
+  String get quranPlayFailed =>
+      'The recitation did not play. Check your internet and try again.';
+
+  @override
+  String get quranPause => 'Pause';
+
+  @override
+  String get quranPlay => 'Play';
+
+  @override
+  String get quranRepeat => 'Repeat';
+
+  @override
+  String get quranStop => 'Stop';
+
+  @override
+  String get quranNextAyah => 'Next ayah';
+
+  @override
+  String get quranPreviousAyah => 'Previous ayah';
+
+  @override
+  String get quranBook => 'Tafsir or translation';
+
+  @override
+  String get quranBookOnline => 'Needs internet';
+
+  @override
+  String get quranNoTafsir =>
+      'This book has no separate text for this ayah. See the ayahs around it.';
+
+  @override
+  String get quranTafsirFailed =>
+      'It could not be loaded. Check your internet, or choose At-Tafsir Al-Muyassar, which works without it.';
+
+  @override
+  String get quranFailed => 'The page could not be opened.';
+
+  @override
+  String get navQuran => 'Quran';
 }

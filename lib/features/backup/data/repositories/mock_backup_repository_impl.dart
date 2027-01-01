@@ -132,5 +132,6 @@ class MockBackupRepositoryImpl implements BackupRepository {
         timelines: ((m['timelines'] as List?) ?? const [])
             .cast<Map<String, dynamic>>(),
         ramadan: m['ramadan'] as Map<String, dynamic>?,
+        quran: m['quran'] as Map<String, dynamic>?,
       );
 }

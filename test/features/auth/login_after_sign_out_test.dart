@@ -31,8 +31,8 @@ class _DoneProfile extends Fake implements UserProfile {
   bool get isOnboardingComplete => true;
 }
 
-AuthUser _user(String id, {bool guest = false}) => AuthUser(
-    id: id, email: guest ? '' : '$id@example.com', isAnonymous: guest);
+AuthUser _user(String id, {bool guest = false}) =>
+    AuthUser(id: id, email: guest ? '' : '$id@example.com', isAnonymous: guest);
 
 void main() {
   setUpAll(() => registerFallbackValue(const NoParams()));
@@ -88,8 +88,8 @@ void main() {
   ]) {
     testWidgets('$who does not see it, and can go back', (tester) async {
       expect(await enter(tester, user), AppRouter.auth);
-      expect(find.text("This phone holds another account's data"),
-          findsOneWidget);
+      expect(
+          find.text("This phone holds another account's data"), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       verify(() => auth.add(const AuthSignOutRequested())).called(1);

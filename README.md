@@ -18,6 +18,12 @@ Fajr, the sun crosses each prayer, and the moon shows the day of the Hijri month
 - **Daily schedule.** Prayers and sleep are fixed, work is split around any
   prayer inside working hours, and everything else goes in the free gap closest
   to its own time.
+- **A complete mushaf.** The 604 pages of the Madinah mushaf, line by line, with
+  tajweed colours, by day and by night. Select one ayah or many, also across
+  pages, to copy, explain, hear or bookmark them. Eight tafsir books, an English
+  translation, eight reciters and a search that ignores marks and hamzas. The
+  text is checked letter by letter against three sources; see
+  [docs/QURAN.md](docs/QURAN.md).
 - **Habits and streaks.** A starter set comes from your profile. An excused day
   pauses a streak instead of breaking it.
 - **Insights.** Which prayer needs care this week, each habit against its own
@@ -98,6 +104,7 @@ Built and tested with Flutter 3.50.4.
 
 ```bash
 flutter pub get
+tool/mushaf/fetch_fonts.sh   # once: the page fonts, 67 MB
 flutter run
 ```
 
@@ -111,6 +118,7 @@ signing and store steps are in [docs](docs).
 
 ## Known limits
 
+- Recitations need internet, and stop when the mushaf is closed.
 - Google sign-in, cloud backup and notifications are covered by tests but have
   not been checked on a physical phone yet.
 - The iOS widget code is in the repository, but its Xcode target has to be
@@ -119,4 +127,5 @@ signing and store steps are in [docs](docs).
 ## License
 
 [MIT](LICENSE) for the code. The adhan recordings have their own licences, listed
-in [docs/ADHAN_RECORDINGS.md](docs/ADHAN_RECORDINGS.md).
+in [docs/ADHAN_RECORDINGS.md](docs/ADHAN_RECORDINGS.md). The Quran text and fonts
+have theirs in [docs/QURAN.md](docs/QURAN.md): the mushaf may not be sold.

@@ -13,13 +13,14 @@ import '../../../backup/presentation/bloc/backup_bloc.dart';
 import '../../../habits/presentation/bloc/habits_bloc.dart';
 import '../../../habits/presentation/pages/habits_page.dart';
 import '../../../onboarding/domain/entities/user_profile.dart';
+import '../../../quran/presentation/pages/quran_page.dart';
 import '../../../ramadan/presentation/bloc/ramadan_bloc.dart';
 import '../../../ramadan/presentation/pages/ramadan_dashboard_page.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
 import '../bloc/timeline_bloc.dart';
 import 'timeline_dashboard_page.dart';
 
-enum _Tab { today, habits, insights, ramadan, you }
+enum _Tab { today, quran, habits, insights, ramadan, you }
 
 class HomeShell extends StatefulWidget {
   final UserProfile? profile;
@@ -165,7 +166,7 @@ class _HomeShellState extends State<HomeShell> {
           context
               .read<AnalyticsBloc>()
               .add(const AnalyticsRefreshRequested());
-        case _Tab.ramadan || _Tab.you:
+        case _Tab.quran || _Tab.ramadan || _Tab.you:
           break;
       }
     }
@@ -177,6 +178,7 @@ class _HomeShellState extends State<HomeShell> {
 
   Widget _page(_Tab tab) => switch (tab) {
         _Tab.today => TimelineDashboardPage(profile: _profile),
+        _Tab.quran => const QuranPage(),
         _Tab.habits => const HabitsPage(),
         _Tab.insights => const AnalyticsDashboardPage(),
         _Tab.ramadan => RamadanDashboardPage(profile: _profile!),
@@ -194,6 +196,7 @@ class _HomeShellState extends State<HomeShell> {
     ];
     String label(_Tab tab) => switch (tab) {
           _Tab.today => l.navToday,
+          _Tab.quran => l.navQuran,
           _Tab.habits => l.tabHabits,
           _Tab.insights => l.navInsights,
           _Tab.ramadan => l.tabRamadan,
@@ -323,7 +326,7 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-/// The app's own tab icons: a rising sun, a prayer arch, bars, a crescent and
+/// The app's own tab icons: a rising sun, an open book, a prayer arch, bars, a crescent and
 /// a person.
 class _TabIcon extends StatelessWidget {
   final _Tab tab;
@@ -363,6 +366,19 @@ class _TabIconPainter extends CustomPainter {
         line(12, 5, 12, 8);
         line(4.5, 9.5, 6.5, 11.1);
         line(19.5, 9.5, 17.5, 11.1);
+      case _Tab.quran:
+        canvas.drawPath(
+          Path()
+            ..moveTo(12, 7)
+            ..cubicTo(9.5, 5, 6, 4.6, 3, 5)
+            ..lineTo(3, 18)
+            ..cubicTo(6, 17.6, 9.5, 18, 12, 20)
+            ..cubicTo(14.5, 18, 18, 17.6, 21, 18)
+            ..lineTo(21, 5)
+            ..cubicTo(18, 4.6, 14.5, 5, 12, 7)
+            ..lineTo(12, 20),
+          paint,
+        );
       case _Tab.habits:
         canvas.drawPath(
           Path()

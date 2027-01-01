@@ -37,6 +37,9 @@ class BackupSnapshot extends Equatable {
   final List<Map<String, dynamic>> timelines;
   final Map<String, dynamic>? ramadan;
 
+  /// The page, bookmarks and choices of the mushaf. Null in older backups.
+  final Map<String, dynamic>? quran;
+
   const BackupSnapshot({
     required this.userId,
     required this.createdAt,
@@ -47,6 +50,7 @@ class BackupSnapshot extends Equatable {
     required this.settings,
     this.timelines = const [],
     this.ramadan,
+    this.quran,
   });
 
   /// True when there is no profile, which every set-up device has.
@@ -60,6 +64,7 @@ class BackupSnapshot extends Equatable {
         'settings': settings,
         'timelines': timelines,
         'ramadan': ramadan,
+        'quran': quran,
       };
 
   /// Two snapshots with the same data have the same signature.

@@ -1271,7 +1271,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyBody2 =>
-      'إذا سجلت الدخول واستخدمت النسخ السحابي تُحفظ نسخة في حسابك لتستعيدها. ومن دون تسجيل الدخول يُستخدم الإنترنت في ثلاثة أمور فقط: تقارير الأعطال بلا بيانات شخصية، والسؤال عن تحديثات الأمان العاجلة، وأخبار التطبيق التي تعطي هذا الهاتف رقمًا مجهولًا لتصله الرسائل. ويمكنك إيقاف أخبار التطبيق من الإشعارات.';
+      'إذا سجلت الدخول واستخدمت النسخ السحابي تُحفظ نسخة في حسابك لتستعيدها. ومن دون تسجيل الدخول يُستخدم الإنترنت في خمسة أمور فقط: التلاوة من موقع everyayah.com وكتب التفسير المطوّلة عند فتحها، وتقارير الأعطال بلا بيانات شخصية، والسؤال عن تحديثات الأمان العاجلة، وأخبار التطبيق التي تعطي هذا الهاتف رقمًا مجهولًا لتصله الرسائل. ويمكنك إيقاف أخبار التطبيق من الإشعارات.';
 
   @override
   String get resetSettings => 'إعادة ضبط الإعدادات';
@@ -1771,4 +1771,192 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateFailed => 'تعذر فتح الصفحة.';
+
+  @override
+  String get quranOpen => 'افتح المصحف';
+
+  @override
+  String get quranContinue => 'متابعة القراءة';
+
+  @override
+  String get quranTitle => 'القرآن الكريم';
+
+  @override
+  String quranAt(String surah, String page) {
+    return '$surah، صفحة $page';
+  }
+
+  @override
+  String get quranSurahs => 'السور';
+
+  @override
+  String get quranJuz => 'الأجزاء';
+
+  @override
+  String get quranBookmarks => 'العلامات';
+
+  @override
+  String quranJuzNumber(String n) {
+    return 'الجزء $n';
+  }
+
+  @override
+  String quranPageNumber(String n) {
+    return 'صفحة $n';
+  }
+
+  @override
+  String quranAyahs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n آية',
+      few: '$n آيات',
+      two: 'آيتان',
+      one: 'آية واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quranMakki => 'مكية';
+
+  @override
+  String get quranMadani => 'مدنية';
+
+  @override
+  String get quranNoBookmarks =>
+      'لا توجد علامات بعد. اضغط مطولًا على آية في المصحف ثم اختر علامة.';
+
+  @override
+  String get quranSearch => 'ابحث في القرآن';
+
+  @override
+  String get quranSearchHint => 'كلمات أو سورة أو 2:255 أو رقم صفحة';
+
+  @override
+  String get quranSearchNone => 'لا توجد نتائج. جرّب كلمات أقل.';
+
+  @override
+  String quranFound(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n نتيجة',
+      few: '$n نتائج',
+      two: 'نتيجتان',
+      one: 'نتيجة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quranHint =>
+      'اضغط مطولًا على آية لتحديدها، ثم المس آية أخرى لتحدد ما بينهما';
+
+  @override
+  String get quranCopy => 'نسخ';
+
+  @override
+  String get quranCopied => 'تم النسخ';
+
+  @override
+  String get quranTafsir => 'التفسير';
+
+  @override
+  String get quranListen => 'استماع';
+
+  @override
+  String get quranBookmark => 'علامة';
+
+  @override
+  String get quranUnbookmark => 'حذف العلامة';
+
+  @override
+  String get quranClear => 'إلغاء التحديد';
+
+  @override
+  String get quranOptions => 'خيارات المصحف';
+
+  @override
+  String get quranTajweed => 'ألوان التجويد';
+
+  @override
+  String get quranTajweedSub => 'كل لون يبيّن طريقة نطق الحرف';
+
+  @override
+  String get tajNecessary => 'مدّ لازم ٦ حركات';
+
+  @override
+  String get tajObligatory => 'مدّ واجب أو جائز ٤ أو ٥ حركات';
+
+  @override
+  String get tajPermissible => 'مدّ عارض أو لين ٢ أو ٤ أو ٦ حركات';
+
+  @override
+  String get tajNormal => 'مدّ حركتان';
+
+  @override
+  String get tajGhunnah => 'غنّة أو إخفاء، حركتان';
+
+  @override
+  String get tajHeavy => 'تفخيم';
+
+  @override
+  String get tajQalqalah => 'قلقلة';
+
+  @override
+  String get tajSilent => 'ما لا يُلفظ';
+
+  @override
+  String get quranReciter => 'القارئ';
+
+  @override
+  String get quranReciterSub => 'من موقع everyayah.com ويحتاج إلى إنترنت';
+
+  @override
+  String get quranSources =>
+      'نص المصحف وخطه من مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة، وألوان التجويد من دار المعرفة. وهما هنا مجانًا ولا يجوز بيعهما.';
+
+  @override
+  String get quranPlayFailed =>
+      'لم تعمل التلاوة. تأكد من الإنترنت وحاول مرة أخرى.';
+
+  @override
+  String get quranPause => 'إيقاف مؤقت';
+
+  @override
+  String get quranPlay => 'تشغيل';
+
+  @override
+  String get quranRepeat => 'تكرار';
+
+  @override
+  String get quranStop => 'إيقاف';
+
+  @override
+  String get quranNextAyah => 'الآية التالية';
+
+  @override
+  String get quranPreviousAyah => 'الآية السابقة';
+
+  @override
+  String get quranBook => 'التفسير أو الترجمة';
+
+  @override
+  String get quranBookOnline => 'يحتاج إلى إنترنت';
+
+  @override
+  String get quranNoTafsir =>
+      'لا يوجد نص مستقل لهذه الآية في هذا الكتاب. انظر الآيات التي حولها.';
+
+  @override
+  String get quranTafsirFailed =>
+      'تعذّر التحميل. تأكد من الإنترنت أو اختر التفسير الميسر فهو يعمل بدونه.';
+
+  @override
+  String get quranFailed => 'تعذّر فتح الصفحة.';
+
+  @override
+  String get navQuran => 'القرآن';
 }

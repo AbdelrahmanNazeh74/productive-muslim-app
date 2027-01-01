@@ -68,3 +68,6 @@ assets/audio/*.mp3
 # Firestore rules test
 tool/rules_test/node_modules/
 *-debug.log
+
+# Fetched by tool/mushaf/fetch_fonts.sh
+assets/mushaf_fonts/

@@ -87,6 +87,7 @@ class FirebaseBackupRepositoryImpl implements BackupRepository {
             t as Map<String, dynamic>,
         ],
         ramadan: content['ramadan'] as Map<String, dynamic>?,
+        quran: content['quran'] as Map<String, dynamic>?,
       ));
     } on TimeoutException {
       return const Left(BackupFailure('No answer from Firestore.'));

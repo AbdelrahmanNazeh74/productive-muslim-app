@@ -1224,7 +1224,7 @@
   "@privacy": {},
   "privacyBody1": "Your prayers, habits and schedule are kept on this device. Your location is used only to work out prayer times.",
   "@privacyBody1": {},
-  "privacyBody2": "If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Without signing in, three things use the internet: crash reports with no personal details, a check for urgent security updates, and App news, which gives this phone an anonymous number so messages can reach it. You can turn App news off in Notifications.",
+  "privacyBody2": "If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Without signing in, five things use the internet: recitations, which play from everyayah.com, and the longer tafsir books, both only when you open them; crash reports with no personal details, a check for urgent security updates, and App news, which gives this phone an anonymous number so messages can reach it. You can turn App news off in Notifications.",
   "@privacyBody2": {},
   "resetSettings": "Reset settings",
   "@resetSettings": {},
@@ -1593,5 +1593,142 @@
   "updateButton": "Get the update",
   "@updateButton": {},
   "updateFailed": "The page could not be opened.",
-  "@updateFailed": {}
+  "@updateFailed": {},
+  "quranOpen": "Open the mushaf",
+  "@quranOpen": {},
+  "quranContinue": "Continue reading",
+  "@quranContinue": {},
+  "quranTitle": "The Holy Quran",
+  "@quranTitle": {},
+  "quranAt": "{surah}, page {page}",
+  "@quranAt": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "quranSurahs": "Surahs",
+  "@quranSurahs": {},
+  "quranJuz": "Juz",
+  "@quranJuz": {},
+  "quranBookmarks": "Bookmarks",
+  "@quranBookmarks": {},
+  "quranJuzNumber": "Juz {n}",
+  "@quranJuzNumber": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "quranPageNumber": "Page {n}",
+  "@quranPageNumber": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "quranAyahs": "{n, plural, =1{1 ayah} other{{n} ayahs}}",
+  "@quranAyahs": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quranMakki": "Meccan",
+  "@quranMakki": {},
+  "quranMadani": "Medinan",
+  "@quranMadani": {},
+  "quranNoBookmarks": "No bookmarks yet. Long-press an ayah in the mushaf, then choose Bookmark.",
+  "@quranNoBookmarks": {},
+  "quranSearch": "Search the Quran",
+  "@quranSearch": {},
+  "quranSearchHint": "Words, a surah, 2:255 or a page",
+  "@quranSearchHint": {},
+  "quranSearchNone": "Nothing found. Try fewer words.",
+  "@quranSearchNone": {},
+  "quranFound": "{n, plural, =1{1 ayah found} other{{n} ayahs found}}",
+  "@quranFound": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quranHint": "Long-press an ayah to select it, then tap another to select up to it",
+  "@quranHint": {},
+  "quranCopy": "Copy",
+  "@quranCopy": {},
+  "quranCopied": "Copied",
+  "@quranCopied": {},
+  "quranTafsir": "Tafsir",
+  "@quranTafsir": {},
+  "quranListen": "Listen",
+  "@quranListen": {},
+  "quranBookmark": "Bookmark",
+  "@quranBookmark": {},
+  "quranUnbookmark": "Remove mark",
+  "@quranUnbookmark": {},
+  "quranClear": "Clear selection",
+  "@quranClear": {},
+  "quranOptions": "Mushaf options",
+  "@quranOptions": {},
+  "quranTajweed": "Tajweed colours",
+  "@quranTajweed": {},
+  "quranTajweedSub": "Each colour shows how the letter is read",
+  "@quranTajweedSub": {},
+  "tajNecessary": "Necessary madd, 6 counts",
+  "@tajNecessary": {},
+  "tajObligatory": "Madd before a hamza, 4 or 5 counts",
+  "@tajObligatory": {},
+  "tajPermissible": "Madd when stopping, 2, 4 or 6 counts",
+  "@tajPermissible": {},
+  "tajNormal": "Small madd letter, 2 counts",
+  "@tajNormal": {},
+  "tajGhunnah": "Ghunnah or hidden noon, 2 counts",
+  "@tajGhunnah": {},
+  "tajHeavy": "Heavy letter",
+  "@tajHeavy": {},
+  "tajQalqalah": "Qalqalah",
+  "@tajQalqalah": {},
+  "tajSilent": "Not pronounced",
+  "@tajSilent": {},
+  "quranReciter": "Reciter",
+  "@quranReciter": {},
+  "quranReciterSub": "Plays from everyayah.com, so it needs internet",
+  "@quranReciterSub": {},
+  "quranSources": "The text and the page writing come from the King Fahd Complex in Madinah. The tajweed colours are by Dar Al-Maarifa. Both are free here and may not be sold.",
+  "@quranSources": {},
+  "quranPlayFailed": "The recitation did not play. Check your internet and try again.",
+  "@quranPlayFailed": {},
+  "quranPause": "Pause",
+  "@quranPause": {},
+  "quranPlay": "Play",
+  "@quranPlay": {},
+  "quranRepeat": "Repeat",
+  "@quranRepeat": {},
+  "quranStop": "Stop",
+  "@quranStop": {},
+  "quranNextAyah": "Next ayah",
+  "@quranNextAyah": {},
+  "quranPreviousAyah": "Previous ayah",
+  "@quranPreviousAyah": {},
+  "quranBook": "Tafsir or translation",
+  "@quranBook": {},
+  "quranBookOnline": "Needs internet",
+  "@quranBookOnline": {},
+  "quranNoTafsir": "This book has no separate text for this ayah. See the ayahs around it.",
+  "@quranNoTafsir": {},
+  "quranTafsirFailed": "It could not be loaded. Check your internet, or choose At-Tafsir Al-Muyassar, which works without it.",
+  "@quranTafsirFailed": {},
+  "quranFailed": "The page could not be opened.",
+  "@quranFailed": {},
+  "navQuran": "Quran",
+  "@navQuran": {}
 }

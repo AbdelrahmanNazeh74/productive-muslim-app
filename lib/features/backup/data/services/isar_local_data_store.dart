@@ -8,6 +8,8 @@ import '../../../prayer/data/models/cached_prayer_day_model.dart';
 import '../../../ramadan/data/models/ramadan_profile_model.dart';
 import '../../../timeline/data/models/daily_timeline_model.dart';
 import '../../../timeline/data/models/time_block_model.dart';
+import '../../../quran/data/quran_marks_store.dart';
+import '../../../quran/domain/quran_marks.dart';
 import '../../../settings/data/services/settings_service.dart';
 import '../../domain/entities/backup_snapshot.dart';
 import '../../domain/repositories/local_data_store.dart';
@@ -19,10 +21,15 @@ class IsarLocalDataStore implements LocalDataStore {
 
   final Isar _isar;
   final SettingsService _settings;
+  final QuranMarksStore _quran;
 
-  IsarLocalDataStore({required Isar isar, required SettingsService settings})
+  IsarLocalDataStore(
+      {required Isar isar,
+      required SettingsService settings,
+      required QuranMarksStore quran})
       : _isar = isar,
-        _settings = settings;
+        _settings = settings,
+        _quran = quran;
 
   @override
   Future<bool> get hasProfile async {
@@ -38,6 +45,7 @@ class IsarLocalDataStore implements LocalDataStore {
         _isar.dailyTimelineModels.watchLazy(),
         _isar.timeBlockModels.watchLazy(),
         _isar.ramadanProfileModels.watchLazy(),
+        _quran.changes,
       ]);
 
   @override
@@ -78,6 +86,7 @@ class IsarLocalDataStore implements LocalDataStore {
       ramadan: ramadan == null
           ? null
           : BackupSerialiser.ramadanToJson(ramadan.toEntity()),
+      quran: _quran.load().toJson(),
     );
   }
 
@@ -103,6 +112,9 @@ class IsarLocalDataStore implements LocalDataStore {
         ? null
         : RamadanProfileModel.fromEntity(
             BackupSerialiser.ramadanFromJson(snapshot.ramadan!));
+
+    final quran = snapshot.quran;
+    final marks = quran == null ? null : QuranMarks.fromJson(quran);
 
     await _isar.writeTxn(() async {
       await _isar.userProfileModels.clear();
@@ -130,5 +142,6 @@ class IsarLocalDataStore implements LocalDataStore {
       }
     });
     await _settings.save(settings);
+    if (marks != null) await _quran.save(marks);
   }
 }
