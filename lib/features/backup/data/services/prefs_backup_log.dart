@@ -23,6 +23,16 @@ class PrefsBackupLog implements BackupLog {
   }
 
   @override
+  bool get hasOwner => _prefs.getString(_account) != null;
+
+  @override
+  Future<void> unlink() async {
+    for (final key in [_account, _signature, _at, _device]) {
+      await _prefs.remove(key);
+    }
+  }
+
+  @override
   Future<void> link(String userId) async {
     if (isLinked(userId)) return;
     await _prefs.setString(_account, userId);

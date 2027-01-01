@@ -142,9 +142,7 @@ class _HomeShellState extends State<HomeShell> {
       if (save) {
         backup.add(const BackupKeepPhoneRequested());
       } else {
-        auth
-          ..add(const AuthSignOutRequested())
-          ..add(const AuthGuestRequested());
+        auth.add(const AuthSignOutRequested());
       }
     }
   }

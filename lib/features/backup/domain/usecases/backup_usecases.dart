@@ -165,7 +165,13 @@ abstract class BackupLog {
 
   /// The data here was last saved to a different account.
   bool isLinkedToAnother(String userId);
+
+  /// The data here belongs to an account, signed in or not.
+  bool get hasOwner;
   Future<void> link(String userId);
+
+  /// The data here belongs to nobody's account any more.
+  Future<void> unlink();
 
   DateTime? get lastBackupAt;
 

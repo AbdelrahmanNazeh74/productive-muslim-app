@@ -73,9 +73,8 @@ class AuthUnauthenticated extends AuthState {
   const AuthUnauthenticated();
 }
 
-/// Another device signed this one out. The person goes on as a guest right
-/// after, with the data on this device.
-class AuthSessionEnded extends AuthState {
+/// Another device signed this one out.
+class AuthSessionEnded extends AuthUnauthenticated {
   const AuthSessionEnded();
 }
 
@@ -183,7 +182,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     if (current is! AuthAuthenticated || current.user.isAnonymous) return;
     if (!await _endClosedSession()) return;
     emit(const AuthSessionEnded());
-    add(const AuthGuestRequested());
   }
 
   void _onStateChanged(
@@ -192,6 +190,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) {
     // Don't interrupt an in-flight sign-in/out operation.
     if (state is AuthLoading) return;
+    // The stream only repeats what this state already says.
+    if (state is AuthSessionEnded && event.user == null) return;
     emit(event.user != null
         ? AuthAuthenticated(event.user!)
         : const AuthUnauthenticated());

@@ -61,16 +61,8 @@ void main() async {
     );
   }
 
-  // Check auth state — auto-guest existing users who have no auth stored
   final authResult = await AppDependencies.getCurrentAuthUser(const NoParams());
-  AuthUser? authUser = authResult.fold((_) => null, (u) => u);
-
-  if (existingProfile != null &&
-      existingProfile.isOnboardingComplete &&
-      authUser == null) {
-    final guestResult = await AppDependencies.signInAsGuest(const NoParams());
-    authUser = guestResult.fold((_) => null, (u) => u);
-  }
+  final authUser = authResult.fold((_) => null, (u) => u);
 
   // Pre-load settings so the first frame uses the correct theme/locale
   // instead of the ThemeMode.system flash.
@@ -128,6 +120,7 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
   late final _router = AppRouter.buildRouter(
     existingProfile: widget.existingProfile,
     authUser: widget.authUser,
+    isSignedOut: () => _authBloc.state is AuthUnauthenticated,
   );
 
   @override
@@ -140,6 +133,12 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
     _backupBloc = AppDependencies.createBackupBloc();
     _dataChanges =
         AppDependencies.localData.changes.listen((_) => _backUpSoon());
+  }
+
+  void _toLogin() {
+    final at = _router.routerDelegate.currentConfiguration.uri.path;
+    // The splash finds its own way there.
+    if (at != AppRouter.splash) _router.go(AppRouter.auth);
   }
 
   void _tellSessionEnded() {
@@ -229,6 +228,11 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
               _authBloc.add(const AuthSessionCheckRequested());
               _backUpSoon();
             },
+          ),
+          // However it came about: the button, all devices, a deleted account.
+          BlocListener<AuthBloc, AuthState>(
+            listenWhen: (_, curr) => curr is AuthUnauthenticated,
+            listener: (_, __) => _toLogin(),
           ),
           BlocListener<AuthBloc, AuthState>(
             listenWhen: (_, curr) => curr is AuthSessionEnded,

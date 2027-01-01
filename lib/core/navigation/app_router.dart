@@ -21,19 +21,28 @@ class AppRouter {
   static GoRouter buildRouter({
     UserProfile? existingProfile,
     AuthUser? authUser,
+    bool Function()? isSignedOut,
   }) {
     String targetRoute;
-    if (existingProfile != null && existingProfile.isOnboardingComplete) {
+    if (authUser == null) {
+      // Also with a profile on the phone: someone signed out of it.
+      targetRoute = auth;
+    } else if (existingProfile?.isOnboardingComplete == true) {
       targetRoute = home;
-    } else if (authUser != null) {
+    } else {
       // Signed in, but the questions were never finished.
       targetRoute = authUser.isAnonymous ? onboarding : restore;
-    } else {
-      targetRoute = auth;
     }
 
     return GoRouter(
       initialLocation: splash,
+      // Signed out means the login screen, also when the splash or a slow page
+      // still wants to go elsewhere.
+      redirect: (_, state) {
+        final open = state.matchedLocation == splash ||
+            state.matchedLocation == auth;
+        return !open && (isSignedOut?.call() ?? false) ? auth : null;
+      },
       routes: [
         // ── Splash (always the initial screen, navigates away after 1.6 s) ──
         GoRoute(

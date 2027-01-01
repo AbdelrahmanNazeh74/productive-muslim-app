@@ -333,11 +333,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your timeline will switch back to the standard daily schedule.';
 
   @override
-  String get signOutConfirmTitle => 'Sign Out?';
+  String get signOutConfirmTitle => 'Sign out?';
 
   @override
   String get signOutConfirmMessage =>
-      'Your data is backed up to the cloud and will be available when you sign back in.';
+      'You go back to the sign-in screen. Your data is saved to your account and opens again when you sign in.';
 
   @override
   String get guestModeWarning =>
@@ -1564,10 +1564,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOut => 'Sign out';
 
   @override
-  String get signOutSub => 'Your data stays on this device';
-
-  @override
-  String get signOutDone => 'You are signed out.';
+  String get signOutSub => 'Back to the sign-in screen';
 
   @override
   String get deleteAccount => 'Delete account';
@@ -1708,14 +1705,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutAllBody =>
-      'No device can open your cloud data until someone signs in on it again, this one included. What is already on each device stays there.';
+      'Every device goes back to the sign-in screen, this one included, and your cloud data stays closed until someone signs in again.';
 
   @override
   String get signOutAllDone => 'All devices are signed out.';
 
   @override
   String get sessionEnded =>
-      'You were signed out from another device. Your data is still on this phone.';
+      'You were signed out from another device. Sign in to open your data.';
+
+  @override
+  String get lockedDataTitle => 'This phone holds another account\'s data';
+
+  @override
+  String get lockedDataBody =>
+      'Sign in to that account to open it. Starting fresh removes it from this phone. What was saved to that account stays there.';
+
+  @override
+  String get lockedDataStart => 'Start fresh';
 
   @override
   String get otherAccountTitle => 'Whose data is this?';

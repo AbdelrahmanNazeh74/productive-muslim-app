@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:dartz/dartz.dart';
 import 'package:isar/isar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -398,27 +399,60 @@ class AppDependencies {
         resetSettings: resetSettings,
       );
 
-  // Clears Isar + SharedPreferences — used by DataPage full reset
-  static Future<void> resetAllData() async {
-    await signOut(const NoParams());
+  /// A last save while the account can still be reached. Without an answer the
+  /// changes wait on this phone for the same account.
+  static Future<void> saveBeforeSignOut() async {
+    final user = (await getCurrentAuthUser(const NoParams()))
+        .fold((_) => null, (u) => u);
+    if (user == null || user.isAnonymous || !backupLog.isLinked(user.id)) {
+      return;
+    }
+    await createBackup(CreateBackupParams(userId: user.id, onlyIfChanged: true))
+        .timeout(const Duration(seconds: 6),
+            onTimeout: () => const Right(false));
+  }
+
+  /// Removes the previous person's data, for a new one on the same phone. The
+  /// language and the look stay.
+  static Future<void> startFresh() async {
+    final old = (await loadSettings(const NoParams()))
+        .fold((_) => AppSettings.defaults, (s) => s);
     await _isar.writeTxn(() => _isar.clear());
-    // The phone should not stay reachable after everything is erased.
-    await _push
-        ?.apply(enabled: false, language: AppSettings.defaults.language)
-        .timeout(const Duration(seconds: 5), onTimeout: () {});
-    final prefs = await SharedPreferences.getInstance();
+    await backupLog.unlink();
+    await _forgetOwnAdhan(await SharedPreferences.getInstance());
+    await saveSettings(SaveSettingsParams(AppSettings.defaults
+        .copyWith(language: old.language, themeMode: old.themeMode)));
+    await _cancelPrayerNotifications();
+  }
+
+  static Future<void> _forgetOwnAdhan(SharedPreferences prefs) async {
     final own = OwnAdhanStore(prefs);
     for (final slot in OwnAdhanSlot.values) {
       final file = own.saved(slot);
       if (file != null) await OwnAdhanStore.forget(file);
     }
-    await prefs.clear();
+  }
+
+  static Future<void> _cancelPrayerNotifications() async {
     try {
       await PrayerNotificationService.initialize();
       await PrayerNotificationService.cancelAllPrayerNotifications();
     } catch (_) {
       // No notifications on this platform, so nothing is left to cancel.
     }
+  }
+
+  // Clears Isar + SharedPreferences — used by DataPage full reset
+  static Future<void> resetAllData() async {
+    await _isar.writeTxn(() => _isar.clear());
+    // The phone should not stay reachable after everything is erased.
+    await _push
+        ?.apply(enabled: false, language: AppSettings.defaults.language)
+        .timeout(const Duration(seconds: 5), onTimeout: () {});
+    final prefs = await SharedPreferences.getInstance();
+    await _forgetOwnAdhan(prefs);
+    await prefs.clear();
+    await _cancelPrayerNotifications();
   }
 }
 

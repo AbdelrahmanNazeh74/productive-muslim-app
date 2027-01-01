@@ -410,11 +410,11 @@
   "@ramadanModeDisableMessage": {
     "description": "Confirmation dialog body for disabling Ramadan mode"
   },
-  "signOutConfirmTitle": "Sign Out?",
+  "signOutConfirmTitle": "Sign out?",
   "@signOutConfirmTitle": {
     "description": "Sign-out confirmation dialog title"
   },
-  "signOutConfirmMessage": "Your data is backed up to the cloud and will be available when you sign back in.",
+  "signOutConfirmMessage": "You go back to the sign-in screen. Your data is saved to your account and opens again when you sign in.",
   "@signOutConfirmMessage": {
     "description": "Sign-out confirmation dialog body"
   },
@@ -1476,10 +1476,8 @@
   "@buttonDismiss": {},
   "signOut": "Sign out",
   "@signOut": {},
-  "signOutSub": "Your data stays on this device",
+  "signOutSub": "Back to the sign-in screen",
   "@signOutSub": {},
-  "signOutDone": "You are signed out.",
-  "@signOutDone": {},
   "deleteAccount": "Delete account",
   "@deleteAccount": {},
   "deleteAccountSub": "Removes your account and every cloud backup",
@@ -1570,12 +1568,18 @@
   "@signOutAll": {},
   "signOutAllSub": "For a lost phone, or one you signed in on and left",
   "@signOutAllSub": {},
-  "signOutAllBody": "No device can open your cloud data until someone signs in on it again, this one included. What is already on each device stays there.",
+  "signOutAllBody": "Every device goes back to the sign-in screen, this one included, and your cloud data stays closed until someone signs in again.",
   "@signOutAllBody": {},
   "signOutAllDone": "All devices are signed out.",
   "@signOutAllDone": {},
-  "sessionEnded": "You were signed out from another device. Your data is still on this phone.",
+  "sessionEnded": "You were signed out from another device. Sign in to open your data.",
   "@sessionEnded": {},
+  "lockedDataTitle": "This phone holds another account's data",
+  "@lockedDataTitle": {},
+  "lockedDataBody": "Sign in to that account to open it. Starting fresh removes it from this phone. What was saved to that account stays there.",
+  "@lockedDataBody": {},
+  "lockedDataStart": "Start fresh",
+  "@lockedDataStart": {},
   "otherAccountTitle": "Whose data is this?",
   "@otherAccountTitle": {},
   "otherAccountBody": "The data on this phone was saved to a different account. Saving it here puts it in the account you have just signed in to.",

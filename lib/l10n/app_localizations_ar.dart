@@ -338,7 +338,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signOutConfirmMessage =>
-      'بياناتك محفوظة في السحابة وستكون متاحة عند تسجيل الدخول مجدداً.';
+      'ستعود إلى شاشة تسجيل الدخول. بياناتك محفوظة في حسابك، وتفتح من جديد عندما تسجل الدخول.';
 
   @override
   String get guestModeWarning =>
@@ -1590,10 +1590,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signOut => 'تسجيل الخروج';
 
   @override
-  String get signOutSub => 'تبقى بياناتك على هذا الجهاز';
-
-  @override
-  String get signOutDone => 'تم تسجيل الخروج.';
+  String get signOutSub => 'العودة إلى شاشة تسجيل الدخول';
 
   @override
   String get deleteAccount => 'حذف الحساب';
@@ -1733,14 +1730,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signOutAllBody =>
-      'لن يفتح أي جهاز بياناتك السحابية حتى يُسجَّل الدخول عليه من جديد، وهذا الجهاز منها. أما المحفوظ على كل جهاز فيبقى عليه.';
+      'يعود كل جهاز إلى شاشة تسجيل الدخول، وهذا الجهاز منها، وتبقى بياناتك السحابية مغلقة حتى يُسجَّل الدخول من جديد.';
 
   @override
   String get signOutAllDone => 'تم تسجيل الخروج من كل الأجهزة.';
 
   @override
   String get sessionEnded =>
-      'تم تسجيل خروجك من جهاز آخر. ما زالت بياناتك على هذا الهاتف.';
+      'تم تسجيل خروجك من جهاز آخر. سجل الدخول لتفتح بياناتك.';
+
+  @override
+  String get lockedDataTitle => 'على هذا الهاتف بيانات حساب آخر';
+
+  @override
+  String get lockedDataBody =>
+      'سجل الدخول بذلك الحساب لتفتحها. أما البدء من جديد فيحذفها من هذا الهاتف، ويبقى ما حُفظ في ذلك الحساب كما هو.';
+
+  @override
+  String get lockedDataStart => 'ابدأ من جديد';
 
   @override
   String get otherAccountTitle => 'لمن هذه البيانات؟';

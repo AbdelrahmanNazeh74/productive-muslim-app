@@ -10,6 +10,7 @@ import '../../../../shared/l10n/labels.dart';
 import '../../../../shared/sky/sky_look.dart';
 import '../../../../shared/sky/sky_painter.dart';
 import '../../../../shared/theme/app_theme.dart';
+import '../../../../shared/widgets/form_rows.dart';
 import '../../../ramadan/domain/usecases/hijri_converter.dart';
 import '../../../settings/presentation/bloc/settings_bloc.dart';
 import '../../domain/entities/auth_user.dart';
@@ -25,10 +26,37 @@ class AuthPage extends StatelessWidget {
     if (!context.mounted) return;
     final profile = result.fold((_) => null, (p) => p);
     if (profile?.isOnboardingComplete == true) {
+      if (!_isTheirs(user)) return _askToStartFresh(context, user);
       context.go(AppRouter.home, extra: profile);
     } else {
       context.go(user.isAnonymous ? AppRouter.onboarding : AppRouter.restore);
     }
+  }
+
+  /// Data that was saved to an account opens for that account only.
+  bool _isTheirs(AuthUser user) => user.isAnonymous
+      ? !AppDependencies.backupLog.hasOwner
+      : !AppDependencies.backupLog.isLinkedToAnother(user.id);
+
+  Future<void> _askToStartFresh(BuildContext context, AuthUser user) async {
+    final l = context.l10n;
+    final auth = context.read<AuthBloc>();
+    final settings = context.read<SettingsBloc>();
+    final fresh = await confirmAction(
+      context,
+      title: l.lockedDataTitle,
+      body: l.lockedDataBody,
+      action: l.lockedDataStart,
+      destructive: true,
+    );
+    if (!fresh) {
+      auth.add(const AuthSignOutRequested());
+      return;
+    }
+    await AppDependencies.startFresh();
+    settings.add(const SettingsLoadRequested());
+    if (!context.mounted) return;
+    context.go(user.isAnonymous ? AppRouter.onboarding : AppRouter.restore);
   }
 
   @override

@@ -317,15 +317,11 @@ void main() {
     }
 
     blocTest<AuthBloc, AuthState>(
-      'says so and goes on as a guest',
+      'says so and stays signed out',
       build: () => bloc(true),
       seed: () => const AuthAuthenticated(_googleUser),
       act: (b) => b.add(const AuthSessionCheckRequested()),
-      expect: () => const [
-        AuthSessionEnded(),
-        AuthLoading(),
-        AuthAuthenticated(_guestUser),
-      ],
+      expect: () => const [AuthSessionEnded()],
     );
 
     blocTest<AuthBloc, AuthState>(

@@ -704,13 +704,13 @@ abstract class AppLocalizations {
   /// Sign-out confirmation dialog title
   ///
   /// In en, this message translates to:
-  /// **'Sign Out?'**
+  /// **'Sign out?'**
   String get signOutConfirmTitle;
 
   /// Sign-out confirmation dialog body
   ///
   /// In en, this message translates to:
-  /// **'Your data is backed up to the cloud and will be available when you sign back in.'**
+  /// **'You go back to the sign-in screen. Your data is saved to your account and opens again when you sign in.'**
   String get signOutConfirmMessage;
 
   /// Warning shown to users continuing as guest
@@ -2720,14 +2720,8 @@ abstract class AppLocalizations {
   /// No description provided for @signOutSub.
   ///
   /// In en, this message translates to:
-  /// **'Your data stays on this device'**
+  /// **'Back to the sign-in screen'**
   String get signOutSub;
-
-  /// No description provided for @signOutDone.
-  ///
-  /// In en, this message translates to:
-  /// **'You are signed out.'**
-  String get signOutDone;
 
   /// No description provided for @deleteAccount.
   ///
@@ -2984,7 +2978,7 @@ abstract class AppLocalizations {
   /// No description provided for @signOutAllBody.
   ///
   /// In en, this message translates to:
-  /// **'No device can open your cloud data until someone signs in on it again, this one included. What is already on each device stays there.'**
+  /// **'Every device goes back to the sign-in screen, this one included, and your cloud data stays closed until someone signs in again.'**
   String get signOutAllBody;
 
   /// No description provided for @signOutAllDone.
@@ -2996,8 +2990,26 @@ abstract class AppLocalizations {
   /// No description provided for @sessionEnded.
   ///
   /// In en, this message translates to:
-  /// **'You were signed out from another device. Your data is still on this phone.'**
+  /// **'You were signed out from another device. Sign in to open your data.'**
   String get sessionEnded;
+
+  /// No description provided for @lockedDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone holds another account\'s data'**
+  String get lockedDataTitle;
+
+  /// No description provided for @lockedDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to that account to open it. Starting fresh removes it from this phone. What was saved to that account stays there.'**
+  String get lockedDataBody;
+
+  /// No description provided for @lockedDataStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start fresh'**
+  String get lockedDataStart;
 
   /// No description provided for @otherAccountTitle.
   ///

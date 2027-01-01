@@ -1,9 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/app_dependencies.dart';
-import '../../../../core/navigation/app_router.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../../../shared/l10n/labels.dart';
 import '../../../../shared/theme/app_theme.dart';
@@ -38,21 +38,43 @@ class DataPage extends StatelessWidget {
       destructive: true,
     );
     if (!confirmed) return;
+    if (!context.mounted) return;
+    final bloc = context.read<AuthBloc>();
     await AppDependencies.resetAllData();
-    if (context.mounted) context.go(AppRouter.onboarding);
+    bloc.add(const AuthSignOutRequested());
   }
 
-  void _signOut(BuildContext context) {
-    // Carries on as a guest: the data stays, only the account goes.
-    context.read<AuthBloc>()
-      ..add(const AuthSignOutRequested())
-      ..add(const AuthGuestRequested());
-    showNote(context, context.l10n.signOutDone);
+  /// The app opens the login screen by itself once someone is signed out, see
+  /// main.dart.
+  Future<void> _signOut(BuildContext context) async {
+    final l = context.l10n;
+    final bloc = context.read<AuthBloc>();
+    final confirmed = await confirmAction(
+      context,
+      title: l.signOutConfirmTitle,
+      body: l.signOutConfirmMessage,
+      action: l.signOut,
+    );
+    if (!confirmed || !context.mounted) return;
+    unawaited(showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const PopScope(
+        canPop: false,
+        child: Center(child: CircularProgressIndicator()),
+      ),
+    ));
+    try {
+      await AppDependencies.saveBeforeSignOut();
+    } finally {
+      bloc.add(const AuthSignOutRequested());
+    }
   }
 
   Future<void> _signOutEverywhere(BuildContext context) async {
     final l = context.l10n;
     final bloc = context.read<AuthBloc>();
+    final notes = ScaffoldMessenger.of(context);
     final confirmed = await confirmAction(
       context,
       title: l.signOutAll,
@@ -64,14 +86,15 @@ class DataPage extends StatelessWidget {
         (await AppDependencies.signOutEverywhere(const NoParams())).isRight();
     // It also fails when another device has already ended this session.
     bloc.add(done
-        ? const AuthGuestRequested()
+        ? const AuthSignOutRequested()
         : const AuthSessionCheckRequested());
-    if (context.mounted) showNote(context, done ? l.signOutAllDone : l.bkFailed);
+    _tell(notes, done ? l.signOutAllDone : l.bkFailed);
   }
 
   Future<void> _deleteAccount(BuildContext context) async {
     final l = context.l10n;
     final bloc = context.read<AuthBloc>();
+    final notes = ScaffoldMessenger.of(context);
     final confirmed = await confirmAction(
       context,
       title: l.deleteAccount,
@@ -81,11 +104,18 @@ class DataPage extends StatelessWidget {
     );
     if (!confirmed) return;
     final result = await AppDependencies.deleteAccount(const NoParams());
-    if (result.isRight()) bloc.add(const AuthGuestRequested());
-    if (context.mounted) {
-      showNote(context, result.isRight() ? l.deleteAccountDone : l.bkFailed);
+    if (result.isRight()) {
+      // What is on the phone belongs to nobody's account now.
+      await AppDependencies.backupLog.unlink();
+      bloc.add(const AuthSignOutRequested());
     }
+    _tell(notes, result.isRight() ? l.deleteAccountDone : l.bkFailed);
   }
+
+  /// This page may be gone by the time there is something to say.
+  void _tell(ScaffoldMessengerState notes, String text) => notes
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
 
   @override
   Widget build(BuildContext context) {
