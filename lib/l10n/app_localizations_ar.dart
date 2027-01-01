@@ -1271,7 +1271,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyBody2 =>
-      'إذا سجلت الدخول واستخدمت النسخ السحابي تُحفظ نسخة في حسابك لتستعيدها. ومن دون تسجيل الدخول لا يُرسل شيء، سوى تقارير الأعطال بلا بيانات شخصية.';
+      'إذا سجلت الدخول واستخدمت النسخ السحابي تُحفظ نسخة في حسابك لتستعيدها. ومن دون تسجيل الدخول يُستخدم الإنترنت في أمرين فقط: تقارير الأعطال بلا بيانات شخصية، وأخبار التطبيق التي تعطي هذا الهاتف رقمًا مجهولًا لتصله الرسائل. ويمكنك إيقاف أخبار التطبيق من الإشعارات.';
 
   @override
   String get resetSettings => 'إعادة ضبط الإعدادات';
@@ -1607,4 +1607,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAccountDone => 'تم حذف حسابك.';
+
+  @override
+  String get notifUpdates => 'أخبار التطبيق';
+
+  @override
+  String get notifUpdatesSub => 'رسائل قليلة عن المميزات الجديدة';
 }

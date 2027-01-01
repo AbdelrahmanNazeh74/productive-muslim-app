@@ -12,6 +12,9 @@ class AppSettings extends Equatable {
   final bool habitReminders;
   final bool quranReminder;
 
+  /// News from the app's maker, sent over the internet.
+  final bool appUpdates;
+
   // Quiet hours
   final bool quietHoursEnabled;
   final int quietHoursStartHour;
@@ -35,6 +38,7 @@ class AppSettings extends Equatable {
     this.ishaNotification = true,
     this.habitReminders = true,
     this.quranReminder = true,
+    this.appUpdates = true,
     this.quietHoursEnabled = false,
     this.quietHoursStartHour = 22,
     this.quietHoursStartMinute = 0,
@@ -43,7 +47,7 @@ class AppSettings extends Equatable {
     this.themeMode = 'system',
     this.showHijriDate = true,
     this.show24HourTime = false,
-    this.language = 'en',
+    this.language = 'ar',
   });
 
   static const AppSettings defaults = AppSettings();
@@ -86,6 +90,7 @@ class AppSettings extends Equatable {
     bool? ishaNotification,
     bool? habitReminders,
     bool? quranReminder,
+    bool? appUpdates,
     bool? quietHoursEnabled,
     int? quietHoursStartHour,
     int? quietHoursStartMinute,
@@ -104,6 +109,7 @@ class AppSettings extends Equatable {
       ishaNotification: ishaNotification ?? this.ishaNotification,
       habitReminders: habitReminders ?? this.habitReminders,
       quranReminder: quranReminder ?? this.quranReminder,
+      appUpdates: appUpdates ?? this.appUpdates,
       quietHoursEnabled: quietHoursEnabled ?? this.quietHoursEnabled,
       quietHoursStartHour: quietHoursStartHour ?? this.quietHoursStartHour,
       quietHoursStartMinute:
@@ -126,6 +132,7 @@ class AppSettings extends Equatable {
         ishaNotification,
         habitReminders,
         quranReminder,
+        appUpdates,
         quietHoursEnabled,
         quietHoursStartHour,
         quietHoursStartMinute,

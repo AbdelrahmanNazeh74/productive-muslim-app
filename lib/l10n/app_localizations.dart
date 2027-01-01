@@ -2144,7 +2144,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyBody2.
   ///
   /// In en, this message translates to:
-  /// **'If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Nothing is sent when you use the app without signing in, except crash reports with no personal details.'**
+  /// **'If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Without signing in, two things use the internet: crash reports with no personal details, and App news, which gives this phone an anonymous number so messages can reach it. You can turn App news off in Notifications.'**
   String get privacyBody2;
 
   /// No description provided for @resetSettings.
@@ -2752,6 +2752,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account is deleted.'**
   String get deleteAccountDone;
+
+  /// No description provided for @notifUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'App news'**
+  String get notifUpdates;
+
+  /// No description provided for @notifUpdatesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Now and then, about new features'**
+  String get notifUpdatesSub;
 }
 
 class _AppLocalizationsDelegate

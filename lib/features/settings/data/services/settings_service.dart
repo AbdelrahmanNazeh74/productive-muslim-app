@@ -9,6 +9,7 @@ class SettingsService {
   static const _kIsha = 'notif_isha';
   static const _kHabits = 'notif_habits';
   static const _kQuran = 'notif_quran';
+  static const _kUpdates = 'notif_updates';
   static const _kQuietEnabled = 'quiet_enabled';
   static const _kQuietStartH = 'quiet_start_h';
   static const _kQuietStartM = 'quiet_start_m';
@@ -29,6 +30,7 @@ class SettingsService {
       ishaNotification: p.getBool(_kIsha) ?? true,
       habitReminders: p.getBool(_kHabits) ?? true,
       quranReminder: p.getBool(_kQuran) ?? true,
+      appUpdates: p.getBool(_kUpdates) ?? true,
       quietHoursEnabled: p.getBool(_kQuietEnabled) ?? false,
       quietHoursStartHour: p.getInt(_kQuietStartH) ?? 22,
       quietHoursStartMinute: p.getInt(_kQuietStartM) ?? 0,
@@ -37,7 +39,7 @@ class SettingsService {
       themeMode: p.getString(_kThemeMode) ?? 'system',
       showHijriDate: p.getBool(_kShowHijri) ?? true,
       show24HourTime: p.getBool(_kShow24H) ?? false,
-      language: p.getString(_kLanguage) ?? 'en',
+      language: p.getString(_kLanguage) ?? 'ar',
     );
   }
 
@@ -51,6 +53,7 @@ class SettingsService {
       p.setBool(_kIsha, s.ishaNotification),
       p.setBool(_kHabits, s.habitReminders),
       p.setBool(_kQuran, s.quranReminder),
+      p.setBool(_kUpdates, s.appUpdates),
       p.setBool(_kQuietEnabled, s.quietHoursEnabled),
       p.setInt(_kQuietStartH, s.quietHoursStartHour),
       p.setInt(_kQuietStartM, s.quietHoursStartMinute),
@@ -67,7 +70,7 @@ class SettingsService {
     final p = await SharedPreferences.getInstance();
     for (final key in [
       _kFajr, _kDhuhr, _kAsr, _kMaghrib, _kIsha,
-      _kHabits, _kQuran, _kQuietEnabled,
+      _kHabits, _kQuran, _kUpdates, _kQuietEnabled,
       _kQuietStartH, _kQuietStartM, _kQuietEndH, _kQuietEndM,
       _kThemeMode, _kShowHijri, _kShow24H, _kLanguage,
     ]) {

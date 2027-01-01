@@ -1241,7 +1241,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyBody2 =>
-      'If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Nothing is sent when you use the app without signing in, except crash reports with no personal details.';
+      'If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Without signing in, two things use the internet: crash reports with no personal details, and App news, which gives this phone an anonymous number so messages can reach it. You can turn App news off in Notifications.';
 
   @override
   String get resetSettings => 'Reset settings';
@@ -1581,4 +1581,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountDone => 'Your account is deleted.';
+
+  @override
+  String get notifUpdates => 'App news';
+
+  @override
+  String get notifUpdatesSub => 'Now and then, about new features';
 }

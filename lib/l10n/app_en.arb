@@ -1224,7 +1224,7 @@
   "@privacy": {},
   "privacyBody1": "Your prayers, habits and schedule are kept on this device. Your location is used only to work out prayer times.",
   "@privacyBody1": {},
-  "privacyBody2": "If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Nothing is sent when you use the app without signing in, except crash reports with no personal details.",
+  "privacyBody2": "If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Without signing in, two things use the internet: crash reports with no personal details, and App news, which gives this phone an anonymous number so messages can reach it. You can turn App news off in Notifications.",
   "@privacyBody2": {},
   "resetSettings": "Reset settings",
   "@resetSettings": {},
@@ -1487,5 +1487,9 @@
   "deleteAccountBody": "Your account and all cloud backups are deleted for good. What is on this device stays. Google asks you to sign in once more first.",
   "@deleteAccountBody": {},
   "deleteAccountDone": "Your account is deleted.",
-  "@deleteAccountDone": {}
+  "@deleteAccountDone": {},
+  "notifUpdates": "App news",
+  "@notifUpdates": {},
+  "notifUpdatesSub": "Now and then, about new features",
+  "@notifUpdatesSub": {}
 }

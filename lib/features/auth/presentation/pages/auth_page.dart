@@ -11,6 +11,7 @@ import '../../../../shared/sky/sky_look.dart';
 import '../../../../shared/sky/sky_painter.dart';
 import '../../../../shared/theme/app_theme.dart';
 import '../../../ramadan/domain/usecases/hijri_converter.dart';
+import '../../../settings/presentation/bloc/settings_bloc.dart';
 import '../bloc/auth_bloc.dart';
 import '../widgets/auth_widgets.dart';
 
@@ -33,6 +34,7 @@ class AuthPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final text = context.text;
+    final arabic = l.localeName == 'ar';
     final now = DateTime.now();
     final look = SkyLook.at(now, SkyTimes.typical(now));
 
@@ -72,10 +74,26 @@ class AuthPage extends StatelessWidget {
                               child: Padding(
                                 // Room under the words for the sun and city.
                                 padding: const EdgeInsets.fromLTRB(
-                                    32, 48, 32, 220),
+                                    32, 8, 20, 220),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
+                                    // In the other language's own words, so
+                                    // that its readers can find it.
+                                    Align(
+                                      alignment: AlignmentDirectional.topEnd,
+                                      child: TextButton(
+                                        style: TextButton.styleFrom(
+                                            foregroundColor: look.ink),
+                                        onPressed: () => context
+                                            .read<SettingsBloc>()
+                                            .add(SettingsLanguageChanged(
+                                                arabic ? 'en' : 'ar')),
+                                        child: Text(
+                                            arabic ? 'English' : 'العربية'),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
                                     Text('Productive Muslim',
                                         style: text.displayMedium
                                             .copyWith(color: look.ink)),

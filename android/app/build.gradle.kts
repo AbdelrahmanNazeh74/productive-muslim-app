@@ -65,15 +65,22 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
-        // Crashlytics refuses to start without the id its Gradle plugin adds,
-        // and takes the rest of Firebase down with it. The plugin only runs
-        // where google-services.json exists, so give other builds an empty id.
+        // What google-services.json would add, for builds without it. Firebase
+        // needs these to start before Flutter does, as when a message arrives
+        // while the app is closed. They are the public ids that
+        // lib/firebase_options.dart also holds.
         if (!file("google-services.json").exists()) {
-            resValue(
-                "string",
-                "com.google.firebase.crashlytics.mapping_file_id",
-                "00000000000000000000000000000000",
-            )
+            mapOf(
+                "google_app_id" to "1:533062204398:android:2a465e0e8e1f90e1d06cff",
+                "google_api_key" to "AIzaSyAzlunofNVcR4HB63EWZlLp3COczdj4OA0",
+                "gcm_defaultSenderId" to "533062204398",
+                "project_id" to "productive-muslim-app",
+                "google_storage_bucket" to "productive-muslim-app.firebasestorage.app",
+                // Crashlytics refuses to start without an id from its plugin,
+                // and takes the rest of Firebase down with it.
+                "com.google.firebase.crashlytics.mapping_file_id" to
+                    "00000000000000000000000000000000",
+            ).forEach { (name, value) -> resValue("string", name, value) }
         }
     }
 

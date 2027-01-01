@@ -33,6 +33,13 @@ class SettingsQuranReminderToggled extends SettingsEvent {
   List<Object?> get props => [enabled];
 }
 
+class SettingsAppUpdatesToggled extends SettingsEvent {
+  final bool enabled;
+  const SettingsAppUpdatesToggled(this.enabled);
+  @override
+  List<Object?> get props => [enabled];
+}
+
 class SettingsQuietHoursToggled extends SettingsEvent {
   final bool enabled;
   const SettingsQuietHoursToggled(this.enabled);

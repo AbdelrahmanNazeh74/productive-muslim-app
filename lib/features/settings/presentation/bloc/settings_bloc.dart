@@ -25,6 +25,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     on<SettingsPrayerNotificationToggled>(_onPrayerToggled);
     on<SettingsHabitReminderToggled>(_onHabitToggled);
     on<SettingsQuranReminderToggled>(_onQuranToggled);
+    on<SettingsAppUpdatesToggled>(_onUpdatesToggled);
     on<SettingsQuietHoursToggled>(_onQuietToggled);
     on<SettingsQuietHoursChanged>(_onQuietHoursChanged);
     on<SettingsThemeModeChanged>(_onThemeChanged);
@@ -100,6 +101,13 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     final c = _current;
     if (c == null) return;
     await _applyAndSave(c.copyWith(quranReminder: event.enabled), emit);
+  }
+
+  Future<void> _onUpdatesToggled(
+      SettingsAppUpdatesToggled event, Emitter<SettingsState> emit) async {
+    final c = _current;
+    if (c == null) return;
+    await _applyAndSave(c.copyWith(appUpdates: event.enabled), emit);
   }
 
   Future<void> _onQuietToggled(

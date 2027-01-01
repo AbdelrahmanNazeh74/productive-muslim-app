@@ -39,6 +39,17 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
+      # One test key for every build, so that a new file installs over the last
+      # one and Google sign-in knows the app. Without the secret, as in a fork,
+      # Gradle falls back to a throwaway debug key.
+      - name: Use the test signing key
+        env:
+          TEST_KEYSTORE_BASE64: ${{ secrets.TEST_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$TEST_KEYSTORE_BASE64" ]; then echo "No test key"; exit 0; fi
+          echo "$TEST_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/test.keystore"
+          printf 'storeFile=%s\nstorePassword=android\nkeyAlias=productive_muslim_test\nkeyPassword=android\n' \
+            "$RUNNER_TEMP/test.keystore" > android/key.properties
       # Release mode: shrunk and obfuscated, as people would get it. Signed for
       # testing only, because the store key is not in this repository. Without
       # --no-pub, so that plugins used only in development are left out.

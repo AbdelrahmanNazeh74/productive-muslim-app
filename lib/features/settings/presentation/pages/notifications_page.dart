@@ -51,6 +51,17 @@ class NotificationsPage extends StatelessWidget {
           ],
         ),
         RowGroup(
+          title: l.notifUpdates,
+          children: [
+            SwitchRow(
+              title: l.notifUpdates,
+              note: l.notifUpdatesSub,
+              value: s.appUpdates,
+              onChanged: (v) => bloc.add(SettingsAppUpdatesToggled(v)),
+            ),
+          ],
+        ),
+        RowGroup(
           title: l.quietHours,
           children: [
             SwitchRow(

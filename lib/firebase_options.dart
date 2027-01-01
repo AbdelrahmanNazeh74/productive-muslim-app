@@ -20,6 +20,11 @@ class DefaultFirebaseOptions {
     }
   }
 
+  /// Google sign-in asks for a token meant for this client, which Firebase
+  /// then checks. A public id, like the others here.
+  static const webClientId =
+      '533062204398-1rmfq3ebqnhf6kuho0cb19q5sj50tpjl.apps.googleusercontent.com';
+
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyAzlunofNVcR4HB63EWZlLp3COczdj4OA0',
     appId: '1:533062204398:android:2a465e0e8e1f90e1d06cff',

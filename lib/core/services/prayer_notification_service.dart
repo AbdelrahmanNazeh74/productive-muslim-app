@@ -174,6 +174,31 @@ class PrayerNotificationService {
     );
   }
 
+  /// The channel for messages that Firebase shows while the app is closed.
+  static Future<void> createUpdatesChannel(String id, String name) async {
+    await initialize();
+    await _plugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(AndroidNotificationChannel(id, name));
+  }
+
+  static Future<void> showNow({
+    required int id,
+    required String? title,
+    required String? body,
+    required AndroidNotificationDetails android,
+  }) async {
+    await initialize();
+    await _plugin.show(
+      id,
+      title,
+      body,
+      NotificationDetails(
+          android: android, iOS: const DarwinNotificationDetails()),
+    );
+  }
+
   /// Cancels what earlier versions and this one scheduled.
   static Future<void> cancelAllPrayerNotifications() async {
     for (final pending in await _plugin.pendingNotificationRequests()) {

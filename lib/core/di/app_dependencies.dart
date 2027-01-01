@@ -29,6 +29,7 @@ import '../../features/prayer/domain/repositories/prayer_cache_repository.dart';
 import '../../features/ramadan/domain/usecases/hijri_converter.dart';
 import '../usecases/usecase.dart';
 import '../services/prayer_cache_service.dart';
+import '../services/push_service.dart';
 import '../services/prayer_notification_planner.dart';
 import '../services/prayer_notification_service.dart';
 import '../../features/ramadan/domain/usecases/ramadan_timeline_generator.dart';
@@ -280,6 +281,28 @@ class AppDependencies {
     }
   }
 
+  static PushService? _push;
+
+  /// Turns messages from Firebase on or off, as the settings say.
+  static Future<void> refreshPush() async {
+    if (!EnvironmentConfig.firebaseAvailable) return;
+    final profile =
+        (await getUserProfile(const NoParams())).fold((_) => null, (p) => p);
+    if (profile == null || !profile.isOnboardingComplete) return;
+    final settings = (await loadSettings(const NoParams()))
+        .fold((_) => AppSettings.defaults, (s) => s);
+    _push ??= PushService(await SharedPreferences.getInstance());
+    await _push!
+        .apply(enabled: settings.appUpdates, language: settings.language);
+  }
+
+  /// Prayer alerts first: both may ask for permission, and Android refuses
+  /// two requests at once.
+  static Future<void> refreshNotifications() async {
+    await refreshPrayerNotifications();
+    await refreshPush();
+  }
+
   // ── BLoC Factories ───────────────────────────────────────────────────────────
   static AuthBloc createAuthBloc() => AuthBloc(
         signInWithGoogle: signInWithGoogle,
@@ -350,6 +373,10 @@ class AppDependencies {
   static Future<void> resetAllData() async {
     await signOut(const NoParams());
     await _isar.writeTxn(() => _isar.clear());
+    // The phone should not stay reachable after everything is erased.
+    await _push
+        ?.apply(enabled: false, language: AppSettings.defaults.language)
+        .timeout(const Duration(seconds: 5), onTimeout: () {});
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     try {

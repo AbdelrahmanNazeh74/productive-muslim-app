@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/auth_user.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../../../../firebase_options.dart';
 
 /// Google accounts through Firebase. A guest is only a note on this device, so
 /// guest mode works offline and sends nothing anywhere.
@@ -22,7 +23,10 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
     fb.FirebaseAuth? auth,
     GoogleSignIn? googleSignIn,
   })  : _auth = auth ?? fb.FirebaseAuth.instance,
-        _googleSignIn = googleSignIn ?? GoogleSignIn(scopes: ['email']);
+        _googleSignIn = googleSignIn ?? GoogleSignIn(
+              scopes: ['email'],
+              serverClientId: DefaultFirebaseOptions.webClientId,
+            );
 
   Future<fb.AuthCredential?> _askGoogle() async {
     final account = await _googleSignIn.signIn();

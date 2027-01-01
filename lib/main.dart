@@ -76,7 +76,7 @@ void main() async {
   final initialSettings =
       settingsResult.fold((_) => AppSettings.defaults, (s) => s);
 
-  unawaited(AppDependencies.refreshPrayerNotifications());
+  unawaited(AppDependencies.refreshNotifications());
 
   runApp(ProductiveMuslimApp(
     existingProfile: existingProfile,
@@ -135,7 +135,7 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
   void _refreshNotificationsSoon() {
     _notificationTimer?.cancel();
     _notificationTimer = Timer(const Duration(seconds: 1), () {
-      unawaited(AppDependencies.refreshPrayerNotifications());
+      unawaited(AppDependencies.refreshNotifications());
     });
   }
 
@@ -152,7 +152,7 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       // Keeps the rolling window full for people who open the app daily.
-      unawaited(AppDependencies.refreshPrayerNotifications());
+      unawaited(AppDependencies.refreshNotifications());
     }
     if (state == AppLifecycleState.paused) {
       final authState = _authBloc.state;

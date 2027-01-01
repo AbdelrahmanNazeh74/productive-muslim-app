@@ -25,8 +25,10 @@ Fajr, the sun crosses each prayer, and the moon shows the day of the Hijri month
 - **Prayer notifications.** A reminder before each prayer and an alert at its
   time, with a switch per prayer and quiet hours. Optional daily reminders for
   Quran and habits.
-- **English and Arabic.** Every screen in both, right to left in Arabic, in light
-  and dark.
+- **Arabic and English.** Arabic by default, English one tap away on the first
+  page. Every screen in both, in light and dark.
+- **App news.** Push messages through Firebase Cloud Messaging, in the reader's
+  language, with a switch to turn them off.
 - **Ramadan mode.** The day is rebuilt around Suhoor, Iftar and Tarawih.
 - **Cloud backup.** Optional Google sign-in saves the profile, habits, streak
   history and settings to Firestore, and restores them on another device.
@@ -36,6 +38,8 @@ Fajr, the sun crosses each prayer, and the moon shows the day of the Hijri month
 
 - A guest needs no account, and their data stays on the device. Prayer times are
   calculated there too.
+- App news needs an anonymous Firebase token. It is made only after setup, and
+  turning the switch off deletes it.
 - Location can be replaced by choosing a city.
 - [Firestore rules](firestore.rules) let an account reach only its own backups,
   check what is written, and allow no edits to a saved backup.
@@ -56,6 +60,7 @@ Feature-first Clean Architecture. Each folder in `lib/features` has `domain`
 | Navigation | `go_router` |
 | Prayer times | `adhan`, calculated offline |
 | Notifications | `flutter_local_notifications` |
+| Push messages | `firebase_messaging` |
 | Backup and sign-in | `cloud_firestore`, `firebase_auth`, `google_sign_in` |
 | Tests | `flutter_test`, `bloc_test`, `mocktail` |
 
