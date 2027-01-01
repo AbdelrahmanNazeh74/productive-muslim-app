@@ -46,7 +46,7 @@ Fajr, the sun crosses each prayer, and the moon shows the day of the Hijri month
   turning the switch off deletes it.
 - Location can be replaced by choosing a city.
 - [Firestore rules](firestore.rules) let an account reach only its own backups,
-  check what is written, and allow no edits to a saved backup.
+  and check what is written.
 - An account and all its backups can be deleted in the app.
 - Release builds are shrunk and obfuscated, refuse plain HTTP, and keep the
   database out of Android's system backup.
