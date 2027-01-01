@@ -123,4 +123,50 @@ void main() {
   test('stays under the iOS limit of 64 pending notifications', () {
     expect(_plan(days: 30).length, lessThanOrEqualTo(64));
   });
+
+  group('reminders', () {
+    List<PlannedReminder> remind({
+      int days = 1,
+      AppSettings settings = AppSettings.defaults,
+      DateTime? now,
+    }) =>
+        PrayerNotificationPlanner.planReminders(
+          days: [for (var d = 1; d <= days; d++) _day(d)],
+          profile: _profile(),
+          settings: settings,
+          now: now ?? DateTime(2026, 7, 1),
+        );
+
+    test('Quran half an hour after Fajr, habits at nine in the evening', () {
+      final plan = remind();
+      expect(plan.map((r) => (r.kind, r.time)), [
+        (ReminderKind.quran, DateTime(2026, 7, 1, 4, 50)),
+        (ReminderKind.habits, DateTime(2026, 7, 1, 21)),
+      ]);
+    });
+
+    test('each switch turns off its own reminder', () {
+      expect(
+        remind(settings: AppSettings.defaults.copyWith(quranReminder: false))
+            .single
+            .kind,
+        ReminderKind.habits,
+      );
+      expect(
+        remind(settings: AppSettings.defaults.copyWith(habitReminders: false))
+            .single
+            .kind,
+        ReminderKind.quran,
+      );
+    });
+
+    test('nothing in the past', () {
+      expect(remind(now: DateTime(2026, 7, 1, 22)), isEmpty);
+    });
+
+    test('with the prayers they stay under the 64 that iOS keeps', () {
+      expect(_plan(days: 9).length + remind(days: 9).length,
+          lessThanOrEqualTo(60));
+    });
+  });
 }

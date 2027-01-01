@@ -1,24 +1,19 @@
-import 'dart:io' show Platform;
+import 'dart:ui' show Locale;
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
 
 import '../../features/prayer/domain/entities/prayer_times.dart';
+import '../../l10n/app_localizations.dart';
 import 'notification_sound_config.dart';
 import 'prayer_notification_planner.dart';
 
 /// Schedules prayer adhan notifications using flutter_local_notifications.
 ///
-/// Each prayer gets two notifications:
-///  1. Buffer alert — "Asr in 10 minutes — time to make Wudu"
-///  2. Adhan alert  — "Asr prayer time — Allahu Akbar"
-///
-/// Android notification channels are created on [initialize].
-/// Sound files must be placed at android/app/src/main/res/raw/:
-///   adhan.mp3, iftar_adhan.mp3, quran_reminder.mp3
-/// iOS sound files must be added to ios/Runner/ via Xcode (Copy Bundle Resources):
-///   adhan.aiff, iftar_adhan.aiff, quran_reminder.aiff
+/// Each prayer gets an alert to get ready and one when its time comes in.
+/// Android channels are created by the plugin on first use; the sounds are
+/// described in notification_sound_config.dart.
 class PrayerNotificationService {
   static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -30,6 +25,9 @@ class PrayerNotificationService {
   // Adhan  : 500 + prayer(0–4) + dayIndex(0–29)*10  →  [500, 894]
   static const _bufferBaseId = 100;
   static const _prayerBaseId = 500;
+
+  // Reminders: 900 + kind(0–1) + dayIndex*10
+  static const _reminderBaseId = 900;
 
   /// Must be called once at app startup (before any scheduling).
   static Future<void> initialize() async {
@@ -52,88 +50,23 @@ class PrayerNotificationService {
         macOS: iosSettings,
         linux: LinuxInitializationSettings(defaultActionName: 'Open'),
       ),
-      onDidReceiveNotificationResponse: _onNotificationTapped,
     );
-
-    // Register all channels on Android (no-op on iOS).
-    // Channel names are locale-aware: Arabic when device language is Arabic.
-    final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
-    final isArabic = Platform.localeName.startsWith('ar');
-    final channels = isArabic ? _arabicChannels() : NotificationChannels.all;
-    for (final channel in channels) {
-      await androidPlugin?.createNotificationChannel(channel);
-    }
 
     _initialized = true;
   }
 
-  static List<AndroidNotificationChannel> _arabicChannels() => [
-    AndroidNotificationChannel(
-      'prayer_adhan',
-      'أوقات الصلاة',
-      description: 'تنبيهات الأذان في وقت الصلاة',
-      importance: Importance.max,
-      playSound: true,
-      sound: NotificationSoundConfig.androidSound(
-          NotificationSoundType.adhan),
-      enableLights: true,
-      enableVibration: true,
-      showBadge: true,
-    ),
-    const AndroidNotificationChannel(
-      'prayer_buffer',
-      'تذكير الصلاة',
-      description: 'تنبيهات قبل وقت الصلاة بدقائق',
-      importance: Importance.high,
-      enableLights: true,
-      enableVibration: true,
-      showBadge: false,
-    ),
-    const AndroidNotificationChannel(
-      'quran_reminder',
-      'تذكير القرآن',
-      description: 'تذكيرات تلاوة القرآن اليومية',
-      importance: Importance.defaultImportance,
-      showBadge: false,
-    ),
-    const AndroidNotificationChannel(
-      'habit_reminder',
-      'تذكير العادات',
-      description: 'تذكيرات متابعة العادات',
-      importance: Importance.defaultImportance,
-      showBadge: false,
-    ),
-    AndroidNotificationChannel(
-      'iftar_adhan',
-      'وقت الإفطار',
-      description: 'أذان الإفطار عند المغرب في رمضان',
-      importance: Importance.max,
-      playSound: true,
-      sound: NotificationSoundConfig.androidSound(
-          NotificationSoundType.iftarAdhan),
-      enableLights: true,
-      enableVibration: true,
-      showBadge: true,
-    ),
-    const AndroidNotificationChannel(
-      'general',
-      'عام',
-      description: 'إشعارات التطبيق العامة',
-      importance: Importance.low,
-      showBadge: false,
-    ),
-  ];
-
-  /// Replaces every scheduled prayer notification with [planned].
+  /// Replaces everything that is scheduled, in the app's own language.
   static Future<void> schedule(
     List<PlannedNotification> planned, {
     required int bufferMinutes,
+    List<PlannedReminder> reminders = const [],
+    String language = 'en',
   }) async {
     await initialize();
     await cancelAllPrayerNotifications();
-    if (planned.isEmpty) return;
+    if (planned.isEmpty && reminders.isEmpty) return;
 
+    final l = lookupAppLocalizations(Locale(language));
     final android = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     // Android 13+ asks the user; older versions return at once.
@@ -147,33 +80,62 @@ class PrayerNotificationService {
 
     for (final n in planned) {
       final slot = n.prayer.index + n.dayIndex * 10;
+      final prayer = _prayerName(l, n.prayer);
       switch (n.kind) {
         case PlannedNotificationKind.buffer:
           await _scheduleNotification(
             id: _bufferBaseId + slot,
-            title: '${n.prayer.emoji} ${n.prayer.label} soon',
-            body: '${n.prayer.label} in $bufferMinutes min — '
-                'time to make Wudu',
+            title: l.notifPrepareTitle(prayer),
+            body: l.notifPrepareBody(prayer, l.minutesOf(bufferMinutes)),
             scheduledTime: n.time,
             channelId: NotificationChannels.prayerBuffer.id,
-            channelName: NotificationChannels.prayerBuffer.name,
+            channelName: l.notifChannelPrepare,
             scheduleMode: mode,
           );
         case PlannedNotificationKind.adhan:
           await _scheduleNotification(
             id: _prayerBaseId + slot,
-            title: '${n.prayer.emoji} ${n.prayer.label} — Allahu Akbar',
-            body: _adhanMessage(n.prayer),
+            title: prayer,
+            body: l.notifPrayBody(prayer),
             scheduledTime: n.time,
             channelId: NotificationChannels.prayerAdhan.id,
-            channelName: NotificationChannels.prayerAdhan.name,
+            channelName: l.notifChannelPrayer,
             importance: Importance.max,
             soundType: NotificationSoundType.adhan,
             scheduleMode: mode,
           );
       }
     }
+
+    for (final r in reminders) {
+      final quran = r.kind == ReminderKind.quran;
+      await _scheduleNotification(
+        id: _reminderBaseId + r.kind.index + r.dayIndex * 10,
+        title: quran ? l.notifQuranTitle : l.notifHabitTitle,
+        body: quran ? l.notifQuranBody : l.notifHabitBody,
+        scheduledTime: r.time,
+        channelId: quran
+            ? NotificationChannels.quranReminder.id
+            : NotificationChannels.habitReminder.id,
+        channelName: l.notifChannelReminders,
+        importance: Importance.defaultImportance,
+        soundType: quran
+            ? NotificationSoundType.quranReminder
+            : NotificationSoundType.habitReminder,
+        // A nudge can come a few minutes late; it need not wake the phone.
+        scheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    }
   }
+
+  static String _prayerName(AppLocalizations l, PrayerName prayer) =>
+      switch (prayer) {
+        PrayerName.fajr => l.prayerFajr,
+        PrayerName.dhuhr => l.prayerDhuhr,
+        PrayerName.asr => l.prayerAsr,
+        PrayerName.maghrib => l.prayerMaghrib,
+        PrayerName.isha => l.prayerIsha,
+      };
 
   static Future<void> _scheduleNotification({
     required int id,
@@ -223,33 +185,10 @@ class PrayerNotificationService {
     );
   }
 
-  /// Cancel all scheduled prayer notifications (covers both ID ranges × 30 days).
+  /// Cancels what earlier versions and this one scheduled.
   static Future<void> cancelAllPrayerNotifications() async {
-    for (int day = 0; day < 30; day++) {
-      for (int prayer = 0; prayer < 5; prayer++) {
-        await _plugin.cancel(_bufferBaseId + prayer + (day * 10));
-        await _plugin.cancel(_prayerBaseId + prayer + (day * 10));
-      }
-    }
-  }
-
-  static void _onNotificationTapped(NotificationResponse response) {
-    // TODO: navigate to timeline dashboard when notification is tapped.
-    // Use GoRouter with a GlobalKey<NavigatorState> or a navigation service.
-  }
-
-  static String _adhanMessage(PrayerName prayer) {
-    switch (prayer) {
-      case PrayerName.fajr:
-        return 'As-salatu Khayrun Minan-Nawm — Prayer is better than sleep 🌅';
-      case PrayerName.dhuhr:
-        return 'Pause, stand, and reconnect with Allah ☀️';
-      case PrayerName.asr:
-        return 'The afternoon prayer — do not let the sun set before you pray 🌤';
-      case PrayerName.maghrib:
-        return 'The sun has set — Maghrib prayer time 🌆';
-      case PrayerName.isha:
-        return 'End your day with gratitude and Isha prayer 🌙';
+    for (final pending in await _plugin.pendingNotificationRequests()) {
+      await _plugin.cancel(pending.id);
     }
   }
 }

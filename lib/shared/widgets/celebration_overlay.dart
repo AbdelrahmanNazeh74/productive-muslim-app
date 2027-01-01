@@ -1,47 +1,45 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 
+import '../l10n/labels.dart';
+import '../sky/sky_look.dart';
+import '../sky/sky_painter.dart';
 import '../theme/app_theme.dart';
+import 'prayer_arch.dart';
 
-/// Full-screen celebration overlay shown when a personal-best streak is hit.
-///
-/// Usage:
-/// ```dart
-/// FullScreenCelebrationOverlay.show(context,
-///     habitName: 'Fajr Prayer', streakCount: 30);
-/// ```
-///
-/// The confetti is driven by `assets/animations/celebration.json` (Lottie).
-/// If the asset file is missing at runtime, the overlay silently falls back to
-/// the pure-Dart [_ConfettiPainter] implementation so the overlay never crashes.
+/// Shown when a habit reaches a milestone: the sun comes up over the city and
+/// the arch fills. Closes by itself or with a tap.
 class FullScreenCelebrationOverlay extends StatefulWidget {
   final String habitName;
   final int streakCount;
+  final bool isBest;
   final VoidCallback onDismiss;
+
+  static const visibleFor = Duration(milliseconds: 4200);
 
   const FullScreenCelebrationOverlay({
     super.key,
     required this.habitName,
     required this.streakCount,
     required this.onDismiss,
+    this.isBest = true,
   });
 
   static void show(
     BuildContext context, {
     required String habitName,
     required int streakCount,
+    bool isBest = true,
   }) {
     late OverlayEntry entry;
     entry = OverlayEntry(
       builder: (_) => FullScreenCelebrationOverlay(
         habitName: habitName,
         streakCount: streakCount,
+        isBest: isBest,
         onDismiss: entry.remove,
       ),
     );
-    Overlay.of(context).insert(entry);
+    Overlay.of(context, rootOverlay: true).insert(entry);
   }
 
   @override
@@ -52,333 +50,107 @@ class FullScreenCelebrationOverlay extends StatefulWidget {
 class _FullScreenCelebrationOverlayState
     extends State<FullScreenCelebrationOverlay>
     with SingleTickerProviderStateMixin {
-  late AnimationController _backdropCtrl;
-  late Animation<double> _backdropOpacity;
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: FullScreenCelebrationOverlay.visibleFor,
+  );
+  late final _fade = CurvedAnimation(
+      parent: _controller, curve: const Interval(0, 0.07));
+  late final _rise = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.05, 0.4, curve: Curves.easeOutCubic));
+  bool _closed = false;
 
-  static const _totalDuration = Duration(milliseconds: 2500);
+  // Mid-morning, whatever the clock says: this is a bright moment.
+  static final _day = DateTime(2000, 1, 1, 9);
+  static final _look = SkyLook.at(_day, SkyTimes.typical(_day));
 
   @override
   void initState() {
     super.initState();
-    _backdropCtrl = AnimationController(
-      vsync: this,
-      duration: _totalDuration,
-    )..forward().then((_) {
-        if (mounted) widget.onDismiss();
-      });
+    _controller.forward().then((_) => _close());
+  }
 
-    _backdropOpacity = Tween<double>(begin: 0.0, end: 0.72).animate(
-      CurvedAnimation(
-        parent: _backdropCtrl,
-        curve: const Interval(0.0, 0.2, curve: Curves.easeIn),
-      ),
-    );
+  // A tap and the timer can both ask; an overlay entry is removed once.
+  void _close() {
+    if (_closed || !mounted) return;
+    _closed = true;
+    widget.onDismiss();
   }
 
   @override
   void dispose() {
-    _backdropCtrl.dispose();
+    _fade.dispose();
+    _rise.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: widget.onDismiss,
-      child: AnimatedBuilder(
-        animation: _backdropCtrl,
-        builder: (_, __) => Material(
-          color: Colors.black.withValues(alpha: _backdropOpacity.value),
-          child: Stack(
-            children: [
-              // ── Lottie confetti (fills the screen) ─────────────────────────
-              const _LottieConfetti(duration: _totalDuration),
-
-              // ── Celebration card ────────────────────────────────────────────
-              Center(
-                child: _CelebrationCard(
-                  habitName: widget.habitName,
-                  streakCount: widget.streakCount,
-                ),
+    final l = context.l10n;
+    final text = context.text;
+    final still = MediaQuery.disableAnimationsOf(context);
+    return FadeTransition(
+      opacity: _fade,
+      child: Material(
+        child: Semantics(
+          button: true,
+          liveRegion: true,
+          hint: l.buttonDismiss,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _close,
+            child: AnimatedBuilder(
+              animation: _rise,
+              builder: (context, child) {
+                final t = still ? 1.0 : _rise.value;
+                return CustomPaint(
+                  painter: SkyPainter(
+                    look: _look,
+                    sun: 0.5 * t,
+                    showPath: false,
+                    marks: const [],
+                    moonDay: 1,
+                    ground: context.colors.ground,
+                    labelStyle: text.labelSmall,
+                  ),
+                  child: SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(32, 48, 32, 32),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          PrayerArch(level: t, width: 44),
+                          const SizedBox(height: 20),
+                          child!,
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.celebrateTitle(context.days(widget.streakCount)),
+                    style: text.displayLarge.copyWith(color: _look.ink),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(widget.habitName,
+                      style: text.headlineMedium.copyWith(color: _look.ink)),
+                  if (widget.isBest) ...[
+                    const SizedBox(height: 4),
+                    Text(l.celebrateBest,
+                        style: text.bodyLarge.copyWith(color: _look.ink)),
+                  ],
+                ],
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Lottie confetti layer with CustomPainter fallback ─────────────────────────
-
-class _LottieConfetti extends StatelessWidget {
-  final Duration duration;
-  const _LottieConfetti({required this.duration});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox.expand(
-      child: Lottie.asset(
-        'assets/animations/celebration.json',
-        fit: BoxFit.cover,
-        repeat: false,
-        animate: true,
-        // If the asset is missing or corrupt, Lottie throws; the ErrorBuilder
-        // swaps in the pure-Dart fallback so the overlay still works.
-        errorBuilder: (_, __, ___) => _FallbackConfetti(duration: duration),
-      ),
-    );
-  }
-}
-
-// ── Pure-Dart fallback confetti (used when Lottie asset is unavailable) ───────
-
-class _FallbackConfetti extends StatefulWidget {
-  final Duration duration;
-  const _FallbackConfetti({required this.duration});
-
-  @override
-  State<_FallbackConfetti> createState() => _FallbackConfettiState();
-}
-
-class _FallbackConfettiState extends State<_FallbackConfetti>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _ctrl;
-  late List<_ConfettiParticle> _particles;
-
-  @override
-  void initState() {
-    super.initState();
-    _particles = _ConfettiParticle.generate(100);
-    _ctrl = AnimationController(vsync: this, duration: widget.duration)
-      ..forward();
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _ctrl,
-      builder: (_, __) => CustomPaint(
-        size: MediaQuery.of(context).size,
-        painter: _ConfettiPainter(
-          particles: _particles,
-          progress: _ctrl.value,
-        ),
-      ),
-    );
-  }
-}
-
-// ── Celebration card ──────────────────────────────────────────────────────────
-
-class _CelebrationCard extends StatefulWidget {
-  final String habitName;
-  final int streakCount;
-  const _CelebrationCard({required this.habitName, required this.streakCount});
-
-  @override
-  State<_CelebrationCard> createState() => _CelebrationCardState();
-}
-
-class _CelebrationCardState extends State<_CelebrationCard>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _ctrl;
-  late Animation<double> _scale;
-  late Animation<double> _fade;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 500));
-    _scale = Tween<double>(begin: 0.4, end: 1.0).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.elasticOut),
-    );
-    _fade = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-          parent: _ctrl,
-          curve: const Interval(0.0, 0.5, curve: Curves.easeIn)),
-    );
-    _ctrl.forward();
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _ctrl,
-      builder: (_, __) => Opacity(
-        opacity: _fade.value,
-        child: Transform.scale(
-          scale: _scale.value,
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 36),
-            padding: const EdgeInsets.fromLTRB(28, 32, 28, 24),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.goldDark, AppColors.gold, Color(0xFFE8C96A)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.gold.withValues(alpha: 0.55),
-                  blurRadius: 48,
-                  spreadRadius: 6,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('🏆', style: TextStyle(fontSize: 60)),
-                const SizedBox(height: 14),
-                Text(
-                  'New Personal Best!',
-                  style: AppTextStyles.displayMedium
-                      .copyWith(color: Colors.white),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  widget.habitName,
-                  style: AppTextStyles.titleMedium.copyWith(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 18,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '${widget.streakCount} day streak 🔥',
-                  style: AppTextStyles.bodyLarge.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 18,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  'Tap anywhere to dismiss',
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: Colors.white.withValues(alpha: 0.55),
-                    fontSize: 12,
-                  ),
-                ),
-              ],
             ),
           ),
         ),
       ),
     );
   }
-}
-
-// ── Fallback confetti particles ───────────────────────────────────────────────
-
-class _ConfettiParticle {
-  final double startX;
-  final double startY;
-  final double vx;
-  final double vy;
-  final Color color;
-  final double size;
-  final bool isCircle;
-  final double rotStart;
-  final double rotSpeed;
-
-  const _ConfettiParticle({
-    required this.startX,
-    required this.startY,
-    required this.vx,
-    required this.vy,
-    required this.color,
-    required this.size,
-    required this.isCircle,
-    required this.rotStart,
-    required this.rotSpeed,
-  });
-
-  static const _colors = [
-    Color(0xFFC9A84C),
-    Color(0xFF1B6B3A),
-    Color(0xFF2E86C1),
-    Color(0xFF9B59B6),
-    Color(0xFFE67E22),
-    Colors.white,
-    Color(0xFFE05D5D),
-    Color(0xFF48C9B0),
-  ];
-
-  static List<_ConfettiParticle> generate(int count) {
-    final rng = math.Random(42);
-    return List.generate(count, (_) => _ConfettiParticle(
-      startX: rng.nextDouble(),
-      startY: -(0.04 + rng.nextDouble() * 0.20),
-      vx: (rng.nextDouble() - 0.5) * 0.25,
-      vy: 0.12 + rng.nextDouble() * 0.45,
-      color: _colors[rng.nextInt(_colors.length)],
-      size: 5.0 + rng.nextDouble() * 9.0,
-      isCircle: rng.nextBool(),
-      rotStart: rng.nextDouble() * math.pi * 2,
-      rotSpeed: (rng.nextDouble() - 0.5) * math.pi * 8,
-    ));
-  }
-}
-
-class _ConfettiPainter extends CustomPainter {
-  final List<_ConfettiParticle> particles;
-  final double progress;
-
-  const _ConfettiPainter({required this.particles, required this.progress});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const g = 0.55;
-    final fade = progress > 0.75 ? 1.0 - ((progress - 0.75) / 0.25) : 1.0;
-    final t = progress;
-
-    for (final p in particles) {
-      final px = (p.startX + p.vx * t) * size.width;
-      final py = (p.startY + p.vy * t + 0.5 * g * t * t) * size.height;
-      if (py > size.height + p.size) continue;
-      if (px < -p.size || px > size.width + p.size) continue;
-
-      final paint = Paint()
-        ..color = p.color.withValues(alpha: fade.clamp(0.0, 1.0));
-
-      canvas.save();
-      canvas.translate(px, py);
-      canvas.rotate(p.rotStart + p.rotSpeed * t);
-      if (p.isCircle) {
-        canvas.drawCircle(Offset.zero, p.size / 2, paint);
-      } else {
-        canvas.drawRect(
-          Rect.fromCenter(center: Offset.zero, width: p.size, height: p.size * 0.5),
-          paint,
-        );
-      }
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _ConfettiPainter old) =>
-      old.progress != progress;
 }

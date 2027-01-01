@@ -48,7 +48,7 @@ class PrayerCacheService {
     // 2. Fill in any missing days within the upcoming window.
     final today = DateTime.now();
     for (int i = 0; i < cacheDays; i++) {
-      final date = today.add(Duration(days: i));
+      final date = DateTime(today.year, today.month, today.day + i);
 
       // Check whether this day is already present.
       final existing = await repository.getDay(date);

@@ -119,7 +119,7 @@ class StreakCalculator {
     final result = <DayStatus>[];
 
     for (int i = lookbackDays - 1; i >= 0; i--) {
-      final date = today.subtract(Duration(days: i));
+      final date = DateTime(today.year, today.month, today.day - i);
       final weekdayIndex = date.weekday - 1; // 0=Mon
       final isScheduled = scheduledDays.isEmpty ||
           scheduledDays.contains(weekdayIndex);
@@ -220,7 +220,8 @@ class StreakCalculator {
       if (scheduledDays.isEmpty || scheduledDays.contains(weekdayIndex)) {
         dates.add(current);
       }
-      current = current.add(const Duration(days: 1));
+      // Not +24h: a day is 23 or 25 hours long when the clocks change.
+      current = DateTime(current.year, current.month, current.day + 1);
     }
     return dates;
   }

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../shared/theme/app_theme.dart';
-import '../../../../features/onboarding/domain/entities/user_profile.dart';
-import '../../../../features/onboarding/presentation/widgets/onboarding_widgets.dart';
+import '../../../../shared/l10n/labels.dart';
+import '../../../../shared/widgets/form_rows.dart';
+import '../../../onboarding/domain/entities/user_profile.dart';
 import '../../domain/entities/ramadan_entities.dart';
 import '../bloc/ramadan_bloc.dart';
 
@@ -16,415 +16,179 @@ class RamadanSettingsPage extends StatefulWidget {
 }
 
 class _RamadanSettingsPageState extends State<RamadanSettingsPage> {
-  late RamadanProfile _draft;
+  RamadanProfile? _draft;
 
   @override
   void initState() {
     super.initState();
-    final existing =
-        context.read<RamadanBloc>().state.ramadanProfile;
-    _draft = existing ??
-        RamadanProfile(
-          id: 0,
-          createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
-        );
+    final bloc = context.read<RamadanBloc>();
+    _draft = bloc.state.ramadanProfile;
+    // Opened before the Ramadan tab ever was: read what is saved first.
+    if (_draft == null) bloc.add(RamadanInitialised(widget.profile));
   }
 
+  void _set(RamadanProfile next) => setState(() => _draft = next);
+
   void _save() {
-    context.read<RamadanBloc>().add(
-          RamadanProfileUpdated(
-              _draft.copyWith(updatedAt: DateTime.now())),
-        );
+    final bloc = context.read<RamadanBloc>();
+    bloc.add(RamadanProfileUpdated(
+        _draft!.copyWith(updatedAt: DateTime.now())));
+    if (bloc.state.isRamadanMode) {
+      bloc.add(RamadanTimelineRequested(
+          date: DateTime.now(), userProfile: widget.profile));
+    }
     Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text('Ramadan Settings'),
-        actions: [
-          TextButton(
-            onPressed: _save,
-            child: Text(
-              'Save',
-              style: AppTextStyles.labelLarge
-                  .copyWith(color: AppColors.primary),
-            ),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
-        children: [
-          // ── Suhoor ─────────────────────────────────────────────────────────
-          _Section(
-            emoji: '🌙',
-            title: 'Suhoor',
-            child: Column(
-              children: [
-                _SliderRow(
-                  label: 'Wake up before Fajr',
-                  value: _draft.suhoorWakeMinutesBeforeFajr.toDouble(),
-                  min: 20,
-                  max: 90,
-                  divisions: 14,
-                  format: (v) => '${v.round()} min',
-                  color: AppColors.fajr,
-                  onChanged: (v) => setState(() => _draft =
-                      _draft.copyWith(
-                          suhoorWakeMinutesBeforeFajr: v.round())),
-                ),
-                const SizedBox(height: 12),
-                _SliderRow(
-                  label: 'Suhoor meal duration',
-                  value: _draft.suhoorDurationMinutes.toDouble(),
-                  min: 15,
-                  max: 45,
-                  divisions: 6,
-                  format: (v) => '${v.round()} min',
-                  color: AppColors.fajr,
-                  onChanged: (v) => setState(() => _draft =
-                      _draft.copyWith(
-                          suhoorDurationMinutes: v.round())),
-                ),
-              ],
-            ),
-          ),
-
-          // ── Iftar ──────────────────────────────────────────────────────────
-          _Section(
-            emoji: '🌅',
-            title: 'Iftar',
-            child: Column(
-              children: [
-                _ToggleRow(
-                  label: 'Iftar with family/community',
-                  subtitle: 'Extends Iftar block to 45 min',
-                  value: _draft.hasIftarGathering,
-                  onChanged: (v) => setState(() =>
-                      _draft = _draft.copyWith(hasIftarGathering: v)),
-                ),
-                const SizedBox(height: 12),
-                _SliderRow(
-                  label: 'Iftar duration',
-                  value: _draft.iftarDurationMinutes.toDouble(),
-                  min: 20,
-                  max: 90,
-                  divisions: 14,
-                  format: (v) => '${v.round()} min',
-                  color: AppColors.maghrib,
-                  onChanged: (v) => setState(() => _draft =
-                      _draft.copyWith(iftarDurationMinutes: v.round())),
-                ),
-              ],
-            ),
-          ),
-
-          // ── Tarawih ────────────────────────────────────────────────────────
-          _Section(
-            emoji: '🌙',
-            title: 'Tarawih',
-            child: Column(
-              children: [
-                _ToggleRow(
-                  label: 'Pray Tarawih',
-                  value: _draft.praysTarawih,
-                  onChanged: (v) => setState(
-                      () => _draft = _draft.copyWith(praysTarawih: v)),
-                ),
-                if (_draft.praysTarawih) ...[
-                  const SizedBox(height: 12),
-                  _SliderRow(
-                    label: 'Tarawih duration',
-                    value: _draft.tarawihDurationMinutes.toDouble(),
-                    min: 30,
-                    max: 120,
-                    divisions: 9,
-                    format: (v) => '${v.round()} min',
-                    color: AppColors.isha,
-                    onChanged: (v) => setState(() => _draft =
-                        _draft.copyWith(
-                            tarawihDurationMinutes: v.round())),
-                  ),
-                  const SizedBox(height: 12),
-                  _ToggleRow(
-                    label: 'Include Witr',
-                    value: _draft.praysWitr,
-                    onChanged: (v) => setState(
-                        () => _draft = _draft.copyWith(praysWitr: v)),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                _ToggleRow(
-                  label: 'Laylat al-Qadr mode (last 10 nights)',
-                  subtitle:
-                      'Extends Tarawih + adds Qiyam al-Layl on odd nights',
-                  value: _draft.hasLaylatAlQadrMode,
-                  onChanged: (v) => setState(() =>
-                      _draft = _draft.copyWith(hasLaylatAlQadrMode: v)),
-                ),
-              ],
-            ),
-          ),
-
-          // ── Work hours ─────────────────────────────────────────────────────
-          _Section(
-            emoji: '💼',
-            title: 'Work Hours',
-            child: Column(
-              children: [
-                _ToggleRow(
-                  label: 'Reduced work hours in Ramadan',
-                  subtitle: 'Adjust end time for fasting energy levels',
-                  value: _draft.hasReducedWorkHours,
-                  onChanged: (v) => setState(() => _draft =
-                      _draft.copyWith(hasReducedWorkHours: v)),
-                ),
-                if (_draft.hasReducedWorkHours) ...[
-                  const SizedBox(height: 12),
-                  TimePickerTile(
-                    label: 'Work ends at',
-                    hour: _draft.reducedWorkEndHour,
-                    minute: _draft.reducedWorkEndMinute,
-                    onTap: () async {
-                      final picked = await showTimePicker(
-                        context: context,
-                        initialTime: TimeOfDay(
-                          hour: _draft.reducedWorkEndHour,
-                          minute: _draft.reducedWorkEndMinute,
-                        ),
-                      );
-                      if (picked != null) {
-                        setState(() => _draft = _draft.copyWith(
-                              reducedWorkEndHour: picked.hour,
-                              reducedWorkEndMinute: picked.minute,
-                            ));
-                      }
-                    },
-                  ),
-                ],
-              ],
-            ),
-          ),
-
-          // ── Sleep ──────────────────────────────────────────────────────────
-          _Section(
-            emoji: '😴',
-            title: 'Ramadan Sleep',
-            child: Column(
-              children: [
-                const InfoBanner(
-                  text:
-                      'Ramadan sleep splits into night (after Tarawih) and day (Qaylula). These settings tune both windows.',
-                  icon: Icons.info_outline,
-                ),
-                const SizedBox(height: 12),
-                _SliderRow(
-                  label: 'Night sleep',
-                  value: _draft.nightSleepHours.toDouble(),
-                  min: 2,
-                  max: 6,
-                  divisions: 4,
-                  format: (v) => '${v.round()}h',
-                  color: AppColors.isha,
-                  onChanged: (v) => setState(() => _draft =
-                      _draft.copyWith(nightSleepHours: v.round())),
-                ),
-                const SizedBox(height: 12),
-                _SliderRow(
-                  label: 'Qaylula (day nap)',
-                  value: _draft.daySleepMinutes.toDouble(),
-                  min: 30,
-                  max: 120,
-                  divisions: 9,
-                  format: (v) => '${v.round()} min',
-                  color: AppColors.dhuhr,
-                  onChanged: (v) => setState(() => _draft =
-                      _draft.copyWith(daySleepMinutes: v.round())),
-                ),
-              ],
-            ),
-          ),
-
-          // ── Quran ──────────────────────────────────────────────────────────
-          _Section(
-            emoji: '📖',
-            title: 'Quran Goal',
-            child: Column(
-              children: [
-                _SliderRow(
-                  label: 'Pages per day',
-                  value: _draft.ramadanQuranPagesGoal.toDouble(),
-                  min: 5,
-                  max: 60,
-                  divisions: 11,
-                  format: (v) {
-                    final pages = v.round();
-                    final days = (604 / pages).ceil();
-                    return '$pages pages (Khatm in $days days)';
-                  },
-                  color: AppColors.gold,
-                  onChanged: (v) => setState(() => _draft =
-                      _draft.copyWith(ramadanQuranPagesGoal: v.round())),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 24),
-
-          SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: ElevatedButton(
-              onPressed: _save,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.gold,
-              ),
-              child: Text(
-                'Save Ramadan Settings',
-                style: AppTextStyles.labelLarge.copyWith(
-                  color: Colors.white,
-                  fontSize: 16,
-                ),
-              ),
-            ),
-          ),
-        ],
+    final l = context.l10n;
+    final d = _draft;
+    return BlocListener<RamadanBloc, RamadanState>(
+      listenWhen: (_, state) => _draft == null && state.ramadanProfile != null,
+      listener: (_, state) => _set(state.ramadanProfile!),
+      child: RowsPage(
+        title: l.ramSettings,
+        footer: BusyButton(
+            label: l.buttonSave, onPressed: d == null ? null : _save),
+        children: d == null ? const [] : _rows(context, d),
       ),
     );
   }
-}
 
-// ─── REUSABLE SETTING WIDGETS ────────────────────────────────────────────────
-class _Section extends StatelessWidget {
-  final String emoji;
-  final String title;
-  final Widget child;
-
-  const _Section(
-      {required this.emoji, required this.title, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-            color: Theme.of(context).colorScheme.outlineVariant, width: 1.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  List<Widget> _rows(BuildContext context, RamadanProfile d) {
+    final l = context.l10n;
+    return [
+      RowGroup(
+        title: l.suhoor,
         children: [
-          Row(
-            children: [
-              Text(emoji, style: const TextStyle(fontSize: 20)),
-              const SizedBox(width: 8),
-              Text(title,
-                  style: AppTextStyles.titleMedium.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface)),
-            ],
+          SliderRow(
+            title: l.ramWakeBefore,
+            label: context.minutes,
+            value: d.suhoorWakeMinutesBeforeFajr,
+            min: 20,
+            max: 90,
+            step: 5,
+            onChanged: (v) => _set(d.copyWith(suhoorWakeMinutesBeforeFajr: v)),
           ),
-          const SizedBox(height: 16),
-          child,
+          SliderRow(
+            title: l.ramMealLength,
+            label: context.minutes,
+            value: d.suhoorDurationMinutes,
+            min: 15,
+            max: 45,
+            step: 5,
+            onChanged: (v) => _set(d.copyWith(suhoorDurationMinutes: v)),
+          ),
         ],
       ),
-    );
-  }
-}
-
-class _SliderRow extends StatelessWidget {
-  final String label;
-  final double value;
-  final double min;
-  final double max;
-  final int divisions;
-  final String Function(double) format;
-  final Color color;
-  final ValueChanged<double> onChanged;
-
-  const _SliderRow({
-    required this.label,
-    required this.value,
-    required this.min,
-    required this.max,
-    required this.divisions,
-    required this.format,
-    required this.color,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(label, style: AppTextStyles.bodyMedium),
-            Text(
-              format(value),
-              style: AppTextStyles.labelLarge
-                  .copyWith(color: color, fontSize: 13),
+      RowGroup(
+        title: l.iftar,
+        children: [
+          SwitchRow(
+            title: l.ramGathering,
+            note: l.ramGatheringSub,
+            value: d.hasIftarGathering,
+            onChanged: (v) => _set(d.copyWith(hasIftarGathering: v)),
+          ),
+          SliderRow(
+            title: l.ramMealLength,
+            label: context.minutes,
+            value: d.iftarDurationMinutes,
+            min: 20,
+            max: 90,
+            step: 5,
+            onChanged: (v) => _set(d.copyWith(iftarDurationMinutes: v)),
+          ),
+        ],
+      ),
+      RowGroup(
+        title: l.tarawih,
+        children: [
+          SwitchRow(
+            title: l.ramPrayTarawih,
+            value: d.praysTarawih,
+            onChanged: (v) => _set(d.copyWith(praysTarawih: v)),
+          ),
+          if (d.praysTarawih) ...[
+            SwitchRow(
+              title: l.ramWitr,
+              value: d.praysWitr,
+              onChanged: (v) => _set(d.copyWith(praysWitr: v)),
+            ),
+            SwitchRow(
+              title: l.ramQadr,
+              note: l.ramQadrSub,
+              value: d.hasLaylatAlQadrMode,
+              onChanged: (v) => _set(d.copyWith(hasLaylatAlQadrMode: v)),
+            ),
+            SliderRow(
+              title: l.ramLength,
+              label: context.duration,
+              value: d.tarawihDurationMinutes,
+              min: 30,
+              max: 120,
+              step: 15,
+              onChanged: (v) => _set(d.copyWith(tarawihDurationMinutes: v)),
             ),
           ],
-        ),
-        Slider(
-          value: value,
-          min: min,
-          max: max,
-          divisions: divisions,
-          activeColor: color,
-          inactiveColor: Theme.of(context).colorScheme.outlineVariant,
-          onChanged: onChanged,
-        ),
-      ],
-    );
-  }
-}
-
-class _ToggleRow extends StatelessWidget {
-  final String label;
-  final String? subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  const _ToggleRow({
-    required this.label,
-    this.subtitle,
-    required this.value,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: AppTextStyles.bodyMedium
-                  .copyWith(color: Theme.of(context).colorScheme.onSurface)),
-              if (subtitle != null)
-                Text(subtitle!,
-                    style: AppTextStyles.bodyMedium
-                        .copyWith(fontSize: 12)),
-            ],
+        ],
+      ),
+      RowGroup(
+        title: l.blockWork,
+        children: [
+          SwitchRow(
+            title: l.ramShortWork,
+            value: d.hasReducedWorkHours,
+            onChanged: (v) => _set(d.copyWith(hasReducedWorkHours: v)),
           ),
-        ),
-        Switch(
-          value: value,
-          onChanged: onChanged,
-          activeThumbColor: AppColors.primary,
-        ),
-      ],
-    );
+          if (d.hasReducedWorkHours)
+            TimeRow(
+              title: l.ramWorkEnds,
+              hour: d.reducedWorkEndHour,
+              minute: d.reducedWorkEndMinute,
+              onChanged: (t) => _set(d.copyWith(
+                  reducedWorkEndHour: t.hour, reducedWorkEndMinute: t.minute)),
+            ),
+        ],
+      ),
+      RowGroup(
+        title: l.ramSleep,
+        children: [
+          SliderRow(
+            title: l.ramNight,
+            label: context.hours,
+            value: d.nightSleepHours,
+            min: 2,
+            max: 6,
+            onChanged: (v) => _set(d.copyWith(nightSleepHours: v)),
+          ),
+          SliderRow(
+            title: l.ramNap,
+            label: context.minutes,
+            value: d.daySleepMinutes,
+            min: 30,
+            max: 120,
+            step: 10,
+            onChanged: (v) => _set(d.copyWith(daySleepMinutes: v)),
+          ),
+        ],
+      ),
+      RowGroup(
+        title: l.blockQuran,
+        children: [
+          SliderRow(
+            title: l.quranADay,
+            label: context.pages,
+            note: context.khatm(d.ramadanQuranPagesGoal),
+            value: d.ramadanQuranPagesGoal,
+            min: 5,
+            max: 60,
+            step: 5,
+            onChanged: (v) => _set(d.copyWith(ramadanQuranPagesGoal: v)),
+          ),
+        ],
+      ),
+    ];
   }
 }

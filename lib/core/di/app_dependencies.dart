@@ -24,6 +24,7 @@ import '../../features/onboarding/presentation/bloc/onboarding_bloc.dart';
 import '../../features/prayer/data/repositories/prayer_cache_repository_impl.dart';
 import '../../features/prayer/data/repositories/prayer_time_service.dart';
 import '../../features/prayer/domain/entities/prayer_times.dart';
+import '../../features/prayer/domain/usecases/prayer_link.dart';
 import '../../features/prayer/domain/repositories/prayer_cache_repository.dart';
 import '../../features/ramadan/domain/usecases/hijri_converter.dart';
 import '../usecases/usecase.dart';
@@ -100,6 +101,7 @@ class AppDependencies {
   static late GetTimeline getTimeline;
   static late CompleteBlock completeBlock;
   static late SkipBlock skipBlock;
+  static late ReopenBlock reopenBlock;
   static late SetMorningIntention setMorningIntention;
   static late SetEveningReflection setEveningReflection;
 
@@ -118,6 +120,7 @@ class AppDependencies {
   static late ExcuseHabit excuseHabit;
   static late UndoHabitCompletion undoHabitCompletion;
   static late GetDailyHabitSummary getDailyHabitSummary;
+  static late GetRecentDays getRecentDays;
   static late GetWeeklySpiritualScore getWeeklySpiritualScore;
   static late SeedDefaultHabits seedDefaultHabits;
 
@@ -190,8 +193,11 @@ class AppDependencies {
       generatorService: timelineGeneratorService,
     );
     getTimeline = GetTimeline(timelineRepository);
-    completeBlock = CompleteBlock(timelineRepository);
+    final prayerLink =
+        PrayerLink(habits: habitsRepository, timeline: timelineRepository);
+    completeBlock = CompleteBlock(timelineRepository, prayerLink: prayerLink);
     skipBlock = SkipBlock(timelineRepository);
+    reopenBlock = ReopenBlock(timelineRepository, prayerLink: prayerLink);
     setMorningIntention = SetMorningIntention(timelineRepository);
     setEveningReflection = SetEveningReflection(timelineRepository);
 
@@ -218,10 +224,12 @@ class AppDependencies {
     saveHabit = SaveHabit(habitsRepository);
     deleteHabit = DeleteHabit(habitsRepository);
     archiveHabit = ArchiveHabit(habitsRepository);
-    completeHabit = CompleteHabit(habitsRepository);
+    completeHabit = CompleteHabit(habitsRepository, prayerLink: prayerLink);
     excuseHabit = ExcuseHabit(habitsRepository);
-    undoHabitCompletion = UndoHabitCompletion(habitsRepository);
+    undoHabitCompletion =
+        UndoHabitCompletion(habitsRepository, prayerLink: prayerLink);
     getDailyHabitSummary = GetDailyHabitSummary(habitsRepository);
+    getRecentDays = GetRecentDays(habitsRepository, streakCalculator);
     getWeeklySpiritualScore = GetWeeklySpiritualScore(habitsRepository);
     seedDefaultHabits = SeedDefaultHabits(habitsRepository);
   }
@@ -253,7 +261,14 @@ class AppDependencies {
           settings: settings,
           now: now,
         ),
+        reminders: PrayerNotificationPlanner.planReminders(
+          days: days,
+          profile: profile,
+          settings: settings,
+          now: now,
+        ),
         bufferMinutes: profile.prayerBufferMinutes,
+        language: settings.language,
       );
     } catch (e, stack) {
       // Scheduling must never stop the app, e.g. on a desktop platform that
@@ -290,6 +305,7 @@ class AppDependencies {
         getTimeline: getTimeline,
         completeBlock: completeBlock,
         skipBlock: skipBlock,
+        reopenBlock: reopenBlock,
         setMorningIntention: setMorningIntention,
         setEveningReflection: setEveningReflection,
         prayerTimeService: prayerTimeService,
@@ -304,6 +320,7 @@ class AppDependencies {
         excuseHabit: excuseHabit,
         undoHabitCompletion: undoHabitCompletion,
         getDailyHabitSummary: getDailyHabitSummary,
+        getRecentDays: getRecentDays,
         getWeeklySpiritualScore: getWeeklySpiritualScore,
         seedDefaultHabits: seedDefaultHabits,
       );

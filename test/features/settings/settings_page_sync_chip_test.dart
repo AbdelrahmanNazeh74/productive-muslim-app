@@ -14,6 +14,8 @@ import 'package:productive_muslim/features/onboarding/domain/usecases/onboarding
 import 'package:productive_muslim/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:productive_muslim/features/settings/presentation/pages/settings_page.dart';
 
+import '../../helpers/localized_app.dart';
+
 class MockGetUserProfile extends Mock implements GetUserProfile {}
 class MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState> implements SettingsBloc {}
 class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
@@ -62,7 +64,7 @@ void main() {
   });
 
   Widget buildPage() {
-    return MaterialApp(
+    return localizedApp(
       home: MultiBlocProvider(
         providers: [
           BlocProvider<SettingsBloc>.value(value: settingsBloc),
@@ -74,9 +76,9 @@ void main() {
     );
   }
 
-  // ── _SyncChip — guest state ───────────────────────────────────────────────
+  // ── Sync status — guest state ───────────────────────────────────────────────
 
-  group('_SyncChip — unauthenticated (AuthInitial)', () {
+  group('Sync status — unauthenticated (AuthInitial)', () {
     setUp(() {
       when(() => authBloc.state).thenReturn(const AuthInitial());
       whenListen(authBloc,
@@ -84,14 +86,14 @@ void main() {
           initialState: const AuthInitial());
     });
 
-    testWidgets('shows "Guest mode" chip text', (tester) async {
+    testWidgets('shows "On this device only" chip text', (tester) async {
       await tester.pumpWidget(buildPage());
       await tester.pump();
-      expect(find.text('Guest mode'), findsOneWidget);
+      expect(find.text('On this device only'), findsOneWidget);
     });
   });
 
-  group('_SyncChip — anonymous user', () {
+  group('Sync status — anonymous user', () {
     setUp(() {
       when(() => authBloc.state)
           .thenReturn(const AuthAuthenticated(_guestUser));
@@ -102,16 +104,16 @@ void main() {
           initialState: const AuthAuthenticated(_guestUser));
     });
 
-    testWidgets('shows "Guest mode" for anonymous user', (tester) async {
+    testWidgets('shows "On this device only" for anonymous user', (tester) async {
       await tester.pumpWidget(buildPage());
       await tester.pump();
-      expect(find.text('Guest mode'), findsOneWidget);
+      expect(find.text('On this device only'), findsOneWidget);
     });
   });
 
-  // ── _SyncChip — authenticated states ─────────────────────────────────────
+  // ── Sync status — authenticated states ─────────────────────────────────────
 
-  group('_SyncChip — authenticated + BackupInProgress', () {
+  group('Sync status — authenticated + BackupInProgress', () {
     setUp(() {
       when(() => authBloc.state)
           .thenReturn(const AuthAuthenticated(_googleUser));
@@ -126,14 +128,14 @@ void main() {
           initialState: const BackupInProgress());
     });
 
-    testWidgets('shows "Backing up…" text', (tester) async {
+    testWidgets('shows "Backing up" text', (tester) async {
       await tester.pumpWidget(buildPage());
       await tester.pump();
-      expect(find.text('Backing up…'), findsOneWidget);
+      expect(find.text('Backing up'), findsOneWidget);
     });
   });
 
-  group('_SyncChip — authenticated + BackupLoaded with lastBackupAt', () {
+  group('Sync status — authenticated + BackupLoaded with lastBackupAt', () {
     setUp(() {
       when(() => authBloc.state)
           .thenReturn(const AuthAuthenticated(_googleUser));
@@ -158,7 +160,7 @@ void main() {
     });
   });
 
-  group('_SyncChip — authenticated + BackupInitial (never backed up)', () {
+  group('Sync status — authenticated + BackupInitial (never backed up)', () {
     setUp(() {
       when(() => authBloc.state)
           .thenReturn(const AuthAuthenticated(_googleUser));
@@ -172,7 +174,7 @@ void main() {
     testWidgets('shows "Not backed up" text', (tester) async {
       await tester.pumpWidget(buildPage());
       await tester.pump();
-      expect(find.text('Not backed up'), findsOneWidget);
+      expect(find.text('Not backed up yet'), findsOneWidget);
     });
   });
 
@@ -186,10 +188,10 @@ void main() {
           initialState: const AuthInitial());
     });
 
-    testWidgets('shows "Settings" title', (tester) async {
+    testWidgets('shows the page headline', (tester) async {
       await tester.pumpWidget(buildPage());
       await tester.pump();
-      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('You'), findsOneWidget);
     });
 
     testWidgets('shows "Edit Profile" tile', (tester) async {
@@ -198,10 +200,10 @@ void main() {
       expect(find.text('Edit Profile'), findsOneWidget);
     });
 
-    testWidgets('shows "Prayer Settings" tile', (tester) async {
+    testWidgets('shows "Prayer times" tile', (tester) async {
       await tester.pumpWidget(buildPage());
       await tester.pump();
-      expect(find.text('Prayer Settings'), findsOneWidget);
+      expect(find.text('Prayer times'), findsOneWidget);
     });
 
     testWidgets('shows "Notifications" tile', (tester) async {
@@ -210,10 +212,10 @@ void main() {
       expect(find.text('Notifications'), findsOneWidget);
     });
 
-    testWidgets('shows "Data & Privacy" tile', (tester) async {
+    testWidgets('shows "Backup and privacy" tile', (tester) async {
       await tester.pumpWidget(buildPage());
       await tester.pump();
-      expect(find.text('Data & Privacy'), findsOneWidget);
+      expect(find.text('Backup and privacy'), findsOneWidget);
     });
   });
 }

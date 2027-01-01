@@ -21,13 +21,58 @@ class PlannedNotification {
   });
 }
 
+enum ReminderKind { quran, habits }
+
+/// A daily nudge that is not a prayer.
+class PlannedReminder {
+  final ReminderKind kind;
+  final DateTime time;
+  final int dayIndex;
+
+  const PlannedReminder({
+    required this.kind,
+    required this.time,
+    required this.dayIndex,
+  });
+}
+
 /// Decides which prayer notifications to schedule. Pure Dart, no plugins.
 class PrayerNotificationPlanner {
   const PrayerNotificationPlanner._();
 
   /// iOS keeps at most 64 pending notifications per app. Five days of five
-  /// prayers with two notifications each is 50.
+  /// prayers with two notifications each is 50, and two reminders a day make
+  /// it 60.
   static const int daysAhead = 5;
+
+  static const int habitReminderHour = 21;
+  static const Duration quranAfterFajr = Duration(minutes: 30);
+
+  static List<PlannedReminder> planReminders({
+    required List<DailyPrayerTimes> days,
+    required UserProfile profile,
+    required AppSettings settings,
+    required DateTime now,
+  }) {
+    final planned = <PlannedReminder>[];
+    void add(ReminderKind kind, DateTime time, int dayIndex) {
+      if (!time.isAfter(now) || _isQuiet(time, settings)) return;
+      planned
+          .add(PlannedReminder(kind: kind, time: time, dayIndex: dayIndex));
+    }
+
+    for (var i = 0; i < days.length && i < daysAhead; i++) {
+      if (settings.quranReminder && profile.dailyQuranPagesGoal > 0) {
+        add(ReminderKind.quran, days[i].fajr.time.add(quranAfterFajr), i);
+      }
+      if (settings.habitReminders) {
+        final day = days[i].date;
+        add(ReminderKind.habits,
+            DateTime(day.year, day.month, day.day, habitReminderHour), i);
+      }
+    }
+    return planned;
+  }
 
   static List<PlannedNotification> plan({
     required List<DailyPrayerTimes> days,

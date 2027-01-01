@@ -17,6 +17,10 @@ abstract class TimelineRepository {
   Future<Either<Failure, TimeBlock>> skipBlock(
       String blockId, DateTime date);
 
+  /// Put a completed or skipped block back to open.
+  Future<Either<Failure, TimeBlock>> reopenBlock(
+      String blockId, DateTime date);
+
   /// Update morning intention for a date.
   Future<Either<Failure, DailyTimeline>> setMorningIntention(
       DateTime date, String intention);

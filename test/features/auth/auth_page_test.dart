@@ -8,10 +8,12 @@ import 'package:productive_muslim/features/auth/presentation/bloc/auth_bloc.dart
 import 'package:productive_muslim/features/auth/presentation/pages/auth_page.dart';
 import 'package:productive_muslim/features/auth/presentation/widgets/auth_widgets.dart';
 
+import '../../helpers/localized_app.dart';
+
 class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
 Widget _buildPage(AuthBloc bloc) {
-  return MaterialApp(
+  return localizedApp(
     home: BlocProvider<AuthBloc>.value(
       value: bloc,
       child: const AuthPage(),
@@ -35,10 +37,10 @@ void main() {
   // ── AuthPage rendering ───────────────────────────────────────────────────────
 
   group('AuthPage — rendering', () {
-    testWidgets('renders "PM" logo text', (tester) async {
+    testWidgets('says what the app is for', (tester) async {
       await tester.pumpWidget(_buildPage(authBloc));
       await tester.pump();
-      expect(find.text('PM'), findsOneWidget);
+      expect(find.text('Your day, built around your prayers.'), findsOneWidget);
     });
 
     testWidgets('renders app name "Productive Muslim"', (tester) async {
@@ -57,12 +59,6 @@ void main() {
       await tester.pumpWidget(_buildPage(authBloc));
       await tester.pump();
       expect(find.text('Continue with Google'), findsOneWidget);
-    });
-
-    testWidgets('renders OrDivider', (tester) async {
-      await tester.pumpWidget(_buildPage(authBloc));
-      await tester.pump();
-      expect(find.byType(OrDivider), findsOneWidget);
     });
 
     testWidgets('renders "Continue as Guest" button', (tester) async {
@@ -102,10 +98,10 @@ void main() {
       );
     });
 
-    testWidgets('shows "Signing in..." text on GoogleSignInButton', (tester) async {
+    testWidgets('shows "Signing in" text on GoogleSignInButton', (tester) async {
       await tester.pumpWidget(_buildPage(authBloc));
       await tester.pump();
-      expect(find.text('Signing in...'), findsOneWidget);
+      expect(find.text('Signing in'), findsOneWidget);
     });
 
     testWidgets('GoogleSignInButton shows CircularProgressIndicator', (tester) async {
@@ -127,23 +123,23 @@ void main() {
 
   group('GoogleSignInButton', () {
     testWidgets('renders "Continue with Google" by default', (tester) async {
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(localizedApp(
         home: Scaffold(body: GoogleSignInButton(onTap: () {})),
       ));
       await tester.pump();
       expect(find.text('Continue with Google'), findsOneWidget);
     });
 
-    testWidgets('isLoading shows "Signing in..." text', (tester) async {
-      await tester.pumpWidget(MaterialApp(
+    testWidgets('isLoading shows "Signing in" text', (tester) async {
+      await tester.pumpWidget(localizedApp(
         home: Scaffold(body: GoogleSignInButton(onTap: () {}, isLoading: true)),
       ));
       await tester.pump();
-      expect(find.text('Signing in...'), findsOneWidget);
+      expect(find.text('Signing in'), findsOneWidget);
     });
 
     testWidgets('isLoading shows CircularProgressIndicator', (tester) async {
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(localizedApp(
         home: Scaffold(
             body: GoogleSignInButton(onTap: () {}, isLoading: true)),
       ));
@@ -153,7 +149,7 @@ void main() {
 
     testWidgets('onTap callback fires when tapped', (tester) async {
       bool tapped = false;
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(localizedApp(
         home: Scaffold(body: GoogleSignInButton(onTap: () => tapped = true)),
       ));
       await tester.pump();
@@ -163,7 +159,7 @@ void main() {
 
     testWidgets('onTap is NOT invoked when isLoading = true', (tester) async {
       bool tapped = false;
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(localizedApp(
         home: Scaffold(
             body: GoogleSignInButton(onTap: () => tapped = true, isLoading: true)),
       ));
@@ -173,23 +169,18 @@ void main() {
     });
   });
 
-  // ── OrDivider ─────────────────────────────────────────────────────────────────
-
-  group('OrDivider', () {
-    testWidgets('renders "or" text', (tester) async {
-      await tester.pumpWidget(const MaterialApp(
-        home: Scaffold(body: OrDivider()),
-      ));
+  group('AuthPage — AuthError state', () {
+    testWidgets('says what to do, without the technical message',
+        (tester) async {
+      const error = AuthError('PlatformException(10)');
+      when(() => authBloc.state).thenReturn(error);
+      whenListen(authBloc, const Stream<AuthState>.empty(),
+          initialState: error);
+      await tester.pumpWidget(_buildPage(authBloc));
       await tester.pump();
-      expect(find.text('or'), findsOneWidget);
-    });
-
-    testWidgets('contains two Divider widgets', (tester) async {
-      await tester.pumpWidget(const MaterialApp(
-        home: Scaffold(body: OrDivider()),
-      ));
-      await tester.pump();
-      expect(find.byType(Divider), findsNWidgets(2));
+      expect(find.textContaining('Sign-in did not work'), findsOneWidget);
+      expect(find.textContaining('PlatformException'), findsNothing);
+      expect(find.text('Continue with Google'), findsOneWidget);
     });
   });
 }

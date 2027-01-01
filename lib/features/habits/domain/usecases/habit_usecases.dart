@@ -4,7 +4,9 @@ import 'package:equatable/equatable.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../entities/habit.dart';
+import '../../../prayer/domain/usecases/prayer_link.dart';
 import '../repositories/habits_repository.dart';
+import 'streak_calculator.dart';
 
 // ─── GET ALL HABITS ───────────────────────────────────────────────────────────
 class GetAllHabits implements UseCase<List<Habit>, NoParams> {
@@ -60,15 +62,21 @@ class CompleteHabitParams extends Equatable {
 
 class CompleteHabit implements UseCase<StreakRecord, CompleteHabitParams> {
   final HabitsRepository repository;
-  CompleteHabit(this.repository);
+  final PrayerLink? prayerLink;
+  CompleteHabit(this.repository, {this.prayerLink});
 
   @override
-  Future<Either<Failure, StreakRecord>> call(CompleteHabitParams params) =>
-      repository.recordCompletion(
-        habitId: params.habitId,
-        date: params.date,
-        note: params.note,
-      );
+  Future<Either<Failure, StreakRecord>> call(CompleteHabitParams params) async {
+    final result = await repository.recordCompletion(
+      habitId: params.habitId,
+      date: params.date,
+      note: params.note,
+    );
+    if (result.isRight()) {
+      await prayerLink?.habitChanged(params.habitId, params.date, done: true);
+    }
+    return result;
+  }
 }
 
 // ─── EXCUSE HABIT ────────────────────────────────────────────────────────────
@@ -114,12 +122,59 @@ class UndoHabitParams extends Equatable {
 
 class UndoHabitCompletion implements UseCase<bool, UndoHabitParams> {
   final HabitsRepository repository;
-  UndoHabitCompletion(this.repository);
+  final PrayerLink? prayerLink;
+  UndoHabitCompletion(this.repository, {this.prayerLink});
 
   @override
-  Future<Either<Failure, bool>> call(UndoHabitParams params) =>
-      repository.undoCompletion(
-          habitId: params.habitId, date: params.date);
+  Future<Either<Failure, bool>> call(UndoHabitParams params) async {
+    final result = await repository.undoCompletion(
+        habitId: params.habitId, date: params.date);
+    if (result.isRight()) {
+      await prayerLink?.habitChanged(params.habitId, params.date, done: false);
+    }
+    return result;
+  }
+}
+
+// ─── RECENT DAYS ──────────────────────────────────────────────────────────────
+/// The last two weeks of each habit, oldest day first, by habit id.
+class GetRecentDays implements UseCase<Map<String, List<DayStatus>>, List<Habit>> {
+  static const length = 14;
+
+  final HabitsRepository repository;
+  final StreakCalculator calculator;
+  GetRecentDays(this.repository, this.calculator);
+
+  @override
+  Future<Either<Failure, Map<String, List<DayStatus>>>> call(
+      List<Habit> habits) async {
+    final now = DateTime.now();
+    final to = DateTime(now.year, now.month, now.day);
+    final from = DateTime(now.year, now.month, now.day - length + 1);
+    final results = await Future.wait([
+      for (final habit in habits)
+        repository.getRecordsForHabit(habitId: habit.id, from: from, to: to),
+    ]);
+    final days = <String, List<DayStatus>>{};
+    for (final (i, result) in results.indexed) {
+      final failure = result.fold<Failure?>((f) => f, (_) => null);
+      if (failure != null) return Left(failure);
+      final created = habits[i].createdAt;
+      final firstDay = DateTime(created.year, created.month, created.day);
+      days[habits[i].id] = [
+        for (final day in calculator.buildRecentHeatMap(
+          records: result.getOrElse(() => const []),
+          scheduledDays: habits[i].scheduledDays,
+          lookbackDays: length,
+        ))
+          // A day before the habit existed was not missed.
+          day.status == DayStatusType.missed && day.date.isBefore(firstDay)
+              ? DayStatus(date: day.date, status: DayStatusType.notScheduled)
+              : day,
+      ];
+    }
+    return Right(days);
+  }
 }
 
 // ─── GET DAILY SUMMARY ────────────────────────────────────────────────────────

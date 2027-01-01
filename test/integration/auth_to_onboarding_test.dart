@@ -29,6 +29,8 @@ import 'package:productive_muslim/features/ramadan/presentation/bloc/ramadan_blo
 import 'package:productive_muslim/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:productive_muslim/features/timeline/presentation/bloc/timeline_bloc.dart';
 
+import '../helpers/localized_app.dart';
+
 class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 class MockOnboardingBloc extends MockBloc<OnboardingEvent, OnboardingState> implements OnboardingBloc {}
 class MockTimelineBloc extends MockBloc<TimelineEvent, TimelineState> implements TimelineBloc {}
@@ -75,7 +77,7 @@ Widget _buildApp({
       BlocProvider<SettingsBloc>.value(value: settingsBloc),
       BlocProvider<BackupBloc>.value(value: backupBloc),
     ],
-    child: MaterialApp.router(routerConfig: router),
+    child: localizedRouterApp(routerConfig: router),
   );
 }
 
@@ -168,9 +170,11 @@ void main() {
       expect(find.text('Productive Muslim'), findsOneWidget);
     });
 
-    testWidgets('AuthPage appears after splash completes (~2600ms)', (tester) async {
+    testWidgets('AuthPage appears after splash completes ', (tester) async {
       await tester.pumpWidget(buildApp());
-      await tester.pump(const Duration(milliseconds: 2600));
+      await tester.pump(); // languages load
+      await tester.pump(const Duration(milliseconds: 850));
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
       // AuthPage is now the active route
       expect(find.text('Continue with Google'), findsOneWidget);
@@ -178,7 +182,9 @@ void main() {
 
     testWidgets('AuthPage shows "Continue as Guest" option', (tester) async {
       await tester.pumpWidget(buildApp());
-      await tester.pump(const Duration(milliseconds: 2600));
+      await tester.pump(); // languages load
+      await tester.pump(const Duration(milliseconds: 850));
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
       expect(find.text('Continue as Guest'), findsOneWidget);
     });
@@ -189,10 +195,13 @@ void main() {
   group('Router: guest auth user → OnboardingPage after splash', () {
     testWidgets('OnboardingPage appears after splash completes', (tester) async {
       await tester.pumpWidget(buildApp(authUser: _guestUser));
-      await tester.pump(const Duration(milliseconds: 2600));
+      await tester.pump(); // languages load
+      await tester.pump(const Duration(milliseconds: 850));
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
       // OnboardingPage step 0 is the welcome screen
       expect(find.text('Productive Muslim'), findsNothing); // splash gone
+      expect(find.text('Assalamu alaikum'), findsOneWidget);
     });
   });
 }

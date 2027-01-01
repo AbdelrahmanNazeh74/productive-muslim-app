@@ -32,7 +32,7 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
     try {
       final now = DateTime.now();
       final to = DateTime(now.year, now.month, now.day);
-      final from = to.subtract(Duration(days: period.days - 1));
+      final from = DateTime(to.year, to.month, to.day - period.days + 1);
 
       final prayerResult = await getPrayerAnalytics(from: from, to: to);
       final habitResult = await getHabitAnalytics(from: from, to: to);
@@ -100,7 +100,14 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
         allRecords.addAll(recs);
       }
 
-      final totalDays = to.difference(from).inDays + 1;
+      final totalDays = _daysBetween(from, to) + 1;
+
+      // Days before the first habit existed are not missed prayers. A restored
+      // backup can hold records older than the habit itself.
+      final trackedFrom = [
+        for (final h in prayerHabits) _dateOnly(h.createdAt),
+        for (final r in allRecords) _dateOnly(r.date),
+      ].fold(_dateOnly(to), (a, b) => b.isBefore(a) ? b : a);
 
       // Per-prayer stats
       final byPrayer = <PrayerStat>[];
@@ -115,19 +122,34 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
             .where((r) => r.habitId == matchingHabit.habitId && r.completed)
             .length;
         final rate = totalDays == 0 ? 0.0 : habitRecords / totalDays;
+        final prayed = {
+          for (final r in allRecords)
+            if (r.habitId == matchingHabit.habitId && r.completed)
+              _dateOnly(r.date),
+        };
+        final days = [
+          for (var i = 0; i < totalDays; i++)
+            prayed.contains(DateTime(from.year, from.month, from.day + i))
+                ? true
+                : DateTime(from.year, from.month, from.day + i)
+                        .isBefore(trackedFrom)
+                    ? null
+                    : false,
+        ];
         byPrayer.add(PrayerStat(
           prayerName: name,
           emoji: emoji,
           completedCount: habitRecords,
           totalDays: totalDays,
           rate: rate.clamp(0.0, 1.0),
+          days: days,
         ));
       }
 
       // Daily rates — one entry per day
       final dailyRates = <DailyPrayerRate>[];
       for (int i = 0; i < totalDays; i++) {
-        final day = from.add(Duration(days: i));
+        final day = DateTime(from.year, from.month, from.day + i);
         final dayOnly = DateTime(day.year, day.month, day.day);
         final dayRecords = allRecords
             .where((r) =>
@@ -180,7 +202,7 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
       final nonPrayerHabits =
           allHabits.where((h) => !_isPrayerHabit(h.name)).toList();
 
-      final totalDays = to.difference(from).inDays + 1;
+      final totalDays = _daysBetween(from, to) + 1;
       final fromOnly = DateTime(from.year, from.month, from.day);
       final toOnly = DateTime(to.year, to.month, to.day);
 
@@ -219,7 +241,7 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
       // Daily aggregated rates
       final dailyRates = <DailyHabitRate>[];
       for (int i = 0; i < totalDays; i++) {
-        final day = from.add(Duration(days: i));
+        final day = DateTime(from.year, from.month, from.day + i);
         final dayOnly = DateTime(day.year, day.month, day.day);
 
         int completed = 0;
@@ -277,18 +299,19 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
     try {
       final now = DateTime.now();
       final points = <WeeklyScorePoint>[];
+      final allHabits = await isar.habitModels
+          .filter()
+          .isActiveEqualTo(true)
+          .findAll();
+      final firstDay = [for (final h in allHabits) _dateOnly(h.createdAt)]
+          .fold(_dateOnly(now), (a, b) => b.isBefore(a) ? b : a);
 
       for (int w = weeks - 1; w >= 0; w--) {
         final weekStart = _mondayOf(
-            now.subtract(Duration(days: w * 7)));
-        final weekEnd = weekStart.add(const Duration(days: 6));
+            DateTime(now.year, now.month, now.day - w * 7));
+        final weekEnd = DateTime(weekStart.year, weekStart.month, weekStart.day + 6);
 
-        // Load prayer records for this week
-        final allHabits = await isar.habitModels
-            .filter()
-            .isActiveEqualTo(true)
-            .findAll();
-
+        var hasRecords = false;
         int prayerCompleted = 0;
         int quranCompleted = 0;
         int gymCompleted = 0;
@@ -303,6 +326,7 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
               .dateBetween(weekStart, weekEnd)
               .findAll();
 
+          hasRecords = hasRecords || recs.isNotEmpty;
           final completed = recs.where((r) => r.completed).length;
 
           if (_isPrayerHabit(h.name)) {
@@ -317,6 +341,9 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
             otherTarget += h.targetFrequencyPerWeek;
           }
         }
+
+        // Weeks before the app was in use have no score.
+        if (!hasRecords && weekEnd.isBefore(firstDay)) continue;
 
         final prayerScore =
             ((prayerCompleted / 35) * 100).round().clamp(0, 100);
@@ -411,11 +438,11 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
         final habitDenominator = allHabits
             .where((h) => !_isPrayerHabit(h.name))
             .length;
-        final habitScore = habitDenominator == 0
-            ? 1.0
-            : (habitCompleted / habitDenominator).clamp(0.0, 1.0);
-        final compositeScore =
-            (prayerScore * 0.6 + habitScore * 0.4).clamp(0.0, 1.0);
+        // Without other habits the day is its prayers alone.
+        final compositeScore = habitDenominator == 0
+            ? prayerScore
+            : prayerScore * 0.6 +
+                (habitCompleted / habitDenominator).clamp(0.0, 1.0) * 0.4;
 
         days.add(HeatmapDay(
           date: date,
@@ -442,11 +469,17 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
       name.toLowerCase().contains('salah') ||
       name.toLowerCase().contains('namaz');
 
+  /// Whole days, also across a clock change.
+  int _daysBetween(DateTime from, DateTime to) =>
+      DateTime.utc(to.year, to.month, to.day)
+          .difference(DateTime.utc(from.year, from.month, from.day))
+          .inDays;
+
   DateTime _dateOnly(DateTime dt) =>
       DateTime(dt.year, dt.month, dt.day);
 
   DateTime _mondayOf(DateTime date) {
     final d = DateTime(date.year, date.month, date.day);
-    return d.subtract(Duration(days: d.weekday - 1));
+    return DateTime(d.year, d.month, d.day - d.weekday + 1);
   }
 }

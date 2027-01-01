@@ -48,7 +48,7 @@ class HijriConverter {
     final start = ramadanStart(gregorianYear);
     final dates = <DateTime>[];
     for (int i = 0; i < 30; i++) {
-      dates.add(start.add(Duration(days: i)));
+      dates.add(DateTime(start.year, start.month, start.day + i));
     }
     return dates;
   }

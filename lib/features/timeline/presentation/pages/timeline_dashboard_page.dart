@@ -1,17 +1,20 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
+import 'dart:async';
 
-import '../../../../core/utils/responsive.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../shared/l10n/labels.dart';
 import '../../../../shared/theme/app_theme.dart';
 import '../../../onboarding/domain/entities/user_profile.dart';
 import '../../../ramadan/presentation/bloc/ramadan_bloc.dart';
 import '../../../ramadan/presentation/widgets/ramadan_widgets.dart';
 import '../../domain/entities/time_block.dart';
-import '../../domain/usecases/timeline_sections.dart';
 import '../bloc/timeline_bloc.dart';
 import '../widgets/timeline_widgets.dart';
+import '../widgets/today_header.dart';
 
+/// Today: the sky, what this moment is for, and what comes next.
 class TimelineDashboardPage extends StatefulWidget {
   final UserProfile? profile;
 
@@ -22,371 +25,294 @@ class TimelineDashboardPage extends StatefulWidget {
 }
 
 class _TimelineDashboardPageState extends State<TimelineDashboardPage> {
-  late UserProfile _profile;
-  DateTime _selectedDate = DateTime.now();
+  UserProfile get _profile => widget.profile ?? _placeholderProfile();
+  DateTime _now = DateTime.now();
+  late DateTime _date = _dayOf(_now);
+  bool _showEarlier = false;
+  Timer? _clock;
+
+  static DateTime _dayOf(DateTime t) => DateTime(t.year, t.month, t.day);
+
+  bool get _isToday => _date == _dayOf(_now);
 
   @override
   void initState() {
     super.initState();
-    _profile = widget.profile ?? _placeholderProfile();
-    _loadTimeline();
+    context
+        .read<TimelineBloc>()
+        .add(TimelineLoadRequested(profile: _profile, date: _date));
+    _waitForNextMinute();
   }
 
-  void _loadTimeline() {
-    context.read<TimelineBloc>().add(
-          TimelineLoadRequested(profile: _profile, date: _selectedDate),
-        );
+  @override
+  void dispose() {
+    _clock?.cancel();
+    super.dispose();
   }
 
-  void _goToDate(DateTime date) {
-    setState(() => _selectedDate = date);
-    context.read<TimelineBloc>().add(
-          TimelineDateChanged(profile: _profile, date: date),
-        );
+  void _waitForNextMinute() {
+    _clock = Timer(Duration(seconds: 60 - DateTime.now().second), () {
+      final wasToday = _isToday;
+      setState(() => _now = DateTime.now());
+      // Past midnight, a screen left on today moves to the new day.
+      if (wasToday && !_isToday) _goTo(_dayOf(_now));
+      _waitForNextMinute();
+    });
+  }
+
+  void _goTo(DateTime day) {
+    setState(() {
+      _now = DateTime.now();
+      _date = _dayOf(day);
+      _showEarlier = false;
+    });
+    context
+        .read<TimelineBloc>()
+        .add(TimelineDateChanged(profile: _profile, date: _date));
+  }
+
+  Future<void> _pickDay() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(_now.year - 1, _now.month, _now.day),
+      lastDate: DateTime(_now.year + 1, _now.month, _now.day),
+    );
+    if (picked != null && mounted) _goTo(picked);
+  }
+
+  void _generate() => context
+      .read<TimelineBloc>()
+      .add(TimelineGenerateRequested(profile: _profile, date: _date));
+
+  Future<void> _rebuild() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(dialog.l10n.rebuildConfirmTitle),
+        content: Text(dialog.l10n.rebuildConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(dialog.l10n.buttonCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(dialog.l10n.rebuild),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) _generate();
+  }
+
+  void _complete(TimeBlock block) {
+    HapticFeedback.lightImpact();
+    context.read<TimelineBloc>().add(TimelineBlockCompleted(block.id));
+  }
+
+  void _reopen(TimeBlock block) =>
+      context.read<TimelineBloc>().add(TimelineBlockReopened(block.id));
+
+  Future<void> _open(TimeBlock block) async {
+    final action = await showBlockActions(context, block);
+    if (!mounted) return;
+    switch (action) {
+      case BlockAction.done:
+        _complete(block);
+      case BlockAction.skip:
+        context.read<TimelineBloc>().add(TimelineBlockSkipped(block.id));
+      case BlockAction.reopen:
+        _reopen(block);
+      case null:
+        break;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final side = width > 720 ? (width - 672) / 2 : 24.0;
+
     return BlocBuilder<TimelineBloc, TimelineState>(
       builder: (context, state) {
-        final fab = state.hasTimeline
-            ? FloatingActionButton.small(
-                backgroundColor: AppColors.primary,
-                tooltip: 'Regenerate timeline',
-                onPressed: () => context.read<TimelineBloc>().add(
-                      TimelineGenerateRequested(
-                          profile: _profile, date: _selectedDate),
-                    ),
-                child: const Icon(Icons.refresh, color: Colors.white),
-              )
-            : null;
-
-        // ── Tablet two-column layout ─────────────────────────────────────────
-        if (context.isTablet) {
-          return Scaffold(
-            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-            floatingActionButton: fab,
-            body: SafeArea(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Left panel: header + prayer info
-                  SizedBox(
-                    width: 300,
-                    child: _buildLeftPanel(context, state),
-                  ),
-                  const VerticalDivider(width: 1),
-                  // Right panel: block list + reflection
-                  Expanded(
-                    child: _buildBody(
-                      context,
-                      state,
-                      sidebarExtracted: true,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-
-        // ── Phone single-column layout ───────────────────────────────────────
+        final times = state.prayerTimes;
+        final timesMatch = times != null && _dayOf(times.date) == _date;
         return Scaffold(
-          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          floatingActionButton: fab,
-          body: SafeArea(
-            child: Column(
-              children: [
-                _buildHeader(context, state),
-                if (state.timeline?.nextPrayer != null &&
-                    state.prayerTimes != null)
-                  NextPrayerBanner(
-                    prayerBlock: state.timeline!.nextPrayer!,
-                    prayerTimes: state.prayerTimes!,
-                  ),
-                Expanded(
-                  child: _buildBody(context, state),
+          body: CustomScrollView(
+            slivers: [
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: TodayHeader(
+                  date: _date,
+                  now: _isToday ? _now : null,
+                  times: timesMatch ? times : null,
+                  next: _isToday && timesMatch
+                      ? state.nextPrayerAfter(_now)
+                      : null,
+                  sleepHours: _profile.targetSleepHours,
+                  topInset: MediaQuery.paddingOf(context).top,
+                  onPrevious: () =>
+                      _goTo(DateTime(_date.year, _date.month, _date.day - 1)),
+                  onNext: () =>
+                      _goTo(DateTime(_date.year, _date.month, _date.day + 1)),
+                  onPickDay: _pickDay,
+                  onToday: () => _goTo(DateTime.now()),
                 ),
-              ],
-            ),
+              ),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(side, 0, side, 32),
+                sliver: SliverList.list(children: _content(context, state)),
+              ),
+            ],
           ),
         );
       },
     );
   }
 
-  // ─── LEFT PANEL (tablet only) ─────────────────────────────────────────────
-  Widget _buildLeftPanel(BuildContext context, TimelineState state) {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader(context, state),
-          if (state.timeline?.nextPrayer != null &&
-              state.prayerTimes != null)
-            NextPrayerBanner(
-              prayerBlock: state.timeline!.nextPrayer!,
-              prayerTimes: state.prayerTimes!,
-            ),
-          if (state.status == TimelineStatus.loaded) ...[
-            DailyProgressRing(timeline: state.timeline!),
-            if (state.prayerTimes != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: PrayerStrip(
-                  prayerTimes: state.prayerTimes!,
-                  prayerBlocks: state.timeline!.prayerBlocks,
-                ),
-              ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  // ─── HEADER ──────────────────────────────────────────────────────────────────
-  Widget _buildHeader(BuildContext context, TimelineState state) {
-    final isToday = _isToday(_selectedDate);
-    final h = context.screenHPadding;
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(h, 16, h, 12),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _greeting(),
-                      style: AppTextStyles.bodyMedium,
-                    ),
-                    Text(
-                      _profile.name,
-                      style: AppTextStyles.displayMedium,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Text(
-                    _profile.name.isNotEmpty
-                        ? _profile.name[0].toUpperCase()
-                        : '?',
-                    style: AppTextStyles.headlineMedium
-                        .copyWith(color: AppColors.primary),
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 16),
-
-          _DateNavigator(
-            selectedDate: _selectedDate,
-            onPrev: () => _goToDate(
-                _selectedDate.subtract(const Duration(days: 1))),
-            onNext: () =>
-                _goToDate(_selectedDate.add(const Duration(days: 1))),
-            onToday: isToday ? null : () => _goToDate(DateTime.now()),
+  List<Widget> _content(BuildContext context, TimelineState state) {
+    final timeline = state.timeline;
+    return switch (state.status) {
+      TimelineStatus.loaded when timeline != null =>
+        _day(context, state, timeline),
+      TimelineStatus.error => [
+          TimelineMessage(
+            title: context.l10n.dayLoadError,
+            body: context.l10n.dayLoadErrorBody,
+            action: context.l10n.buttonRetry,
+            onAction: () => _goTo(_date),
           ),
         ],
-      ),
-    );
+      TimelineStatus.initial => [
+          TimelineMessage(
+            title: context.l10n.noDayYet,
+            body: context.l10n.noDayYetBody,
+            action: context.l10n.buildDay,
+            onAction: _generate,
+          ),
+        ],
+      _ => const [TimelineSkeleton()],
+    };
   }
 
-  // ─── BODY ─────────────────────────────────────────────────────────────────────
-  /// [sidebarExtracted] — when true (tablet left panel), skip ProgressRing
-  /// and PrayerStrip since they are already shown in the sidebar.
-  Widget _buildBody(
-    BuildContext context,
-    TimelineState state, {
-    bool sidebarExtracted = false,
-  }) {
-    final ramadanHeader = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(0, 0, 0, 0),
-          child: Row(children: [HijriDateBanner()]),
-        ),
-        RamadanModeToggleCard(
-          profile: _profile,
-          isRamadanMode: _profile.isRamadanMode,
-          onToggle: (enabled) {
-            context.read<RamadanBloc>().add(
-                  RamadanModeToggled(
-                    enabled: enabled,
-                    userProfile: _profile,
-                  ),
-                );
-          },
-        ),
-        const IftarMiniCountdown(),
-      ],
-    );
+  List<Widget> _day(
+      BuildContext context, TimelineState state, DailyTimeline timeline) {
+    final bloc = context.read<TimelineBloc>();
+    final blocks = List.of(timeline.blocks)
+      ..sort((a, b) => a.startTime.compareTo(b.startTime));
 
-    switch (state.status) {
-      case TimelineStatus.loading:
-      case TimelineStatus.generating:
-        return Column(
-          children: [
-            ramadanHeader,
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Text(
-                state.status == TimelineStatus.generating
-                    ? 'Building your personalized day… 🧠'
-                    : 'Loading your schedule…',
-                style: AppTextStyles.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const Expanded(child: TimelineLoadingShimmer()),
-          ],
-        );
-
-      case TimelineStatus.error:
-        return Column(
-          children: [
-            ramadanHeader,
-            Expanded(
-              child: _ErrorView(
-                message: state.errorMessage ?? 'Something went wrong.',
-                onRetry: _loadTimeline,
-              ),
-            ),
-          ],
-        );
-
-      case TimelineStatus.loaded:
-        final timeline = state.timeline!;
-        final h = context.screenHPadding;
-        return ListView(
-          padding: const EdgeInsets.only(bottom: 100),
-          children: [
-            ramadanHeader,
-
-            MorningIntentionCard(
-              existing: timeline.morningIntention,
-              onSave: (text) => context
-                  .read<TimelineBloc>()
-                  .add(TimelineMorningIntentionSet(text)),
-            ),
-
-            // On phone: show ProgressRing + PrayerStrip here.
-            // On tablet: these are in the left panel — skip them.
-            if (!sidebarExtracted) ...[
-              DailyProgressRing(timeline: timeline),
-              if (state.prayerTimes != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: PrayerStrip(
-                    prayerTimes: state.prayerTimes!,
-                    prayerBlocks: timeline.prayerBlocks,
-                  ),
-                ),
-            ],
-
-            ..._buildTimelineSections(context, state, timeline, h),
-
-            if (_isPastMaghrib(state))
-              _EveningReflectionCard(
-                existing: timeline.eveningReflection,
-                onSave: (text) => context
-                    .read<TimelineBloc>()
-                    .add(TimelineEveningReflectionSet(text)),
-                hPad: h,
-              ),
-          ],
-        );
-
-      default:
-        return Column(
-          children: [
-            ramadanHeader,
-            Expanded(
-              child: TimelineEmptyState(
-                onGenerate: () => context.read<TimelineBloc>().add(
-                      TimelineGenerateRequested(
-                          profile: _profile, date: _selectedDate),
-                    ),
-              ),
-            ),
-          ],
-        );
+    TimeBlock? current;
+    var earlier = const <TimeBlock>[];
+    var ahead = blocks;
+    if (_isToday) {
+      earlier = [for (final b in blocks) if (!b.endTime.isAfter(_now)) b];
+      ahead = [for (final b in blocks) if (b.startTime.isAfter(_now)) b];
+      current = blocks
+          .where((b) => !b.startTime.isAfter(_now) && b.endTime.isAfter(_now))
+          .lastOrNull;
     }
-  }
 
-  // ─── TIMELINE SECTIONS ────────────────────────────────────────────────────────
-  List<Widget> _buildTimelineSections(
-    BuildContext context,
-    TimelineState state,
-    DailyTimeline timeline,
-    double h,
-  ) {
-    final widgets = <Widget>[];
+    final lastPrayer = earlier
+        .where((b) => b.type == TimeBlockType.prayer && b.linkedPrayer != null)
+        .lastOrNull;
+    final times = state.prayerTimes;
+    final evening =
+        _isToday && times != null && _now.isAfter(times.maghrib.time);
+    final strip = times == null
+        ? null
+        : PrayerStrip(
+            prayerTimes: times,
+            prayerBlocks: timeline.prayerBlocks,
+            now: _now,
+            onTap: (b) => b.isCompleted ? _reopen(b) : _complete(b),
+          );
+    final note = evening
+        ? DayNote(
+            key: const ValueKey('reflection'),
+            question: context.l10n.reflectionQuestion,
+            savedTitle: context.l10n.reflectionTitle,
+            saved: timeline.eveningReflection,
+            maxLines: 4,
+            onSave: (t) => bloc.add(TimelineEveningReflectionSet(t)),
+          )
+        : DayNote(
+            key: const ValueKey('intention'),
+            question: context.l10n.intentionQuestion,
+            savedTitle: context.l10n.intentionTitle,
+            saved: timeline.morningIntention,
+            onSave: (t) => bloc.add(TimelineMorningIntentionSet(t)),
+          );
 
-    for (final section in splitIntoSections(timeline.blocks)) {
-      widgets.add(
+    return [
+      if (current != null)
+        NowPanel(
+          block: current,
+          now: _now,
+          onDone: () => _complete(current!),
+        ),
+      if (lastPrayer != null && lastPrayer.isActive)
+        MissedPrayerPrompt(
+          block: lastPrayer,
+          onPrayed: () => _complete(lastPrayer),
+        ),
+      RamadanModeToggleCard(
+        profile: _profile,
+        isRamadanMode: _profile.isRamadanMode,
+        onToggle: (enabled) => context.read<RamadanBloc>().add(
+            RamadanModeToggled(enabled: enabled, userProfile: _profile)),
+      ),
+      const IftarMiniCountdown(),
+      // In the evening the day's prayers and reflection matter more than the
+      // little that is left of the schedule.
+      if (evening) ...[if (strip != null) strip, note],
+      if (evening && ahead.isNotEmpty)
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TimelineSectionHeader(label: section.label),
-              ...section.blocks.map((block) => TimeBlockCard(
-                    block: block,
-                    isCurrentBlock: state.currentBlock?.id == block.id,
-                    onComplete: () => context
-                        .read<TimelineBloc>()
-                        .add(TimelineBlockCompleted(block.id)),
-                    onSkip: () => context
-                        .read<TimelineBloc>()
-                        .add(TimelineBlockSkipped(block.id)),
-                  )),
-            ],
+          padding: const EdgeInsets.only(top: 28),
+          child:
+              Text(context.l10n.upNext, style: context.text.headlineMedium),
+        )
+      else
+        const SizedBox(height: 8),
+      for (final b in ahead)
+        TimelineRow(key: ValueKey(b.id), block: b, onTap: () => _open(b)),
+      if (earlier.isNotEmpty) ...[
+        InkWell(
+          onTap: () => setState(() => _showEarlier = !_showEarlier),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 60),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(context.l10n.earlierToday,
+                      style: context.text.labelLarge),
+                ),
+                Text(
+                  context.digits(context.l10n.blocksCount(earlier.length)),
+                  style: context.text.bodyMedium,
+                ),
+                Icon(_showEarlier ? Icons.expand_less : Icons.expand_more,
+                    color: context.colors.muted),
+              ],
+            ),
           ),
         ),
-      );
-    }
-
-    return widgets;
-  }
-
-  // ─── UTILITIES ───────────────────────────────────────────────────────────────
-  bool _isToday(DateTime date) {
-    final now = DateTime.now();
-    return date.year == now.year &&
-        date.month == now.month &&
-        date.day == now.day;
-  }
-
-  bool _isPastMaghrib(TimelineState state) {
-    if (state.prayerTimes == null) return false;
-    return DateTime.now().isAfter(state.prayerTimes!.maghrib.prayerEnd());
-  }
-
-  String _greeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 5)  return 'Good night 🌙';
-    if (hour < 12) return 'Good morning ☀️';
-    if (hour < 17) return 'Good afternoon 🌤';
-    if (hour < 20) return 'Good evening 🌆';
-    return 'Good night 🌙';
+        if (_showEarlier)
+          for (final b in earlier)
+            TimelineRow(key: ValueKey(b.id), block: b, onTap: () => _open(b)),
+      ],
+      if (!evening) ...[if (strip != null) strip, note],
+      const SizedBox(height: 16),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton.icon(
+          onPressed: _rebuild,
+          style: TextButton.styleFrom(padding: EdgeInsets.zero),
+          icon: const Icon(Icons.refresh, size: 20),
+          label: Text(context.l10n.rebuildDay),
+        ),
+      ),
+    ];
   }
 
   UserProfile _placeholderProfile() {
@@ -419,328 +345,6 @@ class _TimelineDashboardPageState extends State<TimelineDashboardPage> {
       cycleAwareStreaks: false,
       createdAt: DateTime.now(),
       isOnboardingComplete: true,
-    );
-  }
-}
-
-// ─── DATE NAVIGATOR ───────────────────────────────────────────────────────────
-class _DateNavigator extends StatelessWidget {
-  final DateTime selectedDate;
-  final VoidCallback onPrev;
-  final VoidCallback onNext;
-  final VoidCallback? onToday;
-
-  const _DateNavigator({
-    required this.selectedDate,
-    required this.onPrev,
-    required this.onNext,
-    this.onToday,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isToday = _checkIsToday(selectedDate);
-    final cs = Theme.of(context).colorScheme;
-    final isRtl =
-        Localizations.localeOf(context).languageCode == 'ar';
-
-    return Row(
-      children: [
-        _NavButton(
-            icon: isRtl ? Icons.chevron_right : Icons.chevron_left,
-            onTap: onPrev),
-        const SizedBox(width: 8),
-        Expanded(
-          child: GestureDetector(
-            onTap: onToday,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                color: cs.surface,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(
-                  color: isToday ? cs.primary : cs.outlineVariant,
-                  width: isToday ? 2 : 1.5,
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (isToday) ...[
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: cs.primary,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                  Flexible(
-                    child: Text(
-                      isToday
-                          ? 'Today — ${DateFormat('EEEE, MMM d').format(selectedDate)}'
-                          : DateFormat('EEEE, MMM d').format(selectedDate),
-                      style: AppTextStyles.titleMedium.copyWith(
-                        fontSize: 14,
-                        color: isToday ? cs.primary : cs.onSurface,
-                      ),
-                      textAlign: TextAlign.center,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        _NavButton(
-            icon: isRtl ? Icons.chevron_left : Icons.chevron_right,
-            onTap: onNext),
-      ],
-    );
-  }
-
-  bool _checkIsToday(DateTime date) {
-    final now = DateTime.now();
-    return date.year == now.year &&
-        date.month == now.month &&
-        date.day == now.day;
-  }
-}
-
-class _NavButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _NavButton({required this.icon, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: cs.surface,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: cs.outlineVariant, width: 1.5),
-        ),
-        child: Icon(icon, size: 20, color: cs.onSurface),
-      ),
-    );
-  }
-}
-
-// ─── EVENING REFLECTION CARD ─────────────────────────────────────────────────
-class _EveningReflectionCard extends StatefulWidget {
-  final String? existing;
-  final ValueChanged<String> onSave;
-  final double hPad;
-
-  const _EveningReflectionCard({
-    this.existing,
-    required this.onSave,
-    this.hPad = 20,
-  });
-
-  @override
-  State<_EveningReflectionCard> createState() =>
-      _EveningReflectionCardState();
-}
-
-class _EveningReflectionCardState extends State<_EveningReflectionCard> {
-  final _ctrl = TextEditingController();
-  bool _editing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl.text = widget.existing ?? '';
-    _editing = widget.existing == null || widget.existing!.isEmpty;
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  static const _prompts = [
-    'What did I accomplish today?',
-    'What am I grateful for?',
-    'What will I improve tomorrow?',
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final h = widget.hPad;
-    return Container(
-      margin: EdgeInsets.fromLTRB(h, 8, h, 20),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.isha.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Text('🌛', style: TextStyle(fontSize: 20)),
-              const SizedBox(width: 8),
-              Text(
-                'Evening Reflection',
-                style: AppTextStyles.titleMedium.copyWith(color: Colors.white),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          if (_editing) ...[
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: _prompts
-                  .map(
-                    (p) => GestureDetector(
-                      onTap: () {
-                        _ctrl.text =
-                            '${_ctrl.text.isEmpty ? '' : '${_ctrl.text}\n'}$p ';
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.12),
-                          borderRadius:
-                              BorderRadius.circular(AppRadius.full),
-                        ),
-                        child: Text(
-                          p,
-                          style: AppTextStyles.bodyMedium.copyWith(
-                            fontSize: 11,
-                            color: Colors.white70,
-                          ),
-                        ),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _ctrl,
-              maxLines: 4,
-              style: AppTextStyles.bodyMedium
-                  .copyWith(color: Colors.white, fontSize: 14),
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.1),
-                hintText: 'Write freely…',
-                hintStyle: AppTextStyles.bodyMedium
-                    .copyWith(color: Colors.white38, fontSize: 13),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14, vertical: 12),
-              ),
-              textCapitalization: TextCapitalization.sentences,
-            ),
-            const SizedBox(height: 10),
-            Align(
-              alignment: Alignment.centerRight,
-              child: ElevatedButton(
-                onPressed: () {
-                  if (_ctrl.text.trim().isNotEmpty) {
-                    widget.onSave(_ctrl.text.trim());
-                    setState(() => _editing = false);
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.gold,
-                  minimumSize: const Size(80, 36),
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 0),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.full),
-                  ),
-                ),
-                child: Text(
-                  'Save Reflection',
-                  style: AppTextStyles.labelLarge
-                      .copyWith(fontSize: 12, color: Colors.white),
-                ),
-              ),
-            ),
-          ] else ...[
-            Text(
-              widget.existing ?? '',
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: Colors.white70,
-                fontSize: 13,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 8),
-            GestureDetector(
-              onTap: () => setState(() => _editing = true),
-              child: Text(
-                'Edit reflection',
-                style: AppTextStyles.bodyMedium.copyWith(
-                  color: Colors.white38,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-// ─── ERROR VIEW ───────────────────────────────────────────────────────────────
-class _ErrorView extends StatelessWidget {
-  final String message;
-  final VoidCallback onRetry;
-
-  const _ErrorView({required this.message, required this.onRetry});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.warning_amber_rounded,
-                size: 48, color: AppColors.error),
-            const SizedBox(height: 16),
-            Text('Something went wrong',
-                style: AppTextStyles.headlineMedium),
-            const SizedBox(height: 8),
-            Text(message,
-                style: AppTextStyles.bodyMedium,
-                textAlign: TextAlign.center),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: 160,
-              child: ElevatedButton(
-                onPressed: onRetry,
-                child: const Text('Retry'),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

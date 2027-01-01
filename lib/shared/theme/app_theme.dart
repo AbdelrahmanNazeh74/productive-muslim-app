@@ -1,269 +1,366 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/services.dart';
 
-// ─── COLOR TOKENS ───────────────────────────────────────────────────────────
-// Palette: Deep night-sky navy + warm gold + soft sage green
-// Inspired by Islamic geometric art — deep, contemplative, not garish
+/// The "Horizon" look: a clear daytime palette and a night palette taken from
+/// the same sky. Every colour a screen uses comes from here, through
+/// `context.colors`, so light and dark always change together.
+@immutable
+class AppPalette extends ThemeExtension<AppPalette> {
+  /// Page background, and the colour of the nearest roofline in the sky.
+  final Color ground;
 
-class AppColors {
-  AppColors._();
+  /// Cards and sheets that sit on [ground].
+  final Color surface;
 
-  // Primary — Deep Teal (night sky, tranquility)
-  static const Color primary = Color(0xFF1B4F72);
-  static const Color primaryLight = Color(0xFF2E86C1);
-  static const Color primaryDark = Color(0xFF0D2B3E);
+  /// Quiet fills: inputs, chips, empty tracks.
+  final Color soft;
 
-  // Accent — Warm Gold (mosque domes, spiritual warmth)
-  static const Color gold = Color(0xFFC9A84C);
-  static const Color goldLight = Color(0xFFE8C96A);
-  static const Color goldDark = Color(0xFF9A7B2F);
+  /// Dividers and hairlines.
+  final Color line;
 
-  // Surface — Soft off-whites with warmth
-  static const Color background = Color(0xFFF8F6F1);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceVariant = Color(0xFFF0EDE6);
+  /// Main text, secondary text and placeholder text. All pass 4.5:1.
+  final Color ink;
+  final Color muted;
+  final Color hint;
 
-  // Semantic
-  static const Color success = Color(0xFF2D7D46);
-  static const Color error = Color(0xFFB83232);
-  static const Color warning = Color(0xFFD4851A);
+  /// Main action, and what is written on it.
+  final Color primary;
+  final Color onPrimary;
 
-  // Prayer colors — each prayer has its own identity
-  static const Color fajr = Color(0xFF4A235A);    // Deep purple — pre-dawn
-  static const Color dhuhr = Color(0xFF1A5276);   // Mid-blue — midday
-  static const Color asr = Color(0xFF7E5109);     // Amber — afternoon
-  static const Color maghrib = Color(0xFF922B21); // Deep red — sunset
-  static const Color isha = Color(0xFF1B2631);    // Near-black — night
+  /// The sun. Use it for shapes; use [accentText] for words and icons.
+  final Color accent;
+  final Color onAccent;
+  final Color accentText;
 
-  // Text
-  static const Color textPrimary = Color(0xFF1A1A2E);
-  static const Color textSecondary = Color(0xFF5D6D7E);
-  static const Color textHint = Color(0xFFAEB6BF);
-  static const Color textOnDark = Color(0xFFFAFAFA);
+  /// Calm data colour for bars and streaks.
+  final Color sky;
 
-  // Step indicator
-  static const Color stepActive = gold;
-  static const Color stepInactive = Color(0xFFD5D8DC);
-  static const Color stepCompleted = success;
+  /// Header grounds: pale sky for habits, late sun for insights.
+  final Color skyTint;
+  final Color sunTint;
+
+  /// The dark "now" panel and its text. Dark in both themes.
+  final Color panel;
+  final Color onPanel;
+  final Color onPanelMuted;
+
+  final Color success;
+  final Color error;
+  final Color warning;
+
+  final Color fajr;
+  final Color dhuhr;
+  final Color asr;
+  final Color maghrib;
+  final Color isha;
+
+  const AppPalette({
+    required this.ground,
+    required this.surface,
+    required this.soft,
+    required this.line,
+    required this.ink,
+    required this.muted,
+    required this.hint,
+    required this.primary,
+    required this.onPrimary,
+    required this.accent,
+    required this.onAccent,
+    required this.accentText,
+    required this.sky,
+    required this.skyTint,
+    required this.sunTint,
+    required this.panel,
+    required this.onPanel,
+    required this.onPanelMuted,
+    required this.success,
+    required this.error,
+    required this.warning,
+    required this.fajr,
+    required this.dhuhr,
+    required this.asr,
+    required this.maghrib,
+    required this.isha,
+  });
+
+  static const light = AppPalette(
+    ground: Color(0xFFFFFFFF),
+    surface: Color(0xFFFFFFFF),
+    soft: Color(0xFFEEF3F6),
+    line: Color(0xFFDDE4E9),
+    ink: Color(0xFF14263A),
+    muted: Color(0xFF4F6173),
+    hint: Color(0xFF5F7081),
+    primary: Color(0xFF14263A),
+    onPrimary: Color(0xFFFFFFFF),
+    accent: Color(0xFFFFB21A),
+    onAccent: Color(0xFF14263A),
+    accentText: Color(0xFF8A5300),
+    sky: Color(0xFF5E93B8),
+    skyTint: Color(0xFFCFE6F0),
+    sunTint: Color(0xFFFBE3B8),
+    panel: Color(0xFF14263A),
+    onPanel: Color(0xFFFFFFFF),
+    onPanelMuted: Color(0xFFC7D5E2),
+    success: Color(0xFF1F6F4A),
+    error: Color(0xFFB23A1E),
+    warning: Color(0xFF8A5300),
+    fajr: Color(0xFF4B4A94),
+    dhuhr: Color(0xFF2C6E9B),
+    asr: Color(0xFF8A5300),
+    maghrib: Color(0xFFA8452F),
+    isha: Color(0xFF2B2F63),
+  );
+
+  static const dark = AppPalette(
+    ground: Color(0xFF12162F),
+    surface: Color(0xFF1C2246),
+    soft: Color(0xFF232A52),
+    line: Color(0xFF343C6B),
+    ink: Color(0xFFFFFFFF),
+    muted: Color(0xFFC9CDEB),
+    hint: Color(0xFFAEB4DA),
+    primary: Color(0xFFFFC857),
+    onPrimary: Color(0xFF12162F),
+    accent: Color(0xFFFFC857),
+    onAccent: Color(0xFF12162F),
+    accentText: Color(0xFFFFC857),
+    sky: Color(0xFF8CB8DA),
+    skyTint: Color(0xFF1F2F5F),
+    sunTint: Color(0xFF41304F),
+    panel: Color(0xFF2A3261),
+    onPanel: Color(0xFFFFFFFF),
+    onPanelMuted: Color(0xFFC9CDEB),
+    success: Color(0xFF7FD3A6),
+    error: Color(0xFFFF9C82),
+    warning: Color(0xFFFFC857),
+    fajr: Color(0xFFB9B7F5),
+    dhuhr: Color(0xFF8CC4E8),
+    asr: Color(0xFFFFC857),
+    maghrib: Color(0xFFFFA58C),
+    isha: Color(0xFFAEB4DA),
+  );
+
+  /// Keeps the theme system happy; the two palettes swap, they do not blend.
+  @override
+  AppPalette copyWith() => this;
+
+  @override
+  AppPalette lerp(AppPalette? other, double t) =>
+      other == null || t < 0.5 ? this : other;
 }
 
-// ─── TYPOGRAPHY ──────────────────────────────────────────────────────────────
-class AppTextStyles {
-  AppTextStyles._();
+/// Type styles in the current palette. Alexandria covers Latin and Arabic, so
+/// both languages share one voice.
+class AppText {
+  final AppPalette _c;
+  const AppText._(this._c);
 
-  // Display — Playfair Display for Arabic-adjacent elegance
-  static TextStyle get displayLarge => GoogleFonts.playfairDisplay(
-        fontSize: 32,
-        fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
-        letterSpacing: -0.5,
-        height: 1.2,
+  static const family = 'Alexandria';
+
+  TextStyle _style(double size, FontWeight weight, double height,
+          {Color? color, double spacing = 0}) =>
+      TextStyle(
+        fontFamily: family,
+        fontSize: size,
+        fontWeight: weight,
+        fontVariations: [FontVariation.weight(weight.value.toDouble())],
+        height: height,
+        letterSpacing: spacing,
+        color: color ?? _c.ink,
       );
 
-  static TextStyle get displayMedium => GoogleFonts.playfairDisplay(
-        fontSize: 26,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-        height: 1.3,
-      );
+  TextStyle get displayLarge => _style(44, FontWeight.w600, 1.15);
+  TextStyle get displayMedium => _style(30, FontWeight.w600, 1.2);
+  TextStyle get headlineMedium => _style(20, FontWeight.w600, 1.3);
+  TextStyle get titleMedium => _style(16, FontWeight.w600, 1.35);
+  TextStyle get bodyLarge => _style(16, FontWeight.w400, 1.5);
+  TextStyle get bodyMedium =>
+      _style(14, FontWeight.w400, 1.45, color: _c.muted);
+  TextStyle get labelLarge => _style(14, FontWeight.w600, 1.35);
+  TextStyle get labelSmall =>
+      _style(12, FontWeight.w500, 1.35, color: _c.muted);
+  TextStyle get dataLarge => _style(28, FontWeight.w600, 1.2);
+}
 
-  // Body — Inter for clarity and legibility
-  static TextStyle get headlineMedium => GoogleFonts.inter(
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-        letterSpacing: -0.2,
-      );
+extension AppThemeContext on BuildContext {
+  AppPalette get colors {
+    final theme = Theme.of(this);
+    return theme.extension<AppPalette>() ??
+        (theme.brightness == Brightness.dark
+            ? AppPalette.dark
+            : AppPalette.light);
+  }
 
-  static TextStyle get titleMedium => GoogleFonts.inter(
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-      );
+  AppText get text => AppText._(colors);
+}
 
-  static TextStyle get bodyLarge => GoogleFonts.inter(
-        fontSize: 16,
-        fontWeight: FontWeight.w400,
-        color: AppColors.textPrimary,
-        height: 1.5,
-      );
-
-  static TextStyle get bodyMedium => GoogleFonts.inter(
-        fontSize: 14,
-        fontWeight: FontWeight.w400,
-        color: AppColors.textSecondary,
-        height: 1.5,
-      );
-
-  static TextStyle get labelLarge => GoogleFonts.inter(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-        letterSpacing: 0.1,
-      );
-
-  static TextStyle get labelSmall => GoogleFonts.inter(
-        fontSize: 11,
-        fontWeight: FontWeight.w500,
-        color: AppColors.textSecondary,
-        letterSpacing: 0.8,
-      );
-
-  // Arabic numerals / data
-  static TextStyle get dataLarge => GoogleFonts.inter(
-        fontSize: 28,
-        fontWeight: FontWeight.w700,
-        color: AppColors.primary,
-        letterSpacing: -1,
+/// Sets the weight on both axes; a variable font ignores [fontWeight] alone.
+extension AppTextWeight on TextStyle {
+  TextStyle weight(FontWeight value) => copyWith(
+        fontWeight: value,
+        fontVariations: [FontVariation.weight(value.value.toDouble())],
       );
 }
 
-// ─── THEME ───────────────────────────────────────────────────────────────────
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get light {
+  static final ThemeData light = _build(AppPalette.light, Brightness.light);
+  static final ThemeData dark = _build(AppPalette.dark, Brightness.dark);
+
+  static ThemeData _build(AppPalette c, Brightness brightness) {
+    final text = AppText._(c);
+    final buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+    );
+    OutlineInputBorder inputBorder(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: BorderSide(color: color, width: width),
+        );
+
     return ThemeData(
       useMaterial3: true,
+      brightness: brightness,
+      fontFamily: AppText.family,
+      extensions: [c],
       colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.primary,
-        brightness: Brightness.light,
-        primary: AppColors.primary,
-        secondary: AppColors.gold,
-        surface: AppColors.surface,
-        error: AppColors.error,
+        seedColor: c.primary,
+        brightness: brightness,
+      ).copyWith(
+        primary: c.primary,
+        onPrimary: c.onPrimary,
+        secondary: c.accent,
+        onSecondary: c.onAccent,
+        surface: c.surface,
+        onSurface: c.ink,
+        onSurfaceVariant: c.muted,
+        outline: c.hint,
+        outlineVariant: c.line,
+        error: c.error,
+        surfaceContainerHighest: c.soft,
+        surfaceTint: Colors.transparent,
       ),
-      scaffoldBackgroundColor: AppColors.background,
+      scaffoldBackgroundColor: c.ground,
+      dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
+      textTheme: TextTheme(
+        displayLarge: text.displayLarge,
+        displayMedium: text.displayMedium,
+        headlineMedium: text.headlineMedium,
+        titleLarge: text.headlineMedium,
+        titleMedium: text.titleMedium,
+        bodyLarge: text.bodyLarge,
+        bodyMedium: text.bodyMedium,
+        labelLarge: text.labelLarge,
+        labelSmall: text.labelSmall,
+      ),
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.background,
+        backgroundColor: c.ground,
+        foregroundColor: c.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: AppTextStyles.headlineMedium,
-        iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        titleTextStyle: text.headlineMedium,
+        systemOverlayStyle: brightness == Brightness.light
+            ? SystemUiOverlayStyle.dark
+            : SystemUiOverlayStyle.light,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.textOnDark,
-          minimumSize: const Size(double.infinity, 56),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          textStyle: AppTextStyles.labelLarge.copyWith(
-            fontSize: 16,
-            color: AppColors.textOnDark,
-          ),
+          backgroundColor: c.primary,
+          foregroundColor: c.onPrimary,
+          disabledBackgroundColor: c.soft,
+          disabledForegroundColor: c.hint,
+          minimumSize: const Size(double.infinity, 54),
+          shape: buttonShape,
+          textStyle: text.titleMedium,
           elevation: 0,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
-          minimumSize: const Size(double.infinity, 56),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          side: const BorderSide(color: AppColors.primary, width: 1.5),
-          textStyle: AppTextStyles.labelLarge.copyWith(fontSize: 16),
+          foregroundColor: c.ink,
+          minimumSize: const Size(double.infinity, 54),
+          shape: buttonShape,
+          side: BorderSide(color: c.ink, width: 1.5),
+          textStyle: text.titleMedium,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: c.ink,
+          minimumSize: const Size(48, 48),
+          textStyle: text.labelLarge,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surfaceVariant,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.error, width: 1.5),
-        ),
-        hintStyle: AppTextStyles.bodyMedium,
-        labelStyle: AppTextStyles.bodyMedium,
+        fillColor: c.soft,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        border: inputBorder(Colors.transparent),
+        enabledBorder: inputBorder(Colors.transparent),
+        focusedBorder: inputBorder(c.primary, 2),
+        errorBorder: inputBorder(c.error, 1.5),
+        focusedErrorBorder: inputBorder(c.error, 2),
+        hintStyle: text.bodyLarge.copyWith(color: c.hint),
+        labelStyle: text.bodyMedium,
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: AppColors.surfaceVariant,
-        selectedColor: AppColors.primary.withValues(alpha: 0.15),
-        labelStyle: AppTextStyles.bodyMedium,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        backgroundColor: c.soft,
+        selectedColor: c.primary,
+        labelStyle: text.bodyMedium,
+        shape: buttonShape,
         side: BorderSide.none,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
-    );
-  }
-
-  static ThemeData get dark {
-    const darkSurface = Color(0xFF1C1C2E);
-    const darkBg = Color(0xFF12121F);
-    const darkCard = Color(0xFF252538);
-
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.primaryLight,
-        brightness: Brightness.dark,
-        primary: AppColors.primaryLight,
-        secondary: AppColors.gold,
-        surface: darkSurface,
-        error: AppColors.error,
-      ),
-      scaffoldBackgroundColor: darkBg,
-      appBarTheme: AppBarTheme(
-        backgroundColor: darkBg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-        titleTextStyle: AppTextStyles.headlineMedium
-            .copyWith(color: AppColors.textOnDark),
-        iconTheme: const IconThemeData(color: AppColors.textOnDark),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primaryLight,
-          foregroundColor: AppColors.textOnDark,
-          minimumSize: const Size(double.infinity, 56),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          elevation: 0,
+      cardColor: c.surface,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.ground,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
         ),
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: darkCard,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
+      dialogTheme: DialogThemeData(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: text.headlineMedium,
+        contentTextStyle: text.bodyMedium,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide:
-              const BorderSide(color: AppColors.primaryLight, width: 2),
-        ),
-        hintStyle: AppTextStyles.bodyMedium
-            .copyWith(color: Colors.white38),
-        labelStyle: AppTextStyles.bodyMedium
-            .copyWith(color: Colors.white54),
       ),
-      cardColor: darkCard,
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: c.panel,
+        contentTextStyle: text.labelLarge.copyWith(color: c.onPanel),
+        behavior: SnackBarBehavior.floating,
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: c.surface,
+        surfaceTintColor: Colors.transparent,
+        textStyle: text.bodyLarge,
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((s) =>
+            s.contains(WidgetState.selected) ? c.onPrimary : c.hint),
+        trackColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? c.primary : c.soft),
+        trackOutlineColor: WidgetStateProperty.resolveWith((s) =>
+            s.contains(WidgetState.selected) ? Colors.transparent : c.hint),
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: c.primary,
+        inactiveTrackColor: c.line,
+        thumbColor: c.primary,
+        overlayColor: c.primary.withValues(alpha: 0.12),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: c.primary,
+        linearTrackColor: c.line,
+      ),
     );
   }
 }

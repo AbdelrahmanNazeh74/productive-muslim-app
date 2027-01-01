@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/constants/app_constants.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 
@@ -234,7 +236,16 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
 
   void _onLocationReceived(
       OnboardingLocationReceived event, Emitter<OnboardingState> emit) {
+    // A method the person picked themselves is left alone.
+    final lat = state.latitude, lng = state.longitude;
+    final untouched = state.calculationMethod ==
+        (lat == null || lng == null
+            ? const OnboardingState().calculationMethod
+            : CityConstants.usualMethod(lat, lng));
     emit(state.copyWith(
+      calculationMethod: untouched
+          ? CityConstants.usualMethod(event.latitude, event.longitude)
+          : null,
       latitude: event.latitude,
       longitude: event.longitude,
       city: event.city,

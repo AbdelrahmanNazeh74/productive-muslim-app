@@ -84,7 +84,7 @@ class PrayerTimeService {
     try {
       final result = <domain.DailyPrayerTimes>[];
       for (int i = 0; i < days; i++) {
-        final date = startDate.add(Duration(days: i));
+        final date = DateTime(startDate.year, startDate.month, startDate.day + i);
         final prayerResult = getPrayerTimes(profile: profile, date: date);
         prayerResult.fold(
           (failure) => throw Exception(failure.message),

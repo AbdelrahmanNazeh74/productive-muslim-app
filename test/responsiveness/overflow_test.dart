@@ -34,6 +34,8 @@ import 'package:productive_muslim/features/settings/presentation/bloc/settings_b
 import 'package:productive_muslim/features/settings/presentation/pages/settings_page.dart';
 import 'package:productive_muslim/shared/widgets/app_splash_screen.dart';
 
+import '../helpers/localized_app.dart';
+
 class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 class MockOnboardingBloc extends MockBloc<OnboardingEvent, OnboardingState> implements OnboardingBloc {}
 class MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState> implements SettingsBloc {}
@@ -61,17 +63,6 @@ const _sizeLabels = [
 ];
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-
-/// Wraps [child] in a MaterialApp that overrides MediaQuery size to [size].
-Widget _atSize(Size size, Widget child) {
-  return MaterialApp(
-    builder: (context, inner) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(size: size),
-      child: inner!,
-    ),
-    home: child,
-  );
-}
 
 // ── AuthPage ──────────────────────────────────────────────────────────────────
 
@@ -120,9 +111,10 @@ void main() {
       final label = _sizeLabels[i];
 
       testWidgets('renders at $label', (tester) async {
+        useScreen(tester, size);
         await tester.pumpWidget(BlocProvider<AuthBloc>.value(
           value: authBloc,
-          child: _atSize(size, const AuthPage()),
+          child: localizedApp(home: const AuthPage()),
         ));
         await tester.pump();
         expect(tester.takeException(), isNull);
@@ -139,9 +131,10 @@ void main() {
       final label = _sizeLabels[i];
 
       testWidgets('renders at $label', (tester) async {
+        useScreen(tester, size);
         await tester.pumpWidget(BlocProvider<OnboardingBloc>.value(
           value: onboardingBloc,
-          child: _atSize(size, const OnboardingPage()),
+          child: localizedApp(home: const OnboardingPage()),
         ));
         await tester.pump();
         expect(tester.takeException(), isNull);
@@ -157,13 +150,14 @@ void main() {
       final label = _sizeLabels[i];
 
       testWidgets('renders at $label', (tester) async {
+        useScreen(tester, size);
         await tester.pumpWidget(MultiBlocProvider(
           providers: [
             BlocProvider<AuthBloc>.value(value: authBloc),
             BlocProvider<SettingsBloc>.value(value: settingsBloc),
             BlocProvider<BackupBloc>.value(value: backupBloc),
           ],
-          child: _atSize(size, const SettingsPage()),
+          child: localizedApp(home: const SettingsPage()),
         ));
         await tester.pump(const Duration(milliseconds: 100));
         expect(tester.takeException(), isNull);
@@ -179,16 +173,17 @@ void main() {
       final label = _sizeLabels[i];
 
       testWidgets('renders at $label', (tester) async {
+        useScreen(tester, size);
         await tester.pumpWidget(MultiBlocProvider(
           providers: [
             BlocProvider<AuthBloc>.value(value: authBloc),
             BlocProvider<BackupBloc>.value(value: backupBloc),
           ],
-          child: _atSize(size, const BackupPage()),
+          child: localizedApp(home: const BackupPage()),
         ));
         await tester.pump();
         expect(tester.takeException(), isNull);
-        expect(find.text('Backup Unavailable'), findsOneWidget);
+        expect(find.text('Backup needs an account'), findsOneWidget);
       });
     }
   });
@@ -215,11 +210,8 @@ void main() {
       final label = _sizeLabels[i];
 
       testWidgets('renders at $label', (tester) async {
-        await tester.pumpWidget(MaterialApp.router(
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(size: size),
-            child: child!,
-          ),
+        useScreen(tester, size);
+        await tester.pumpWidget(localizedRouterApp(
           routerConfig: makeRouter(),
         ));
         await tester.pump();
@@ -227,5 +219,53 @@ void main() {
         expect(find.text('Productive Muslim'), findsOneWidget);
       });
     }
+  });
+
+  // ── Arabic with large text on the smallest phone ──────────────────────────
+
+  group('Arabic, text at 130%, 320×568 — no overflow', () {
+    final pages = <String, Widget>{
+      'AuthPage': const AuthPage(),
+      'SettingsPage': const SettingsPage(),
+      'BackupPage': const BackupPage(),
+      for (var step = 0; step < OnboardingBloc.totalSteps; step++)
+        'onboarding step $step': const OnboardingPage(),
+    };
+    pages.forEach((name, page) {
+      testWidgets(name, (tester) async {
+        useScreen(tester, const Size(320, 568));
+        final step = int.tryParse(name.split(' ').last);
+        if (step != null) {
+          // Everything a step can show: workouts chosen, cycle switch on.
+          final state = OnboardingState(
+            currentStep: step,
+            gender: 'female',
+            fitnessActivityIds: const ['gym'],
+          );
+          when(() => onboardingBloc.state).thenReturn(state);
+          whenListen(onboardingBloc, const Stream<OnboardingState>.empty(),
+              initialState: state);
+        }
+        await tester.pumpWidget(MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: authBloc),
+            BlocProvider<OnboardingBloc>.value(value: onboardingBloc),
+            BlocProvider<SettingsBloc>.value(value: settingsBloc),
+            BlocProvider<BackupBloc>.value(value: backupBloc),
+          ],
+          child: localizedApp(
+            locale: const Locale('ar'),
+            home: page,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(1.3)),
+              child: child!,
+            ),
+          ),
+        ));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(tester.takeException(), isNull);
+      });
+    });
   });
 }

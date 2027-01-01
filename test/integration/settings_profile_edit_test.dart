@@ -25,6 +25,8 @@ import 'package:productive_muslim/features/settings/presentation/pages/settings_
 import 'package:productive_muslim/features/timeline/presentation/bloc/timeline_bloc.dart';
 import 'package:productive_muslim/features/timeline/presentation/pages/home_shell.dart';
 
+import '../helpers/localized_app.dart';
+
 class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 class MockTimelineBloc extends MockBloc<TimelineEvent, TimelineState> implements TimelineBloc {}
 class MockHabitsBloc extends MockBloc<HabitsEvent, HabitsState> implements HabitsBloc {}
@@ -105,7 +107,7 @@ void main() {
         BlocProvider<SettingsBloc>.value(value: settingsBloc),
         BlocProvider<BackupBloc>.value(value: backupBloc),
       ],
-      child: MaterialApp(
+      child: localizedApp(
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(size: const Size(390, 844)),
           child: child!,
@@ -123,16 +125,16 @@ void main() {
   Future<void> goToSettings(WidgetTester tester) async {
     await buildShell(tester);
     await tester.pump(const Duration(milliseconds: 50));
-    await tester.tap(find.text('Profile').last);
+    await tester.tap(find.text('You').last);
     await tester.pump(const Duration(milliseconds: 300));
   }
 
   // ── Navigate to SettingsPage via Profile tab ──────────────────────────────
 
   group('HomeShell → Settings tab', () {
-    testWidgets('SettingsPage title is visible', (tester) async {
+    testWidgets('the You page is on screen', (tester) async {
       await goToSettings(tester);
-      expect(find.text('Settings'), findsOneWidget);
+      expect(find.byType(SettingsPage), findsOneWidget);
     });
 
     testWidgets('SettingsPage shows "Edit Profile" tile', (tester) async {
@@ -140,9 +142,9 @@ void main() {
       expect(find.text('Edit Profile'), findsOneWidget);
     });
 
-    testWidgets('SettingsPage shows "Prayer Settings" tile', (tester) async {
+    testWidgets('SettingsPage shows "Prayer times" tile', (tester) async {
       await goToSettings(tester);
-      expect(find.text('Prayer Settings'), findsOneWidget);
+      expect(find.text('Prayer times'), findsOneWidget);
     });
 
     testWidgets('SettingsPage shows "Notifications" tile', (tester) async {
@@ -170,14 +172,14 @@ void main() {
           BlocProvider<SettingsBloc>.value(value: settingsBloc),
           BlocProvider<BackupBloc>.value(value: backupBloc),
         ],
-        child: const MaterialApp(home: SettingsPage()),
+        child: localizedApp(home: SettingsPage()),
       ));
       await tester.pump(const Duration(milliseconds: 200));
     }
 
-    testWidgets('shows "Data & Privacy" tile', (tester) async {
+    testWidgets('shows "Backup and privacy" tile', (tester) async {
       await buildSettings(tester);
-      expect(find.text('Data & Privacy'), findsOneWidget);
+      expect(find.text('Backup and privacy'), findsOneWidget);
     });
 
     testWidgets('tapping "Edit Profile" pushes a new page', (tester) async {

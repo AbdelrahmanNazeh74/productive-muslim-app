@@ -126,6 +126,32 @@ class TimelineRepositoryImpl implements TimelineRepository {
   }
 
   @override
+  Future<Either<Failure, TimeBlock>> reopenBlock(
+      String blockId, DateTime date) async {
+    try {
+      TimeBlock? updated;
+      await isar.writeTxn(() async {
+        final model = await isar.timeBlockModels
+            .where()
+            .filter()
+            .blockIdEqualTo(blockId)
+            .findFirst();
+
+        if (model == null) throw Exception('Block not found: $blockId');
+
+        model.isSkipped = false;
+        model.isCompleted = false;
+        model.completedAt = null;
+        await isar.timeBlockModels.put(model);
+        updated = model.toEntity();
+      });
+      return Right(updated!);
+    } catch (e) {
+      return Left(DatabaseFailure('Failed to reopen block: $e'));
+    }
+  }
+
+  @override
   Future<Either<Failure, DailyTimeline>> setMorningIntention(
       DateTime date, String intention) async {
     try {

@@ -18,7 +18,9 @@ import 'features/backup/presentation/bloc/backup_bloc.dart';
 import 'features/habits/domain/usecases/habit_usecases.dart';
 import 'features/onboarding/domain/entities/user_profile.dart';
 import 'features/onboarding/presentation/bloc/onboarding_bloc.dart';
+import 'features/settings/domain/entities/app_settings.dart';
 import 'features/settings/presentation/bloc/settings_bloc.dart';
+import 'shared/l10n/labels.dart';
 import 'shared/theme/app_theme.dart';
 
 void main() async {
@@ -78,20 +80,15 @@ void main() async {
   // Pre-load settings so the first frame uses the correct theme/locale
   // instead of the ThemeMode.system flash.
   final settingsResult = await AppDependencies.loadSettings(const NoParams());
-  String initialThemeMode = 'system';
-  String initialLanguage = 'en';
-  settingsResult.fold((_) {}, (s) {
-    initialThemeMode = s.themeMode;
-    initialLanguage = s.language;
-  });
+  final initialSettings =
+      settingsResult.fold((_) => AppSettings.defaults, (s) => s);
 
   unawaited(AppDependencies.refreshPrayerNotifications());
 
   runApp(ProductiveMuslimApp(
     existingProfile: existingProfile,
     authUser: authUser,
-    initialThemeMode: initialThemeMode,
-    initialLanguage: initialLanguage,
+    initialSettings: initialSettings,
   ));
 }
 
@@ -109,15 +106,13 @@ ThemeMode _parseThemeMode(String mode) {
 class ProductiveMuslimApp extends StatefulWidget {
   final UserProfile? existingProfile;
   final AuthUser? authUser;
-  final String initialThemeMode;
-  final String initialLanguage;
+  final AppSettings initialSettings;
 
   const ProductiveMuslimApp({
     super.key,
     this.existingProfile,
     this.authUser,
-    this.initialThemeMode = 'system',
-    this.initialLanguage = 'en',
+    this.initialSettings = AppSettings.defaults,
   });
 
   @override
@@ -129,6 +124,10 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
   late final AuthBloc _authBloc;
   late final BackupBloc _backupBloc;
   Timer? _notificationTimer;
+  late final _router = AppRouter.buildRouter(
+    existingProfile: widget.existingProfile,
+    authUser: widget.authUser,
+  );
 
   @override
   void initState() {
@@ -172,11 +171,6 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
 
   @override
   Widget build(BuildContext context) {
-    final router = AppRouter.buildRouter(
-      existingProfile: widget.existingProfile,
-      authUser: widget.authUser,
-    );
-
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _authBloc),
@@ -211,30 +205,40 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
           buildWhen: (prev, curr) {
             if (prev is SettingsLoaded && curr is SettingsLoaded) {
               return prev.settings.themeMode != curr.settings.themeMode ||
-                  prev.settings.language != curr.settings.language;
+                  prev.settings.language != curr.settings.language ||
+                  prev.settings.show24HourTime !=
+                      curr.settings.show24HourTime ||
+                  prev.settings.showHijriDate != curr.settings.showHijriDate;
             }
             return curr is SettingsLoaded;
           },
           builder: (context, settingsState) {
-            final themeMode = settingsState is SettingsLoaded
-                ? _parseThemeMode(settingsState.settings.themeMode)
-                : _parseThemeMode(widget.initialThemeMode);
-            final locale = settingsState is SettingsLoaded
-                ? Locale(settingsState.settings.language)
-                : Locale(widget.initialLanguage);
+            final shown = settingsState is SettingsLoaded
+                ? settingsState.settings
+                : widget.initialSettings;
             return MaterialApp.router(
+              builder: (context, child) => DisplayPrefs(
+                use24Hour: shown.show24HourTime,
+                showHijri: shown.showHijriDate,
+                // The system pickers follow the same choice.
+                child: MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                      alwaysUse24HourFormat: shown.show24HourTime),
+                  child: child!,
+                ),
+              ),
               title: 'Productive Muslim',
               debugShowCheckedModeBanner: false,
               theme: AppTheme.light,
               darkTheme: AppTheme.dark,
-              themeMode: themeMode,
-              locale: locale,
+              themeMode: _parseThemeMode(shown.themeMode),
+              locale: Locale(shown.language),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: const [
                 Locale('en'),
                 Locale('ar'),
               ],
-              routerConfig: router,
+              routerConfig: _router,
             );
           },
         ),

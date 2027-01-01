@@ -20,6 +20,8 @@ class MockGenerateAndSaveTimeline extends Mock implements GenerateAndSaveTimelin
 class MockGetTimeline extends Mock implements GetTimeline {}
 class MockCompleteBlock extends Mock implements CompleteBlock {}
 class MockSkipBlock extends Mock implements SkipBlock {}
+
+class MockReopenBlock extends Mock implements ReopenBlock {}
 class MockSetMorningIntention extends Mock implements SetMorningIntention {}
 class MockSetEveningReflection extends Mock implements SetEveningReflection {}
 class MockPrayerTimeService extends Mock implements PrayerTimeService {}
@@ -335,6 +337,7 @@ void main() {
         getTimeline: mockGetTimeline,
         completeBlock: MockCompleteBlock(),
         skipBlock: MockSkipBlock(),
+        reopenBlock: MockReopenBlock(),
         setMorningIntention: MockSetMorningIntention(),
         setEveningReflection: MockSetEveningReflection(),
         prayerTimeService: mockPrayerTimeService,

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../../../shared/theme/app_theme.dart';
+import '../../../../shared/l10n/labels.dart';
+import '../../../../shared/theme/app_theme.dart';
 
 // Google "G" logo SVG — inline so no network request is needed.
 const _kGoogleLogoSvg = '''
@@ -19,8 +20,8 @@ const _kGoogleLogoSvg = '''
 </svg>
 ''';
 
-// Button styled per Google sign-in branding guidelines:
-// white background, #dadce0 border, Google G logo, Roboto medium text.
+/// Follows Google's sign-in branding: white, #747775 outline, the G logo and
+/// medium-weight #1F1F1F text, in light and dark alike.
 class GoogleSignInButton extends StatelessWidget {
   final VoidCallback? onTap;
   final bool isLoading;
@@ -31,83 +32,49 @@ class GoogleSignInButton extends StatelessWidget {
     this.isLoading = false,
   });
 
+  static const _ink = Color(0xFF1F1F1F);
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
+    final label =
+        isLoading ? context.l10n.authSigningIn : context.l10n.signInWithGoogle;
+    return Semantics(
+      button: true,
+      enabled: !isLoading,
       child: Material(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        elevation: 1,
-        shadowColor: Colors.black.withValues(alpha: 0.12),
+        shape: RoundedRectangleBorder(
+          side: const BorderSide(color: Color(0xFF747775)),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: isLoading ? null : onTap,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xFFDADCE0)),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (isLoading)
-                  const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor:
-                          AlwaysStoppedAnimation<Color>(Color(0xFF4285F4)),
-                    ),
-                  )
-                else
-                  SvgPicture.string(
-                    _kGoogleLogoSvg,
-                    width: 20,
-                    height: 20,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox.square(
+                    dimension: 20,
+                    child: isLoading
+                        ? const CircularProgressIndicator(
+                            strokeWidth: 2, color: _ink)
+                        : SvgPicture.string(_kGoogleLogoSvg),
                   ),
-                const SizedBox(width: 12),
-                Text(
-                  isLoading ? 'Signing in...' : 'Continue with Google',
-                  style: const TextStyle(
-                    fontFamily: 'Roboto',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFF3C4043),
-                    letterSpacing: 0.25,
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Text(label,
+                        style: context.text.labelLarge.copyWith(color: _ink)),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-// Divider with "or" text between sign-in options.
-class OrDivider extends StatelessWidget {
-  const OrDivider({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const Expanded(child: Divider(color: Colors.white30, thickness: 1)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'or',
-            style: AppTextStyles.bodyMedium
-                .copyWith(color: Colors.white.withValues(alpha: 0.6)),
-          ),
-        ),
-        const Expanded(child: Divider(color: Colors.white30, thickness: 1)),
-      ],
     );
   }
 }

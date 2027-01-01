@@ -1,9 +1,12 @@
+import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/errors/failures.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../domain/entities/habit.dart';
 import '../../domain/usecases/habit_usecases.dart';
+import '../../domain/usecases/streak_calculator.dart';
 
 // ─── EVENTS ───────────────────────────────────────────────────────────────────
 abstract class HabitsEvent extends Equatable {
@@ -109,6 +112,9 @@ class HabitsState extends Equatable {
   final List<Habit> habits;
   final DailyHabitSummary? dailySummary;
   final WeeklySpiritualScore? weeklyScore;
+
+  /// The last two weeks of each habit, oldest day first, by habit id.
+  final Map<String, List<DayStatus>> recentDays;
   final String? errorMessage;
   final String? lastCompletedHabitId; // triggers celebration animation
   final bool newPersonalBest;         // triggers special milestone UI
@@ -119,6 +125,7 @@ class HabitsState extends Equatable {
     this.habits = const [],
     this.dailySummary,
     this.weeklyScore,
+    this.recentDays = const {},
     this.errorMessage,
     this.lastCompletedHabitId,
     this.newPersonalBest = false,
@@ -144,6 +151,7 @@ class HabitsState extends Equatable {
     List<Habit>? habits,
     DailyHabitSummary? dailySummary,
     WeeklySpiritualScore? weeklyScore,
+    Map<String, List<DayStatus>>? recentDays,
     String? errorMessage,
     String? lastCompletedHabitId,
     bool? newPersonalBest,
@@ -154,6 +162,7 @@ class HabitsState extends Equatable {
       habits: habits ?? this.habits,
       dailySummary: dailySummary ?? this.dailySummary,
       weeklyScore: weeklyScore ?? this.weeklyScore,
+      recentDays: recentDays ?? this.recentDays,
       errorMessage: errorMessage,
       lastCompletedHabitId: lastCompletedHabitId,
       newPersonalBest: newPersonalBest ?? false,
@@ -167,6 +176,7 @@ class HabitsState extends Equatable {
         habits,
         dailySummary,
         weeklyScore,
+        recentDays,
         errorMessage,
         lastCompletedHabitId,
         newPersonalBest,
@@ -183,6 +193,7 @@ class HabitsBloc extends Bloc<HabitsEvent, HabitsState> {
   final ExcuseHabit excuseHabit;
   final UndoHabitCompletion undoHabitCompletion;
   final GetDailyHabitSummary getDailyHabitSummary;
+  final GetRecentDays getRecentDays;
   final GetWeeklySpiritualScore getWeeklySpiritualScore;
   final SeedDefaultHabits seedDefaultHabits;
 
@@ -195,6 +206,7 @@ class HabitsBloc extends Bloc<HabitsEvent, HabitsState> {
     required this.excuseHabit,
     required this.undoHabitCompletion,
     required this.getDailyHabitSummary,
+    required this.getRecentDays,
     required this.getWeeklySpiritualScore,
     required this.seedDefaultHabits,
   }) : super(HabitsState(selectedDate: DateTime.now())) {
@@ -219,6 +231,7 @@ class HabitsBloc extends Bloc<HabitsEvent, HabitsState> {
 
     final habitsResult = await getAllHabits(const NoParams());
     final summaryResult = await getDailyHabitSummary(event.date);
+    final recent = await _recentDays(habitsResult);
 
     habitsResult.fold(
       (f) => emit(state.copyWith(
@@ -230,6 +243,7 @@ class HabitsBloc extends Bloc<HabitsEvent, HabitsState> {
           status: HabitsStatus.loaded,
           habits: habits,
           dailySummary: summary,
+          recentDays: recent,
         )),
       ),
     );
@@ -263,6 +277,7 @@ class HabitsBloc extends Bloc<HabitsEvent, HabitsState> {
         // Reload to get updated streak counts
         final habitsResult = await getAllHabits(const NoParams());
         final summaryResult = await getDailyHabitSummary(event.date);
+        final recent = await _recentDays(habitsResult);
 
         habitsResult.fold((_) {}, (habits) {
           summaryResult.fold((_) {}, (summary) {
@@ -280,6 +295,7 @@ class HabitsBloc extends Bloc<HabitsEvent, HabitsState> {
             emit(state.copyWith(
               habits: habits,
               dailySummary: summary,
+              recentDays: recent,
               lastCompletedHabitId: event.habitId,
               newPersonalBest: isNewBest,
             ));
@@ -366,6 +382,14 @@ class HabitsBloc extends Bloc<HabitsEvent, HabitsState> {
       (_) {},
       (score) => emit(state.copyWith(weeklyScore: score)),
     );
+  }
+
+  /// A history that fails to load leaves the last one on screen.
+  Future<Map<String, List<DayStatus>>?> _recentDays(
+      Either<Failure, List<Habit>> habits) async {
+    final result =
+        await getRecentDays(habits.getOrElse(() => const <Habit>[]));
+    return result.fold((_) => null, (days) => days);
   }
 
   // ── HELPERS ──────────────────────────────────────────────────────────────────

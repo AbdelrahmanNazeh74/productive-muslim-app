@@ -17,6 +17,8 @@ import 'package:productive_muslim/features/backup/domain/entities/backup_snapsho
 import 'package:productive_muslim/features/backup/presentation/bloc/backup_bloc.dart';
 import 'package:productive_muslim/features/backup/presentation/pages/backup_page.dart';
 
+import '../helpers/localized_app.dart';
+
 class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 class MockBackupBloc extends MockBloc<BackupEvent, BackupState> implements BackupBloc {}
 
@@ -50,7 +52,7 @@ void main() {
     backupBloc = MockBackupBloc();
   });
 
-  Widget buildPage() => MaterialApp(
+  Widget buildPage() => localizedApp(
         home: MultiBlocProvider(
           providers: [
             BlocProvider<AuthBloc>.value(value: authBloc),
@@ -85,8 +87,8 @@ void main() {
 
       await tester.pumpWidget(buildPage());
       await tester.pump();
-      // After all states resolve, loaded state shows RECENT BACKUPS
-      expect(find.text('RECENT BACKUPS'), findsOneWidget);
+      // After all states resolve, loaded state shows Recent backups
+      expect(find.text('Recent backups'), findsOneWidget);
     });
 
     testWidgets('BackupLoaded shows correct habit count in tiles', (tester) async {
@@ -110,7 +112,7 @@ void main() {
   // ── Initial → Error flow ─────────────────────────────────────────────────
 
   group('BackupPage — Initial → Error', () {
-    testWidgets('BackupError shows error message in snackbar', (tester) async {
+    testWidgets('BackupError shows a plain message', (tester) async {
       when(() => authBloc.state)
           .thenReturn(const AuthAuthenticated(_googleUser));
       whenListen(authBloc,
@@ -129,7 +131,7 @@ void main() {
 
       await tester.pumpWidget(buildPage());
       await tester.pump();
-      expect(find.text('Upload failed'), findsOneWidget);
+      expect(find.textContaining('That did not work'), findsOneWidget);
     });
   });
 
@@ -180,7 +182,7 @@ void main() {
 
       await tester.pumpWidget(buildPage());
       await tester.pump();
-      expect(find.text('Backup Unavailable'), findsOneWidget);
+      expect(find.text('Backup needs an account'), findsOneWidget);
     });
   });
 }

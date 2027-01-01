@@ -22,7 +22,13 @@ import 'package:productive_muslim/features/onboarding/domain/usecases/onboarding
 import 'package:productive_muslim/features/ramadan/presentation/bloc/ramadan_bloc.dart';
 import 'package:productive_muslim/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:productive_muslim/features/timeline/presentation/bloc/timeline_bloc.dart';
+import 'package:productive_muslim/features/analytics/presentation/pages/analytics_dashboard_page.dart';
+import 'package:productive_muslim/features/habits/presentation/pages/habits_page.dart';
+import 'package:productive_muslim/features/settings/presentation/pages/settings_page.dart';
 import 'package:productive_muslim/features/timeline/presentation/pages/home_shell.dart';
+import 'package:productive_muslim/features/timeline/presentation/pages/timeline_dashboard_page.dart';
+
+import '../helpers/localized_app.dart';
 
 class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 class MockTimelineBloc extends MockBloc<TimelineEvent, TimelineState> implements TimelineBloc {}
@@ -107,7 +113,7 @@ void main() {
         BlocProvider<SettingsBloc>.value(value: settingsBloc),
         BlocProvider<BackupBloc>.value(value: backupBloc),
       ],
-      child: MaterialApp(
+      child: localizedApp(
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(size: const Size(390, 844)),
           child: child!,
@@ -121,95 +127,58 @@ void main() {
     await tester.pumpWidget(shellWidget());
   }
 
-  // ── Default tab: bottom nav labels ────────────────────────────────────────
+  const tabs = ['Today', 'Habits', 'Insights', 'You'];
 
-  // NOTE: HomeShell uses an AnimatedOpacity stack — ALL tab pages render at
-  // all times (just opacity-0 when inactive). Page headings can duplicate nav
-  // label text, so we use findsAtLeastNWidgets(1) for any label that a page
-  // heading also uses (Habits, Analytics, Timeline). "Profile" is unique.
-  group('HomeShell — bottom nav labels present', () {
-    testWidgets('renders "Timeline" nav label', (tester) async {
+  // The labels sit in the navigation bar, after the page in the tree, so .last
+  // is the tab even when a page uses the same word.
+  Future<void> open(WidgetTester tester, String tab) async {
+    await tester.tap(find.text(tab).last);
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  /// The label of the tab in bold, which marks where you are.
+  String selected(WidgetTester tester) => tabs.singleWhere((tab) =>
+      tester.widget<Text>(find.text(tab).last).style?.fontWeight ==
+      FontWeight.w600);
+
+  group('HomeShell', () {
+    testWidgets('has the four tabs and opens on Today', (tester) async {
       await buildShell(tester);
       await tester.pump(_settle);
-      expect(find.text('Timeline'), findsAtLeastNWidgets(1));
+      for (final tab in tabs) {
+        expect(find.text(tab), findsAtLeastNWidgets(1));
+      }
+      expect(find.text('Ramadan'), findsNothing);
+      expect(find.byType(TimelineDashboardPage), findsOneWidget);
+      expect(selected(tester), 'Today');
     });
 
-    testWidgets('renders "Habits" nav label', (tester) async {
+    testWidgets('builds a tab on its first visit only', (tester) async {
       await buildShell(tester);
       await tester.pump(_settle);
-      expect(find.text('Habits'), findsAtLeastNWidgets(1));
+      expect(find.byType(HabitsPage, skipOffstage: false), findsNothing);
+      await open(tester, 'Habits');
+      expect(find.byType(HabitsPage), findsOneWidget);
+      expect(selected(tester), 'Habits');
     });
 
-    testWidgets('renders "Profile" nav label', (tester) async {
+    testWidgets('going back to Today reloads it quietly', (tester) async {
       await buildShell(tester);
       await tester.pump(_settle);
-      // "Profile" only appears in the nav bar (SettingsPage shows "Settings")
-      expect(find.text('Profile'), findsOneWidget);
+      await open(tester, 'Habits');
+      await open(tester, 'Today');
+      expect(find.byType(TimelineDashboardPage), findsOneWidget);
+      verify(() => timelineBloc.add(const TimelineRefreshRequested()))
+          .called(1);
     });
 
-    testWidgets('renders "Analytics" nav label', (tester) async {
+    testWidgets('Insights and You open their pages', (tester) async {
       await buildShell(tester);
       await tester.pump(_settle);
-      expect(find.text('Analytics'), findsAtLeastNWidgets(1));
-    });
-  });
-
-  // Nav text labels render AFTER body in the widget tree (Scaffold.body before
-  // Scaffold.bottomNavigationBar), so .last always targets the nav bar label
-  // when the same text also appears in a page heading.
-
-  // ── Tap Habits tab ────────────────────────────────────────────────────────
-
-  group('HomeShell — tap Habits tab', () {
-    testWidgets('tapping "Habits" shows filled fire icon (selected)', (tester) async {
-      await buildShell(tester);
-      await tester.pump(_settle);
-      await tester.tap(find.text('Habits').last);
-      await tester.pump(_settle);
-      expect(find.byIcon(Icons.local_fire_department), findsOneWidget);
-    });
-
-    testWidgets('tapping back to Timeline shows filled view_day icon', (tester) async {
-      await buildShell(tester);
-      await tester.pump(_settle);
-      await tester.tap(find.text('Habits').last);
-      await tester.pump(_settle);
-      await tester.tap(find.text('Timeline').last);
-      await tester.pump(_settle);
-      expect(find.byIcon(Icons.view_day), findsOneWidget);
-    });
-  });
-
-  // ── Tap Analytics tab ─────────────────────────────────────────────────────
-
-  group('HomeShell — tap Analytics tab', () {
-    testWidgets('tapping Analytics nav item shows filled bar_chart icon', (tester) async {
-      await buildShell(tester);
-      await tester.pump(_settle);
-      await tester.tap(find.text('Analytics').last);
-      await tester.pump(_settle);
-      expect(find.byIcon(Icons.bar_chart), findsOneWidget);
-    });
-  });
-
-  // ── Tap Profile tab ───────────────────────────────────────────────────────
-
-  group('HomeShell — tap Profile tab', () {
-    testWidgets('tapping "Profile" shows filled person icon (selected)', (tester) async {
-      await buildShell(tester);
-      await tester.pump(_settle);
-      await tester.tap(find.text('Profile').last);
-      await tester.pump(_settle);
-      expect(find.byIcon(Icons.person), findsOneWidget);
-    });
-
-    testWidgets('tapping "Profile" makes SettingsPage visible', (tester) async {
-      await buildShell(tester);
-      await tester.pump(_settle);
-      await tester.tap(find.text('Profile').last);
-      // Allow SettingsPage async _loadProfile() to complete
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Settings'), findsOneWidget);
+      await open(tester, 'Insights');
+      expect(find.byType(AnalyticsDashboardPage), findsOneWidget);
+      await open(tester, 'You');
+      expect(find.byType(SettingsPage), findsOneWidget);
     });
   });
 }

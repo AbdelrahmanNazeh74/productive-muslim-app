@@ -357,4 +357,1206 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerDebugTodayTimes => 'Today\'s Prayer Times';
+
+  @override
+  String get navToday => 'Today';
+
+  @override
+  String get navInsights => 'Insights';
+
+  @override
+  String get navYou => 'You';
+
+  @override
+  String prayerAt(String prayer, String time) {
+    return '$prayer $time';
+  }
+
+  @override
+  String inHours(int h) {
+    String _temp0 = intl.Intl.pluralLogic(
+      h,
+      locale: localeName,
+      other: '$h hours',
+      one: '1 hour',
+    );
+    return 'in $_temp0';
+  }
+
+  @override
+  String inMinutes(int m) {
+    String _temp0 = intl.Intl.pluralLogic(
+      m,
+      locale: localeName,
+      other: '$m minutes',
+      one: '1 minute',
+    );
+    return 'in $_temp0';
+  }
+
+  @override
+  String inHoursMinutes(int h, int m) {
+    String _temp0 = intl.Intl.pluralLogic(
+      h,
+      locale: localeName,
+      other: '$h hours',
+      one: '1 hour',
+    );
+    return 'in $_temp0 $m min';
+  }
+
+  @override
+  String get timeNow => 'Time to pray';
+
+  @override
+  String durHours(String h) {
+    return '${h}h';
+  }
+
+  @override
+  String durMinutes(String m) {
+    return '${m}m';
+  }
+
+  @override
+  String durHoursMinutes(String h, String m) {
+    return '${h}h ${m}m';
+  }
+
+  @override
+  String sleepBy(String time, int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours',
+      one: '1 hour',
+    );
+    return 'Sleep by $time for $_temp0';
+  }
+
+  @override
+  String minutesLeft(int m) {
+    String _temp0 = intl.Intl.pluralLogic(
+      m,
+      locale: localeName,
+      other: '$m minutes left',
+      one: '1 minute left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nowUntil(String time) {
+    return 'Now, until $time';
+  }
+
+  @override
+  String nowLeft(String left) {
+    return 'Now, $left';
+  }
+
+  @override
+  String didYouPray(String prayer) {
+    return 'Did you pray $prayer?';
+  }
+
+  @override
+  String get yesPrayed => 'Yes';
+
+  @override
+  String get upNext => 'Up next';
+
+  @override
+  String get earlierToday => 'Earlier today';
+
+  @override
+  String blocksCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get todaysPrayers => 'Today\'s prayers';
+
+  @override
+  String prayersOf5(String n) {
+    return '$n of 5';
+  }
+
+  @override
+  String get blockSkipped => 'Skipped';
+
+  @override
+  String get markDone => 'Mark done';
+
+  @override
+  String get skipForToday => 'Skip for today';
+
+  @override
+  String get intentionQuestion => 'What is your intention today?';
+
+  @override
+  String get intentionHint => 'One line is enough';
+
+  @override
+  String get intentionTitle => 'Your intention';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get reflectionQuestion => 'How did today go?';
+
+  @override
+  String get reflectionTitle => 'Your day';
+
+  @override
+  String get rebuildDay => 'Rebuild this day';
+
+  @override
+  String get rebuildConfirmTitle => 'Rebuild this day?';
+
+  @override
+  String get rebuildConfirmBody =>
+      'The schedule is made again from your settings. Anything you marked done or skipped today is cleared.';
+
+  @override
+  String get rebuild => 'Rebuild';
+
+  @override
+  String get buildingDay => 'Building your day around the prayers';
+
+  @override
+  String get noDayYet => 'No schedule for this day';
+
+  @override
+  String get noDayYetBody => 'Build it from your prayer times and settings.';
+
+  @override
+  String get buildDay => 'Build this day';
+
+  @override
+  String get dayLoadError => 'This day could not be loaded';
+
+  @override
+  String get dayLoadErrorBody =>
+      'Check your location in You, then Prayer Times, and try again.';
+
+  @override
+  String get previousDay => 'Previous day';
+
+  @override
+  String get nextDay => 'Next day';
+
+  @override
+  String get pickDay => 'Choose a day';
+
+  @override
+  String get backToToday => 'Back to today';
+
+  @override
+  String skySemantics(String times) {
+    return 'Prayer times: $times';
+  }
+
+  @override
+  String get blockSleep => 'Sleep';
+
+  @override
+  String blockPrepare(String prayer) {
+    return 'Get ready for $prayer';
+  }
+
+  @override
+  String get blockPrepareSub => 'Wudu, and wrap up your task';
+
+  @override
+  String get blockGoldenHour => 'Golden hour';
+
+  @override
+  String get blockGoldenHourSub => 'Quiet focus until sunrise';
+
+  @override
+  String get blockWork => 'Work';
+
+  @override
+  String get blockStudy => 'Study';
+
+  @override
+  String get blockDeepWork => 'Deep work';
+
+  @override
+  String get blockDeepWorkSub => 'No interruptions';
+
+  @override
+  String get blockBreak => 'Break';
+
+  @override
+  String get blockWorkout => 'Workout';
+
+  @override
+  String get blockQaylula => 'Qaylula';
+
+  @override
+  String get blockQaylulaSub => 'A short nap before Asr';
+
+  @override
+  String get blockQuran => 'Quran';
+
+  @override
+  String get blockQuranSub => 'Your daily pages';
+
+  @override
+  String get blockDhikr => 'Dhikr';
+
+  @override
+  String blockDhikrAfter(String prayer) {
+    return 'Dhikr after $prayer';
+  }
+
+  @override
+  String get blockDhikrSub => 'SubhanAllah, Alhamdulillah, Allahu Akbar';
+
+  @override
+  String get blockBreakfast => 'Breakfast';
+
+  @override
+  String get blockLunch => 'Lunch';
+
+  @override
+  String get blockDinner => 'Dinner';
+
+  @override
+  String get blockSuhoor => 'Suhoor';
+
+  @override
+  String get blockIftar => 'Iftar';
+
+  @override
+  String get blockTarawih => 'Tarawih';
+
+  @override
+  String get blockMeal => 'Meal';
+
+  @override
+  String get blockFreeTime => 'Free time';
+
+  @override
+  String get blockFreeTimeSub => 'Nothing planned';
+
+  @override
+  String get blockMorning => 'Morning routine';
+
+  @override
+  String get blockEvening => 'Evening wind-down';
+
+  @override
+  String get markNotDone => 'Not done yet';
+
+  @override
+  String get splashOffline =>
+      'Something did not load. You can carry on offline.';
+
+  @override
+  String get ramadanOnBody => 'Your full schedule is in the Ramadan tab.';
+
+  @override
+  String get ramadanOfferBody =>
+      'Plan your day around suhoor, iftar and tarawih.';
+
+  @override
+  String get ramadanOffTitle => 'Turn off Ramadan mode?';
+
+  @override
+  String get ramadanOffBody => 'Your day goes back to the usual schedule.';
+
+  @override
+  String prayedToGo(String done, String left) {
+    return '$done prayed, $left to go';
+  }
+
+  @override
+  String get allPrayed => 'All five prayers done';
+
+  @override
+  String get nonePrayed => 'Five prayers today';
+
+  @override
+  String streakDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get habitNoStreak => 'Not started yet';
+
+  @override
+  String habitInARow(String days) {
+    return '$days in a row';
+  }
+
+  @override
+  String habitBest(String days) {
+    return 'Best: $days';
+  }
+
+  @override
+  String get habitExcusedToday => 'Excused today';
+
+  @override
+  String get habitLast14 => 'Last 14 days';
+
+  @override
+  String habitDaysDone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days done',
+      one: '1 day done',
+      zero: 'No days done',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get habitRowHint => 'Opens details';
+
+  @override
+  String get habitsEmptyBody =>
+      'Start with one small thing you can keep every day.';
+
+  @override
+  String get habitsLoadError => 'Your habits could not be loaded';
+
+  @override
+  String get errorTryAgainBody => 'Nothing is lost. Try again.';
+
+  @override
+  String get habitExcuse => 'Excuse today';
+
+  @override
+  String get habitExcuseBody =>
+      'Your streak stays as it is. Why are you skipping today?';
+
+  @override
+  String get excuseIllness => 'Illness';
+
+  @override
+  String get excuseTravel => 'Travel';
+
+  @override
+  String get excuseCycle => 'Period';
+
+  @override
+  String get excuseRamadan => 'Ramadan';
+
+  @override
+  String get excuseOther => 'Something else';
+
+  @override
+  String get habitDelete => 'Delete habit';
+
+  @override
+  String get habitDeleteConfirm => 'Delete this habit?';
+
+  @override
+  String get habitDeleteBody =>
+      'Its history and streak are deleted too. This cannot be undone.';
+
+  @override
+  String get buttonDelete => 'Delete';
+
+  @override
+  String get habitName => 'Habit name';
+
+  @override
+  String get habitNameHint => 'For example: read 10 pages';
+
+  @override
+  String get habitNameMissing => 'Give the habit a name first.';
+
+  @override
+  String get habitKind => 'Kind';
+
+  @override
+  String get habitTarget => 'How often';
+
+  @override
+  String habitTimesWeek(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days a week',
+      one: 'Once a week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catSpiritual => 'Worship';
+
+  @override
+  String get catFitness => 'Fitness';
+
+  @override
+  String get catHealth => 'Health';
+
+  @override
+  String get catWork => 'Work and study';
+
+  @override
+  String get catPersonal => 'Personal';
+
+  @override
+  String habitPrayerNamed(String prayer) {
+    return '$prayer prayer';
+  }
+
+  @override
+  String get seedQuran => 'Quran reading';
+
+  @override
+  String get seedMorningAdhkar => 'Morning adhkar';
+
+  @override
+  String get seedEveningAdhkar => 'Evening adhkar';
+
+  @override
+  String get seedSleepEarly => 'Sleep early';
+
+  @override
+  String get seedWater => 'Drink 8 glasses of water';
+
+  @override
+  String get seedQaylula => 'Qaylula nap';
+
+  @override
+  String get seedWorkout => 'Workout';
+
+  @override
+  String get seedGratitude => 'Gratitude journal';
+
+  @override
+  String get seedRead => 'Read or learn';
+
+  @override
+  String celebrateTitle(String days) {
+    return '$days in a row';
+  }
+
+  @override
+  String get celebrateBest => 'A new best for you';
+
+  @override
+  String get tapToClose => 'Tap anywhere to close';
+
+  @override
+  String get periodWeek => 'Week';
+
+  @override
+  String get periodMonth => 'Month';
+
+  @override
+  String get periodQuarter => '3 months';
+
+  @override
+  String insightsOf(String done, String total) {
+    return '$done of $total prayers';
+  }
+
+  @override
+  String insightsCare(String done, String total, String prayer) {
+    return '$done of $total prayers, $prayer needs care';
+  }
+
+  @override
+  String insightsAll(String total) {
+    return 'All $total prayers';
+  }
+
+  @override
+  String get insightsNone => 'Your first prayer starts this page';
+
+  @override
+  String insightsMissedOn(String prayer, String days) {
+    return '$prayer was missed on $days.';
+  }
+
+  @override
+  String insightsPrayerDays(String prayer, String done, String total) {
+    return '$prayer: $done of $total days';
+  }
+
+  @override
+  String get insightsHabits => 'Habits';
+
+  @override
+  String get insightsNoHabits => 'Habits you keep will show here.';
+
+  @override
+  String get insightsScore => 'Week by week';
+
+  @override
+  String get insightsScoreNote =>
+      'Out of 100. Half of it is prayer, then Quran, habits and workouts.';
+
+  @override
+  String get insightsCalendar => 'Calendar';
+
+  @override
+  String get insightsCalendarNote => 'The fuller the arch, the fuller the day.';
+
+  @override
+  String insightsDayLabel(String date, String percent) {
+    return '$date: $percent percent';
+  }
+
+  @override
+  String get insightsError => 'Insights could not be loaded';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String listAnd(String a, String b) {
+    return '$a and $b';
+  }
+
+  @override
+  String ramTitle(String day) {
+    return 'Ramadan $day';
+  }
+
+  @override
+  String get ramLastTen => 'Last ten nights';
+
+  @override
+  String get ramLastTenOdd => 'Odd night of the last ten';
+
+  @override
+  String ramIftarIn(String countdown) {
+    return 'Iftar $countdown';
+  }
+
+  @override
+  String ramSuhoorEnds(String countdown) {
+    return 'Suhoor ends $countdown';
+  }
+
+  @override
+  String get ramFastDone => 'Fast complete';
+
+  @override
+  String ramFastLength(String duration) {
+    return '$duration of fasting';
+  }
+
+  @override
+  String get ramSuhoorEnd => 'Suhoor ends';
+
+  @override
+  String get ramSettings => 'Ramadan settings';
+
+  @override
+  String get ramBuilding => 'Building your Ramadan day';
+
+  @override
+  String get ramEmpty => 'No Ramadan schedule yet';
+
+  @override
+  String get everyDay => 'Every day';
+
+  @override
+  String get insightsNoCalendar => 'Nothing recorded';
+
+  @override
+  String prayersOfTotal(String n, String total) {
+    return '$n of $total';
+  }
+
+  @override
+  String get setPersonal => 'You';
+
+  @override
+  String get setPrayer => 'Prayer';
+
+  @override
+  String get setApp => 'App';
+
+  @override
+  String get setData => 'Your data';
+
+  @override
+  String get setProfileSub => 'Name, work hours, sleep and Quran goal';
+
+  @override
+  String get setPrayerTitle => 'Prayer times';
+
+  @override
+  String get setPrayerSub => 'Calculation method, Asr and time to prepare';
+
+  @override
+  String get setRamadanSub => 'Suhoor, iftar and tarawih';
+
+  @override
+  String get setNotifSub => 'Which prayers and reminders reach you';
+
+  @override
+  String get setAppearanceSub => 'Theme, language, dates and time';
+
+  @override
+  String get setDataTitle => 'Backup and privacy';
+
+  @override
+  String get setDataSub => 'Cloud backup, privacy and reset';
+
+  @override
+  String get setDebug => 'Prayer debug';
+
+  @override
+  String get setLoadError => 'Settings could not be loaded';
+
+  @override
+  String setVersion(String v) {
+    return 'Version $v';
+  }
+
+  @override
+  String get syncGuest => 'On this device only';
+
+  @override
+  String get syncBusy => 'Backing up';
+
+  @override
+  String syncDone(String when) {
+    return 'Backed up $when';
+  }
+
+  @override
+  String get syncNone => 'Not backed up yet';
+
+  @override
+  String get agoNow => 'just now';
+
+  @override
+  String agoMinutes(String m) {
+    return '$m min ago';
+  }
+
+  @override
+  String agoHours(String h) {
+    return '$h h ago';
+  }
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeSystem => 'Same as the phone';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get dateTime => 'Dates and time';
+
+  @override
+  String get showHijri => 'Hijri date';
+
+  @override
+  String get showHijriSub => 'Next to the date on Today';
+
+  @override
+  String get use24h => '24-hour time';
+
+  @override
+  String get use24hSub => '14:30 in place of 2:30 PM';
+
+  @override
+  String get notifPrayers => 'Prayers';
+
+  @override
+  String get notifPrayersSub =>
+      'One alert to get ready and one when the time comes in.';
+
+  @override
+  String get notifReminders => 'Reminders';
+
+  @override
+  String get notifHabits => 'Habits';
+
+  @override
+  String notifHabitsSub(String time) {
+    return 'Every evening at $time';
+  }
+
+  @override
+  String get notifQuran => 'Quran';
+
+  @override
+  String get notifQuranSub => 'Half an hour after Fajr';
+
+  @override
+  String get quietHours => 'Quiet hours';
+
+  @override
+  String get quietHoursSub =>
+      'No alerts at all in this window, prayers included';
+
+  @override
+  String get quietFrom => 'From';
+
+  @override
+  String get quietTo => 'To';
+
+  @override
+  String get calcMethod => 'Calculation method';
+
+  @override
+  String get calcMethodSub => 'Use the one your local mosque follows.';
+
+  @override
+  String get asrTime => 'Asr time';
+
+  @override
+  String get prepareTime => 'Time to prepare';
+
+  @override
+  String get prepareTimeSub => 'Kept free before every prayer for wudu.';
+
+  @override
+  String minutesOf(int m) {
+    String _temp0 = intl.Intl.pluralLogic(
+      m,
+      locale: localeName,
+      other: '$m minutes',
+      one: '1 minute',
+      zero: 'None',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hoursOf(int h) {
+    String _temp0 = intl.Intl.pluralLogic(
+      h,
+      locale: localeName,
+      other: '$h hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveRebuilds =>
+      'Saving builds today again around your changes. Prayers you marked stay marked.';
+
+  @override
+  String get saveFailed => 'Your changes could not be saved. Try again.';
+
+  @override
+  String get fieldName => 'Name';
+
+  @override
+  String get fieldCity => 'City';
+
+  @override
+  String get nameRequired => 'Enter your name.';
+
+  @override
+  String get fieldWork => 'Work or study';
+
+  @override
+  String get fieldWorkStart => 'Starts';
+
+  @override
+  String get fieldWorkEnd => 'Ends';
+
+  @override
+  String get fieldWorkDays => 'Days';
+
+  @override
+  String get fieldGoals => 'Goals';
+
+  @override
+  String get quranADay => 'Quran a day';
+
+  @override
+  String pagesOf(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pages',
+      one: '1 page',
+      zero: 'No goal yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmIn(int d) {
+    String _temp0 = intl.Intl.pluralLogic(
+      d,
+      locale: localeName,
+      other: '$d days',
+      one: '1 day',
+    );
+    return 'The whole Quran in about $_temp0';
+  }
+
+  @override
+  String get sleepANight => 'Sleep a night';
+
+  @override
+  String get less => 'Less';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get backupRowSub => 'Save a copy and bring it back';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get privacyBody1 =>
+      'Your prayers, habits and schedule are kept on this device. Your location is used only to work out prayer times.';
+
+  @override
+  String get privacyBody2 =>
+      'If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Nothing is sent when you use the app without signing in, except crash reports with no personal details.';
+
+  @override
+  String get resetSettings => 'Reset settings';
+
+  @override
+  String get resetSettingsSub =>
+      'Theme, alerts and dates go back to how they were';
+
+  @override
+  String get resetSettingsConfirm => 'Reset settings?';
+
+  @override
+  String get resetSettingsDone => 'Settings reset';
+
+  @override
+  String get buttonReset => 'Reset';
+
+  @override
+  String get resetApp => 'Delete everything';
+
+  @override
+  String get resetAppSub => 'Erase all data and start again';
+
+  @override
+  String get resetAppConfirm => 'Delete everything?';
+
+  @override
+  String get resetAppBody =>
+      'Your profile, habits, streaks and schedule are erased from this device. This cannot be undone.';
+
+  @override
+  String get bkNever => 'No backup yet';
+
+  @override
+  String get bkLast => 'Last backup';
+
+  @override
+  String get bkRestore => 'Restore';
+
+  @override
+  String get bkRestoreConfirm => 'Restore this backup?';
+
+  @override
+  String bkRestoreBody(String date) {
+    return 'What is on this device is replaced with the backup from $date.';
+  }
+
+  @override
+  String get bkRestored => 'Backup restored. Restart the app to see it.';
+
+  @override
+  String get bkRecent => 'Recent backups';
+
+  @override
+  String bkHabits(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n habits',
+      one: '1 habit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bkGuestTitle => 'Backup needs an account';
+
+  @override
+  String get bkGuestBody =>
+      'Everything is on this device only. Sign in with Google to keep a copy and restore it on another phone.';
+
+  @override
+  String get authIntro => 'Your day, built around your prayers.';
+
+  @override
+  String get authGuestNote =>
+      'As a guest, your data stays on this device. You can sign in later.';
+
+  @override
+  String get authSigningIn => 'Signing in';
+
+  @override
+  String get authFailed =>
+      'Sign-in did not work. Try again, or continue as a guest.';
+
+  @override
+  String obStep(String n, String total) {
+    return 'Step $n of $total';
+  }
+
+  @override
+  String get obWelcome => 'Assalamu alaikum';
+
+  @override
+  String get obWelcomeSub => 'A few questions, then your first day is ready.';
+
+  @override
+  String get obYourName => 'What should we call you?';
+
+  @override
+  String get obNameHint => 'Your first name';
+
+  @override
+  String get obIAm => 'I am';
+
+  @override
+  String get male => 'A man';
+
+  @override
+  String get female => 'A woman';
+
+  @override
+  String get obCycleNote =>
+      'Streaks can pause during your period. You choose this at the end.';
+
+  @override
+  String get obWorkTitle => 'What fills your days?';
+
+  @override
+  String get obWorkSub => 'It decides where focus time goes.';
+
+  @override
+  String get obHoursWork => 'When do you work?';
+
+  @override
+  String get obHoursStudy => 'When do you study?';
+
+  @override
+  String get obHoursHome => 'When are you busy at home?';
+
+  @override
+  String get obHoursSub => 'Prayers always come first, with time to get ready.';
+
+  @override
+  String get obEndAfterStart => 'The end must be after the start.';
+
+  @override
+  String get obMonFri => 'Mon to Fri';
+
+  @override
+  String get obSunThu => 'Sun to Thu';
+
+  @override
+  String get obPlaceTitle => 'Where do you pray?';
+
+  @override
+  String get obPlaceSub => 'Prayer times depend on where you are.';
+
+  @override
+  String get obUseLocation => 'Use my location';
+
+  @override
+  String get obLocating => 'Finding you';
+
+  @override
+  String get obOrCity => 'Or choose a city';
+
+  @override
+  String get obChooseCity => 'Choose a city';
+
+  @override
+  String get obChange => 'Change';
+
+  @override
+  String get obFitTitle => 'Do you work out?';
+
+  @override
+  String get obFitSub =>
+      'Workouts are placed between prayers. Choose any, or skip.';
+
+  @override
+  String get obFitLength => 'How long';
+
+  @override
+  String get obFitWhen => 'Best time';
+
+  @override
+  String get obSleepTitle => 'Sleep and Quran';
+
+  @override
+  String get obSleepSub => 'The last step. You can change all of this later.';
+
+  @override
+  String get obWake => 'Wake up';
+
+  @override
+  String get obAtFajr => 'At Fajr';
+
+  @override
+  String obBeforeFajr(String m) {
+    return '$m min before Fajr';
+  }
+
+  @override
+  String obAfterFajr(String m) {
+    return '$m min after Fajr';
+  }
+
+  @override
+  String get obCycle => 'Pause streaks during my period';
+
+  @override
+  String get obCycleSub => 'Prayer and Quran streaks wait and do not break.';
+
+  @override
+  String get obFinish => 'Build my day';
+
+  @override
+  String get obErrName => 'Write a name of at least two letters.';
+
+  @override
+  String get obErrWork => 'Choose what you do.';
+
+  @override
+  String get obErrHours =>
+      'Choose at least one day, and an end after the start.';
+
+  @override
+  String get obErrPlace => 'Use your location or choose a city.';
+
+  @override
+  String get obErrLocation =>
+      'Your location could not be found. Turn location on and allow it for this app, or choose a city.';
+
+  @override
+  String get ramWakeBefore => 'Wake before Fajr';
+
+  @override
+  String get ramMealLength => 'Time to eat';
+
+  @override
+  String get ramGathering => 'Iftar with others';
+
+  @override
+  String get ramGatheringSub => 'Keeps more time free after Maghrib';
+
+  @override
+  String get ramPrayTarawih => 'Pray tarawih';
+
+  @override
+  String get ramLength => 'Length';
+
+  @override
+  String get ramWitr => 'Include witr';
+
+  @override
+  String get ramQadr => 'Longer nights at the end';
+
+  @override
+  String get ramQadrSub => 'More night prayer on the odd nights';
+
+  @override
+  String get ramShortWork => 'Shorter work day';
+
+  @override
+  String get ramWorkEnds => 'Work ends';
+
+  @override
+  String get ramNight => 'At night';
+
+  @override
+  String get ramNap => 'Qaylula';
+
+  @override
+  String get ramSleep => 'Sleep';
+
+  @override
+  String notifPrepareTitle(String prayer) {
+    return '$prayer soon';
+  }
+
+  @override
+  String notifPrepareBody(String prayer, String minutes) {
+    return '$prayer is in $minutes. Time for wudu.';
+  }
+
+  @override
+  String notifPrayTitle(String prayer) {
+    return '$prayer';
+  }
+
+  @override
+  String notifPrayBody(String prayer) {
+    return 'It is time to pray $prayer.';
+  }
+
+  @override
+  String get notifQuranTitle => 'Your Quran pages';
+
+  @override
+  String get notifQuranBody =>
+      'A quiet half hour after Fajr is a good time for it.';
+
+  @override
+  String get notifHabitTitle => 'Your habits today';
+
+  @override
+  String get notifHabitBody => 'Mark what you kept before the day ends.';
+
+  @override
+  String get notifChannelPrayer => 'Prayer times';
+
+  @override
+  String get notifChannelPrepare => 'Get ready for prayer';
+
+  @override
+  String get notifChannelReminders => 'Reminders';
+
+  @override
+  String get bkFailed =>
+      'That did not work. Check your connection and try again.';
+
+  @override
+  String get bkTapToRestore => 'Tap a backup to restore it.';
+
+  @override
+  String get buttonDismiss => 'Close';
 }

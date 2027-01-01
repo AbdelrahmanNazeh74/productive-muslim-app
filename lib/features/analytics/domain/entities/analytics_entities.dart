@@ -64,18 +64,22 @@ class PrayerStat extends Equatable {
   final int totalDays;
   final double rate; // 0.0–1.0
 
+  /// One entry per day, oldest first. Null for days before tracking began.
+  final List<bool?> days;
+
   const PrayerStat({
     required this.prayerName,
     required this.emoji,
     required this.completedCount,
     required this.totalDays,
     required this.rate,
+    this.days = const [],
   });
 
   String get label => prayerName[0].toUpperCase() + prayerName.substring(1);
 
   @override
-  List<Object?> get props => [prayerName, completedCount, totalDays];
+  List<Object?> get props => [prayerName, completedCount, totalDays, days];
 }
 
 class DailyPrayerRate extends Equatable {

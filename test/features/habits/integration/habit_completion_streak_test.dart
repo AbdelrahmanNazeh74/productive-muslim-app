@@ -23,6 +23,13 @@ class MockGetWeeklySpiritualScore extends Mock implements GetWeeklySpiritualScor
 class MockSeedDefaultHabits extends Mock implements SeedDefaultHabits {}
 
 // ─── FAKES ────────────────────────────────────────────────────────────────────
+class FakeGetRecentDays extends Fake implements GetRecentDays {
+  @override
+  Future<Either<Failure, Map<String, List<DayStatus>>>> call(
+          List<Habit> habits) async =>
+      const Right({});
+}
+
 class FakeHabit extends Fake implements Habit {}
 class FakeCompleteHabitParams extends Fake implements CompleteHabitParams {}
 class FakeExcuseHabitParams extends Fake implements ExcuseHabitParams {}
@@ -114,6 +121,7 @@ HabitsBloc makeBloc({
     excuseHabit: excuseHabit ?? MockExcuseHabit(),
     undoHabitCompletion: undoCompletion ?? MockUndoHabitCompletion(),
     getDailyHabitSummary: getDailySummary,
+    getRecentDays: FakeGetRecentDays(),
     getWeeklySpiritualScore: getWeeklyScore,
     seedDefaultHabits: MockSeedDefaultHabits(),
   );
@@ -374,6 +382,7 @@ void main() {
           excuseHabit: MockExcuseHabit(),
           undoHabitCompletion: mockUndo,
           getDailyHabitSummary: mockSummary,
+          getRecentDays: FakeGetRecentDays(),
           getWeeklySpiritualScore: mockScore,
           seedDefaultHabits: MockSeedDefaultHabits(),
         );

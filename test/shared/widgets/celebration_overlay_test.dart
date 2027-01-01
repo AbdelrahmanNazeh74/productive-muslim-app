@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:productive_muslim/shared/widgets/celebration_overlay.dart';
 
-Widget _wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
+import '../../helpers/localized_app.dart';
+
+Widget _wrap(Widget child) => localizedApp(home: Scaffold(body: child));
 
 void main() {
   // ── FullScreenCelebrationOverlay — rendering ──────────────────────────────
@@ -42,19 +44,19 @@ void main() {
   // ── FullScreenCelebrationOverlay — auto-dismiss ───────────────────────────
 
   group('FullScreenCelebrationOverlay — auto-dismiss', () {
-    testWidgets('auto-dismisses after 2500ms', (tester) async {
+    testWidgets('auto-dismisses after 4200ms', (tester) async {
       bool dismissed = false;
       await tester.pumpWidget(_wrap(FullScreenCelebrationOverlay(
         habitName: 'Fajr',
         streakCount: 7,
         onDismiss: () => dismissed = true,
       )));
-      await tester.pump(const Duration(milliseconds: 2500));
+      await tester.pump(const Duration(milliseconds: 4200));
       await tester.pumpAndSettle();
       expect(dismissed, isTrue);
     });
 
-    testWidgets('onDismiss NOT called before 2500ms', (tester) async {
+    testWidgets('onDismiss NOT called before 4200ms', (tester) async {
       bool dismissed = false;
       await tester.pumpWidget(_wrap(FullScreenCelebrationOverlay(
         habitName: 'Fajr',
@@ -75,9 +77,23 @@ void main() {
         streakCount: 7,
         onDismiss: () => callCount++,
       )));
-      await tester.pump(const Duration(milliseconds: 2500));
+      await tester.pump(const Duration(milliseconds: 4200));
       await tester.pumpAndSettle();
       expect(callCount, 1);
+    });
+
+    testWidgets('a tap closes it once, and the timer does not close it again',
+        (tester) async {
+      var calls = 0;
+      await tester.pumpWidget(_wrap(FullScreenCelebrationOverlay(
+        habitName: 'Fajr',
+        streakCount: 7,
+        onDismiss: () => calls++,
+      )));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.tap(find.text('Fajr'));
+      await tester.pumpAndSettle();
+      expect(calls, 1);
     });
   });
 }

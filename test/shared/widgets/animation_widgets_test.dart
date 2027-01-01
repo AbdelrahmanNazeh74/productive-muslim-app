@@ -4,8 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import 'package:productive_muslim/shared/widgets/celebration_overlay.dart';
 import 'package:productive_muslim/shared/widgets/app_splash_screen.dart';
+import 'package:productive_muslim/shared/widgets/prayer_arch.dart';
 import 'package:productive_muslim/features/timeline/domain/entities/time_block.dart';
 import 'package:productive_muslim/features/timeline/presentation/widgets/timeline_widgets.dart';
+
+import '../../helpers/localized_app.dart';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -30,10 +33,10 @@ TimeBlock _block({
 }
 
 Widget _materialWrap(Widget child) =>
-    MaterialApp(home: Scaffold(body: child));
+    localizedApp(home: Scaffold(body: child));
 
 Widget _overlayWrap(Widget child) =>
-    MaterialApp(home: Scaffold(body: Builder(builder: (_) => child)));
+    localizedApp(home: Scaffold(body: Builder(builder: (_) => child)));
 
 GoRouter _splashRouter({String target = '/done'}) => GoRouter(
       initialLocation: '/',
@@ -82,25 +85,15 @@ void main() {
 
     testWidgets('renders streak count', (tester) async {
       await showOverlay(tester, streakCount: 15);
-      expect(find.textContaining('15 day streak'), findsOneWidget);
+      expect(find.text('15 days in a row'), findsOneWidget);
     });
 
-    testWidgets('contains trophy emoji', (tester) async {
+    testWidgets('says it is a new best', (tester) async {
       await showOverlay(tester);
-      expect(find.text('🏆'), findsOneWidget);
+      expect(find.text('A new best for you'), findsOneWidget);
     });
 
-    testWidgets('displays New Personal Best headline', (tester) async {
-      await showOverlay(tester);
-      expect(find.text('New Personal Best!'), findsOneWidget);
-    });
-
-    testWidgets('shows dismiss hint', (tester) async {
-      await showOverlay(tester);
-      expect(find.text('Tap anywhere to dismiss'), findsOneWidget);
-    });
-
-    testWidgets('contains confetti CustomPaint', (tester) async {
+    testWidgets('paints the sky', (tester) async {
       await showOverlay(tester);
       expect(find.byType(CustomPaint), findsWidgets);
     });
@@ -111,39 +104,39 @@ void main() {
   group('AppSplashScreen', () {
     testWidgets('renders app name', (tester) async {
       await tester.pumpWidget(
-          MaterialApp.router(routerConfig: _splashRouter()));
+          localizedRouterApp(routerConfig: _splashRouter()));
       await tester.pump();
       expect(find.text('Productive Muslim'), findsOneWidget);
     });
 
     testWidgets('renders tagline', (tester) async {
       await tester.pumpWidget(
-          MaterialApp.router(routerConfig: _splashRouter()));
+          localizedRouterApp(routerConfig: _splashRouter()));
       await tester.pump();
       expect(find.text('Balance. Worship. Grow.'), findsOneWidget);
     });
 
-    testWidgets('contains CustomPaint for geometric pattern', (tester) async {
+    testWidgets('contains CustomPaint for the sky', (tester) async {
       await tester.pumpWidget(
-          MaterialApp.router(routerConfig: _splashRouter()));
+          localizedRouterApp(routerConfig: _splashRouter()));
       await tester.pump();
       expect(find.byType(CustomPaint), findsWidgets);
     });
 
     testWidgets('navigates away after animation completes', (tester) async {
       await tester.pumpWidget(
-          MaterialApp.router(routerConfig: _splashRouter(target: '/done')));
-      // logo 900ms + hold 1600ms = 2500ms
-      await tester.pump(const Duration(milliseconds: 2600));
+          localizedRouterApp(routerConfig: _splashRouter(target: '/done')));
+      await tester.pump(); // languages load
+      await tester.pump(const Duration(milliseconds: 850));
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
       expect(find.text('Productive Muslim'), findsNothing);
     });
 
     testWidgets('renders Arabic subtitle "المسلم المنتج"', (tester) async {
       await tester.pumpWidget(
-          MaterialApp.router(routerConfig: _splashRouter()));
-      // Arabic subtitle fades in at 900-1300ms
-      await tester.pump(const Duration(milliseconds: 1400));
+          localizedRouterApp(routerConfig: _splashRouter()));
+      await tester.pump();
       expect(find.text('المسلم المنتج'), findsOneWidget);
     });
 
@@ -153,7 +146,7 @@ void main() {
       addTearDown(() async =>
           tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
-          MaterialApp.router(routerConfig: _splashRouter()));
+          localizedRouterApp(routerConfig: _splashRouter()));
       await tester.pump();
       expect(find.text('Productive Muslim'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -164,86 +157,60 @@ void main() {
       addTearDown(() async =>
           tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
-          MaterialApp.router(routerConfig: _splashRouter()));
+          localizedRouterApp(routerConfig: _splashRouter()));
       await tester.pump();
       expect(find.text('Balance. Worship. Grow.'), findsOneWidget);
     });
   });
 
-  // ── TimeBlockCard ─────────────────────────────────────────────────────────
+  // ── Timeline rows ─────────────────────────────────────────────────────────
 
-  group('TimeBlockCard', () {
-    testWidgets('renders block title', (tester) async {
+  group('TimelineRow', () {
+    testWidgets('names the block and its start time', (tester) async {
       await tester.pumpWidget(
-          _materialWrap(TimeBlockCard(block: _block(title: 'Deep Work'))));
+          _materialWrap(TimelineRow(block: _block())));
       await tester.pump();
-      expect(find.text('Deep Work'), findsOneWidget);
+      expect(find.text('Work'), findsOneWidget);
+      expect(find.text('9:00'), findsOneWidget);
+      expect(find.text('1h'), findsOneWidget);
     });
 
-    testWidgets('renders emoji for quran block type', (tester) async {
-      await tester.pumpWidget(_materialWrap(
-        TimeBlockCard(
-            block: _block(
-                type: TimeBlockType.quran,
-                priority: BlockPriority.important)),
-      ));
-      await tester.pump();
-      expect(find.text('📖'), findsOneWidget);
-    });
-
-    testWidgets('shows check icon when completed', (tester) async {
+    testWidgets('says when a block is done', (tester) async {
       await tester.pumpWidget(
-          _materialWrap(TimeBlockCard(block: _block(isCompleted: true))));
+          _materialWrap(TimelineRow(block: _block())));
       await tester.pump();
-      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      expect(find.text('Done today'), findsNothing);
+      await tester.pumpWidget(
+          _materialWrap(TimelineRow(block: _block(isCompleted: true))));
+      await tester.pump();
+      expect(find.text('Done today'), findsOneWidget);
     });
 
-    testWidgets('ScaleTransition wraps check icon when completed',
+    testWidgets('a prayer is drawn as an arch', (tester) async {
+      await tester.pumpWidget(_materialWrap(Column(children: [
+        TimelineRow(block: _block()),
+        TimelineRow(
+            block: _block(type: TimeBlockType.prayer, title: 'Asr Prayer')),
+      ])));
+      await tester.pump();
+      expect(find.byType(PrayerArch), findsOneWidget);
+    });
+  });
+
+  group('NowPanel', () {
+    testWidgets('shows what is on now, what is left, and Done',
         (tester) async {
-      await tester.pumpWidget(
-          _materialWrap(TimeBlockCard(block: _block(isCompleted: true))));
+      var done = 0;
+      await tester.pumpWidget(_materialWrap(NowPanel(
+        block: _block(),
+        now: DateTime(2026, 1, 1, 9, 20),
+        onDone: () => done++,
+      )));
       await tester.pump();
-      // MaterialApp introduces its own ScaleTransition for page transitions,
-      // so search specifically for the one that wraps the check icon.
-      final scaleTransition = find.ancestor(
-        of: find.byIcon(Icons.check_circle),
-        matching: find.byType(ScaleTransition),
-      );
-      expect(scaleTransition, findsOneWidget);
-    });
-
-    testWidgets('no check icon when not completed', (tester) async {
-      await tester.pumpWidget(
-          _materialWrap(TimeBlockCard(block: _block(isCompleted: false))));
-      await tester.pump();
-      expect(find.byIcon(Icons.check_circle), findsNothing);
-    });
-
-    testWidgets('check icon animates in after state changes to completed',
-        (tester) async {
-      await tester.pumpWidget(
-          _materialWrap(TimeBlockCard(block: _block(isCompleted: false))));
-      await tester.pump();
-      expect(find.byIcon(Icons.check_circle), findsNothing);
-
-      await tester.pumpWidget(
-          _materialWrap(TimeBlockCard(block: _block(isCompleted: true))));
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.byIcon(Icons.check_circle), findsOneWidget);
-    });
-
-    testWidgets('shows NOW badge when isCurrentBlock', (tester) async {
-      await tester.pumpWidget(_materialWrap(
-          TimeBlockCard(block: _block(), isCurrentBlock: true)));
-      await tester.pump();
-      expect(find.text('NOW'), findsOneWidget);
-    });
-
-    testWidgets('hides NOW badge when not current block', (tester) async {
-      await tester.pumpWidget(_materialWrap(
-          TimeBlockCard(block: _block(), isCurrentBlock: false)));
-      await tester.pump();
-      expect(find.text('NOW'), findsNothing);
+      expect(find.text('Work'), findsOneWidget);
+      expect(find.text('Now, 40 minutes left'), findsOneWidget);
+      await tester.tap(find.text('Done'));
+      expect(done, 1);
     });
   });
 }

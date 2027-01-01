@@ -8,6 +8,7 @@ import '../../../prayer/data/repositories/prayer_time_service.dart';
 import '../entities/time_block.dart';
 import '../repositories/timeline_repository.dart';
 import 'timeline_generator_service.dart';
+import '../../../prayer/domain/usecases/prayer_link.dart';
 
 // ─── GENERATE TIMELINE ────────────────────────────────────────────────────────
 class GenerateTimelineParams extends Equatable {
@@ -51,8 +52,24 @@ class GenerateAndSaveTimeline
           prayerTimes: prayerTimes,
         );
 
-        // 3. Persist to Isar
-        return repository.saveTimeline(timeline);
+        // 3. Persist to Isar. Building a day again keeps what the person
+        // wrote and the prayers they prayed.
+        final before = (await repository.getTimeline(params.date))
+            .fold((_) => null, (t) => t);
+        if (before == null) return repository.saveTimeline(timeline);
+        final prayed = {
+          for (final b in before.prayerBlocks)
+            if (b.isCompleted) b.linkedPrayer,
+        };
+        return repository.saveTimeline(timeline.copyWith(
+          morningIntention: before.morningIntention,
+          blocks: [
+            for (final b in timeline.blocks)
+              b.type == TimeBlockType.prayer && prayed.contains(b.linkedPrayer)
+                  ? b.copyWith(isCompleted: true)
+                  : b,
+          ],
+        ));
       },
     );
   }
@@ -80,11 +97,19 @@ class CompleteBlockParams extends Equatable {
 
 class CompleteBlock implements UseCase<TimeBlock, CompleteBlockParams> {
   final TimelineRepository repository;
-  CompleteBlock(this.repository);
+  final PrayerLink? prayerLink;
+  CompleteBlock(this.repository, {this.prayerLink});
 
   @override
-  Future<Either<Failure, TimeBlock>> call(CompleteBlockParams params) =>
-      repository.completeBlock(params.blockId, params.date);
+  Future<Either<Failure, TimeBlock>> call(CompleteBlockParams params) async {
+    final result =
+        await repository.completeBlock(params.blockId, params.date);
+    final block = result.fold((_) => null, (b) => b);
+    if (block != null) {
+      await prayerLink?.blockChanged(block, params.date, done: true);
+    }
+    return result;
+  }
 }
 
 // ─── SKIP BLOCK ───────────────────────────────────────────────────────────────
@@ -95,6 +120,23 @@ class SkipBlock implements UseCase<TimeBlock, CompleteBlockParams> {
   @override
   Future<Either<Failure, TimeBlock>> call(CompleteBlockParams params) =>
       repository.skipBlock(params.blockId, params.date);
+}
+
+// ─── REOPEN BLOCK ─────────────────────────────────────────────────────────────
+class ReopenBlock implements UseCase<TimeBlock, CompleteBlockParams> {
+  final TimelineRepository repository;
+  final PrayerLink? prayerLink;
+  ReopenBlock(this.repository, {this.prayerLink});
+
+  @override
+  Future<Either<Failure, TimeBlock>> call(CompleteBlockParams params) async {
+    final result = await repository.reopenBlock(params.blockId, params.date);
+    final block = result.fold((_) => null, (b) => b);
+    if (block != null) {
+      await prayerLink?.blockChanged(block, params.date, done: false);
+    }
+    return result;
+  }
 }
 
 // ─── SET MORNING INTENTION ────────────────────────────────────────────────────

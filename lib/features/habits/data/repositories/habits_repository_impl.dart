@@ -297,7 +297,7 @@ class HabitsRepositoryImpl implements HabitsRepository {
     try {
       final from = DateTime(
           weekStart.year, weekStart.month, weekStart.day);
-      final to = from.add(const Duration(days: 6));
+      final to = DateTime(from.year, from.month, from.day + 6);
 
       final habitModel = await isar.habitModels
           .filter()
@@ -344,7 +344,7 @@ class HabitsRepositoryImpl implements HabitsRepository {
     try {
       final from = DateTime(
           weekStart.year, weekStart.month, weekStart.day);
-      final to = from.add(const Duration(days: 6));
+      final to = DateTime(from.year, from.month, from.day + 6);
 
       // Pull all records for the week
       final allRecords = await isar.streakRecordModels

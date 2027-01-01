@@ -10,6 +10,8 @@ import 'package:productive_muslim/features/backup/domain/entities/backup_snapsho
 import 'package:productive_muslim/features/backup/presentation/bloc/backup_bloc.dart';
 import 'package:productive_muslim/features/backup/presentation/pages/backup_page.dart';
 
+import '../../helpers/localized_app.dart';
+
 class MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 class MockBackupBloc extends MockBloc<BackupEvent, BackupState> implements BackupBloc {}
 
@@ -35,7 +37,7 @@ BackupMetadata _meta({int index = 0}) => BackupMetadata(
     );
 
 Widget _buildPage(MockAuthBloc authBloc, MockBackupBloc backupBloc) {
-  return MaterialApp(
+  return localizedApp(
     home: MultiBlocProvider(
       providers: [
         BlocProvider<AuthBloc>.value(value: authBloc),
@@ -75,10 +77,10 @@ void main() {
           initialState: const AuthInitial());
     });
 
-    testWidgets('shows "Backup Unavailable" when not authenticated', (tester) async {
+    testWidgets('shows "Backup needs an account" when not authenticated', (tester) async {
       await tester.pumpWidget(_buildPage(authBloc, backupBloc));
       await tester.pump();
-      expect(find.text('Backup Unavailable'), findsOneWidget);
+      expect(find.text('Backup needs an account'), findsOneWidget);
     });
 
     testWidgets('shows sign-in hint text in guest mode', (tester) async {
@@ -87,10 +89,11 @@ void main() {
       expect(find.textContaining('Sign in with Google'), findsOneWidget);
     });
 
-    testWidgets('shows cloud_off icon in guest mode', (tester) async {
+    testWidgets('guest can sign in from here', (tester) async {
       await tester.pumpWidget(_buildPage(authBloc, backupBloc));
       await tester.pump();
-      expect(find.byIcon(Icons.cloud_off_outlined), findsOneWidget);
+      await tester.tap(find.text('Continue with Google'));
+      verify(() => authBloc.add(const AuthSignInRequested())).called(1);
     });
 
     testWidgets('anonymous user also sees guest message', (tester) async {
@@ -101,7 +104,7 @@ void main() {
           initialState: const AuthAuthenticated(_guestUser));
       await tester.pumpWidget(_buildPage(authBloc, backupBloc));
       await tester.pump();
-      expect(find.text('Backup Unavailable'), findsOneWidget);
+      expect(find.text('Backup needs an account'), findsOneWidget);
     });
   });
 
@@ -117,10 +120,10 @@ void main() {
           initialState: const AuthAuthenticated(_googleUser));
     });
 
-    testWidgets('shows "Not backed up yet" status text', (tester) async {
+    testWidgets('shows "No backup yet" status text', (tester) async {
       await tester.pumpWidget(_buildPage(authBloc, backupBloc));
       await tester.pump();
-      expect(find.text('Not backed up yet'), findsOneWidget);
+      expect(find.text('No backup yet'), findsOneWidget);
     });
 
     testWidgets('dispatches BackupListRequested in initState', (tester) async {
@@ -163,25 +166,30 @@ void main() {
           initialState: loaded);
     });
 
-    testWidgets('shows "RECENT BACKUPS" section label', (tester) async {
+    testWidgets('shows "Recent backups" section label', (tester) async {
       await tester.pumpWidget(_buildPage(authBloc, backupBloc));
       await tester.pump();
-      expect(find.text('RECENT BACKUPS'), findsOneWidget);
+      expect(find.text('Recent backups'), findsOneWidget);
     });
 
     testWidgets('shows backup tile for each backup', (tester) async {
       await tester.pumpWidget(_buildPage(authBloc, backupBloc));
       await tester.pump();
       // Habit count and version shown in tile
-      expect(find.textContaining('3 habits'), findsWidgets);
+      expect(find.textContaining('3 habits'), findsNWidgets(2));
     });
 
-    testWidgets('"Restore" button is enabled when backups exist', (tester) async {
+    testWidgets('tapping a backup asks first, then restores that one', (tester) async {
       await tester.pumpWidget(_buildPage(authBloc, backupBloc));
       await tester.pump();
-      final button = tester.widget<OutlinedButton>(
-          find.widgetWithText(OutlinedButton, 'Restore'));
-      expect(button.onPressed, isNotNull);
+      await tester.tap(find.textContaining('3 habits').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Restore this backup?'), findsOneWidget);
+      verifyNever(() => backupBloc.add(const RestoreRequested('backup_1')));
+      await tester.tap(find.text('Restore'));
+      await tester.pumpAndSettle();
+      verify(() => backupBloc.add(const RestoreRequested('backup_1')))
+          .called(1);
     });
   });
 
@@ -201,10 +209,10 @@ void main() {
           initialState: const BackupInProgress());
     });
 
-    testWidgets('shows "Backing up..." text', (tester) async {
+    testWidgets('shows "Backing up" text', (tester) async {
       await tester.pumpWidget(_buildPage(authBloc, backupBloc));
       await tester.pump();
-      expect(find.text('Backing up...'), findsOneWidget);
+      expect(find.text('Backing up'), findsOneWidget);
     });
 
     testWidgets('shows CircularProgressIndicator in status card', (tester) async {
@@ -271,7 +279,8 @@ void main() {
       when(() => backupBloc.state).thenReturn(const BackupInitial());
       await tester.pumpWidget(_buildPage(authBloc, backupBloc));
       await tester.pump();
-      expect(find.text('Network error'), findsOneWidget);
+      expect(find.textContaining('That did not work'), findsOneWidget);
+      expect(find.text('Network error'), findsNothing);
     });
   });
 }

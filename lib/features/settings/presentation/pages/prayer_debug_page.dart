@@ -198,7 +198,7 @@ class _PrayerDebugPageState extends State<PrayerDebugPage> {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
             child: Text(
               title.toUpperCase(),
-              style: AppTextStyles.labelSmall.copyWith(
+              style: context.text.labelSmall.copyWith(
                 color: cs.onSurface.withValues(alpha: 0.5),
                 letterSpacing: 1.2,
               ),
@@ -223,10 +223,10 @@ class _PrayerDebugPageState extends State<PrayerDebugPage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: AppTextStyles.bodyMedium),
+          Text(label, style: context.text.bodyMedium),
           Text(
             value,
-            style: AppTextStyles.bodyMedium.copyWith(
+            style: context.text.bodyMedium.copyWith(
               fontWeight: FontWeight.w600,
               color: cs.primary,
             ),

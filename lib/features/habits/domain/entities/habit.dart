@@ -171,8 +171,8 @@ class Habit extends Equatable {
 
   @override
   List<Object?> get props => [
-        id, name, category, currentStreak, longestStreak,
-        lastCompletedDate, isActive,
+        id, name, emoji, category, targetFrequencyPerWeek, scheduledDays,
+        currentStreak, longestStreak, lastCompletedDate, isActive,
       ];
 }
 

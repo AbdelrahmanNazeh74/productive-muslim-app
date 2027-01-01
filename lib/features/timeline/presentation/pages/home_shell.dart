@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/di/app_dependencies.dart';
+import '../../../../core/usecases/usecase.dart';
 import '../../../../core/utils/responsive.dart';
+import '../../../../shared/l10n/labels.dart';
 import '../../../../shared/theme/app_theme.dart';
-import '../../../analytics/domain/entities/analytics_entities.dart';
 import '../../../analytics/presentation/bloc/analytics_bloc.dart';
 import '../../../analytics/presentation/pages/analytics_dashboard_page.dart';
-import '../../../auth/domain/entities/auth_user.dart';
-import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../habits/presentation/bloc/habits_bloc.dart';
 import '../../../habits/presentation/pages/habits_page.dart';
 import '../../../onboarding/domain/entities/user_profile.dart';
+import '../../../ramadan/presentation/bloc/ramadan_bloc.dart';
 import '../../../ramadan/presentation/pages/ramadan_dashboard_page.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
-import '../../../timeline/presentation/pages/timeline_dashboard_page.dart';
+import '../bloc/timeline_bloc.dart';
+import 'timeline_dashboard_page.dart';
+
+enum _Tab { today, habits, insights, ramadan, you }
 
 class HomeShell extends StatefulWidget {
   final UserProfile? profile;
@@ -23,321 +28,291 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  int _currentIndex = 0;
+  _Tab _current = _Tab.today;
+  late UserProfile? _profile = widget.profile;
+
+  @override
+  void initState() {
+    super.initState();
+    final profile = _profile;
+    if (profile != null && profile.isRamadanMode) {
+      context.read<RamadanBloc>().add(RamadanInitialised(profile));
+    }
+  }
+
+  @override
+  void didUpdateWidget(HomeShell old) {
+    super.didUpdateWidget(old);
+    if (old.profile != widget.profile) _profile = widget.profile;
+  }
+
+  /// Ramadan mode is part of the profile, so it is still on after a restart.
+  void _saveRamadanMode(BuildContext context, RamadanState state) {
+    final profile = _profile;
+    if (profile == null || profile.isRamadanMode == state.isRamadanMode) {
+      return;
+    }
+    final changed = profile.copyWith(isRamadanMode: state.isRamadanMode);
+    setState(() => _profile = changed);
+    AppDependencies.updateUserProfile(changed);
+  }
+
+  /// Work hours, city or sleep may have been edited in You.
+  Future<void> _reloadProfile() async {
+    final saved = (await AppDependencies.getUserProfile(const NoParams()))
+        .fold((_) => null, (p) => p);
+    if (mounted && saved != null) setState(() => _profile = saved);
+  }
+
+  /// Tabs are built on their first visit and then kept.
+  final _visited = {_Tab.today};
+
+  void _select(_Tab tab) {
+    if (_current == _Tab.you && tab != _Tab.you) _reloadProfile();
+    // A prayer or habit marked on one tab shows on the others.
+    if (tab != _current && _visited.contains(tab)) {
+      switch (tab) {
+        case _Tab.today:
+          context.read<TimelineBloc>().add(const TimelineRefreshRequested());
+        case _Tab.habits:
+          context
+              .read<HabitsBloc>()
+              .add(HabitsLoadRequested(date: DateTime.now()));
+        case _Tab.insights:
+          context
+              .read<AnalyticsBloc>()
+              .add(const AnalyticsRefreshRequested());
+        case _Tab.ramadan || _Tab.you:
+          break;
+      }
+    }
+    setState(() {
+      _current = tab;
+      _visited.add(tab);
+    });
+  }
+
+  Widget _page(_Tab tab) => switch (tab) {
+        _Tab.today => TimelineDashboardPage(profile: _profile),
+        _Tab.habits => const HabitsPage(),
+        _Tab.insights => const AnalyticsDashboardPage(),
+        _Tab.ramadan => RamadanDashboardPage(profile: _profile!),
+        _Tab.you => const SettingsPage(),
+      };
 
   @override
   Widget build(BuildContext context) {
-    final profile = widget.profile;
-    final isRamadan = profile?.isRamadanMode ?? false;
-
+    final l = context.l10n;
+    final c = context.colors;
+    final isRamadan = _profile?.isRamadanMode ?? false;
     final tabs = [
-      TimelineDashboardPage(profile: profile),
-      const HabitsPage(),
-      const AnalyticsDashboardPage(),
-      if (isRamadan && profile != null)
-        RamadanDashboardPage(profile: profile),
-      const SettingsPage(),
+      for (final tab in _Tab.values)
+        if (tab != _Tab.ramadan || isRamadan) tab,
     ];
+    String label(_Tab tab) => switch (tab) {
+          _Tab.today => l.navToday,
+          _Tab.habits => l.tabHabits,
+          _Tab.insights => l.navInsights,
+          _Tab.ramadan => l.tabRamadan,
+          _Tab.you => l.navYou,
+        };
 
-    final navItems = [
-      const _NavItem(icon: Icons.view_day_outlined,        activeIcon: Icons.view_day,            label: 'Timeline'),
-      const _NavItem(icon: Icons.local_fire_department_outlined, activeIcon: Icons.local_fire_department, label: 'Habits'),
-      const _NavItem(icon: Icons.bar_chart_outlined,       activeIcon: Icons.bar_chart,            label: 'Analytics'),
-      if (isRamadan)
-        const _NavItem(icon: Icons.nights_stay_outlined,   activeIcon: Icons.nights_stay,          label: 'Ramadan'),
-      const _NavItem(icon: Icons.person_outline,           activeIcon: Icons.person,               label: 'Profile'),
-    ];
+    final pages = IndexedStack(
+      index: tabs.indexOf(_current),
+      children: [
+        for (final tab in tabs)
+          // Animations in hidden tabs stop.
+          TickerMode(
+            enabled: tab == _current,
+            child: _visited.contains(tab) ? _page(tab) : const SizedBox(),
+          ),
+      ],
+    );
 
-    final safeIndex = _currentIndex.clamp(0, tabs.length - 1);
-    final body = _AnalyticsAwareStack(index: safeIndex, children: tabs);
+    final body = BlocListener<RamadanBloc, RamadanState>(
+      listenWhen: (before, after) =>
+          before.isRamadanMode != after.isRamadanMode,
+      listener: _saveRamadanMode,
+      child: pages,
+    );
 
-    // ── Tablet: NavigationRail on the side ───────────────────────────────────
     if (context.isTablet) {
-      final extended = context.isLandscape;
-      final cs = Theme.of(context).colorScheme;
       return Scaffold(
         body: Row(
           children: [
             NavigationRail(
-              selectedIndex: safeIndex,
-              onDestinationSelected: (i) => setState(() => _currentIndex = i),
-              labelType: extended
-                  ? NavigationRailLabelType.none
-                  : NavigationRailLabelType.all,
-              extended: extended,
-              backgroundColor: isRamadan
-                  ? const Color(0xFF0D1B2A)
-                  : cs.surface,
-              selectedIconTheme: IconThemeData(
-                color: isRamadan ? AppColors.gold : cs.primary,
-              ),
-              unselectedIconTheme: IconThemeData(
-                color: isRamadan ? Colors.white38 : cs.onSurfaceVariant,
-              ),
-              selectedLabelTextStyle: AppTextStyles.labelSmall.copyWith(
-                color: isRamadan ? AppColors.gold : cs.primary,
-                fontWeight: FontWeight.w700,
-                fontSize: 11,
-              ),
-              unselectedLabelTextStyle: AppTextStyles.labelSmall.copyWith(
-                color: isRamadan ? Colors.white38 : cs.onSurfaceVariant,
-                fontSize: 11,
-              ),
-              indicatorColor: isRamadan
-                  ? AppColors.gold.withValues(alpha: 0.15)
-                  : cs.primary.withValues(alpha: 0.08),
-              destinations: navItems
-                  .map((item) => NavigationRailDestination(
-                        icon: Icon(item.icon),
-                        selectedIcon: Icon(item.activeIcon),
-                        label: Text(item.label),
-                      ))
-                  .toList(),
+              selectedIndex: tabs.indexOf(_current),
+              onDestinationSelected: (i) => _select(tabs[i]),
+              labelType: NavigationRailLabelType.all,
+              backgroundColor: c.ground,
+              indicatorColor: c.soft,
+              selectedLabelTextStyle: context.text.labelSmall
+                  .weight(FontWeight.w600)
+                  .copyWith(color: c.ink),
+              unselectedLabelTextStyle: context.text.labelSmall,
+              destinations: [
+                for (final tab in tabs)
+                  NavigationRailDestination(
+                    icon: _TabIcon(tab: tab, color: c.muted),
+                    selectedIcon: _TabIcon(tab: tab, color: c.ink, bold: true),
+                    label: Text(label(tab)),
+                  ),
+              ],
             ),
-            const VerticalDivider(thickness: 1, width: 1),
+            const VerticalDivider(),
             Expanded(child: body),
           ],
         ),
       );
     }
 
-    // ── Phone: BottomNavigationBar ────────────────────────────────────────────
-    return BlocBuilder<AuthBloc, AuthState>(
-      builder: (context, authState) {
-        final AuthUser? authUser = authState is AuthAuthenticated &&
-                !authState.user.isAnonymous
-            ? authState.user
-            : null;
-        return Scaffold(
-          body: body,
-          bottomNavigationBar: _BottomNav(
-            items: navItems,
-            currentIndex: safeIndex,
-            onTap: (i) => setState(() => _currentIndex = i),
-            isRamadanMode: isRamadan,
-            authUser: authUser,
-          ),
-        );
-      },
-    );
-  }
-}
-
-// ─── BOTTOM NAV ───────────────────────────────────────────────────────────────
-class _BottomNav extends StatelessWidget {
-  final List<_NavItem> items;
-  final int currentIndex;
-  final ValueChanged<int> onTap;
-  final bool isRamadanMode;
-  final AuthUser? authUser;
-
-  const _BottomNav({
-    required this.items,
-    required this.currentIndex,
-    required this.onTap,
-    required this.isRamadanMode,
-    this.authUser,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final hPad = Responsive.navItemHPadding(context, items.length);
-    final cs = Theme.of(context).colorScheme;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: isRamadanMode ? const Color(0xFF0D1B2A) : cs.surface,
-        border: Border(
-          top: BorderSide(
-            color: isRamadanMode
-                ? Colors.white.withValues(alpha: 0.08)
-                : cs.outlineVariant,
-            width: 1,
-          ),
+    return Scaffold(
+      body: body,
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: c.ground,
+          border: Border(top: BorderSide(color: c.line)),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            children: items.asMap().entries.map((entry) {
-              final i = entry.key;
-              final item = entry.value;
-              final isActive = currentIndex == i;
-              final isRamadanTab = item.label == 'Ramadan';
-
-              return Expanded(
-                child: GestureDetector(
-                  onTap: () => onTap(i),
-                  behavior: HitTestBehavior.opaque,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    margin: EdgeInsets.symmetric(horizontal: hPad * 0.5),
-                    padding: EdgeInsets.symmetric(
-                        horizontal: hPad, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: isActive
-                          ? (isRamadanTab
-                              ? AppColors.gold.withValues(alpha: 0.15)
-                              : cs.primary.withValues(alpha: 0.08))
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(AppRadius.full),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _buildTabIcon(
-                          context: context,
-                          cs: cs,
-                          item: item,
-                          isActive: isActive,
-                          isRamadanTab: isRamadanTab,
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          item.label,
-                          style: AppTextStyles.labelSmall.copyWith(
-                            color: isActive
-                                ? (isRamadanTab
-                                    ? AppColors.gold
-                                    : (isRamadanMode
-                                        ? Colors.white
-                                        : cs.primary))
-                                : (isRamadanMode
-                                    ? Colors.white38
-                                    : cs.onSurfaceVariant),
-                            fontSize: 10,
-                            fontWeight: isActive
-                                ? FontWeight.w700
-                                : FontWeight.w400,
+        child: SafeArea(
+          top: false,
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.3,
+            child: Row(
+              children: [
+                for (final tab in tabs)
+                  Expanded(
+                    child: Semantics(
+                      selected: tab == _current,
+                      button: true,
+                      label: label(tab),
+                      excludeSemantics: true,
+                      onTap: () => _select(tab),
+                      child: InkResponse(
+                        onTap: () => _select(tab),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(2, 10, 2, 8),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _TabIcon(
+                                tab: tab,
+                                color: tab == _current ? c.ink : c.muted,
+                                bold: tab == _current,
+                              ),
+                              const SizedBox(height: 4),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  label(tab),
+                                  maxLines: 1,
+                                  style: context.text.labelSmall
+                                      .weight(tab == _current
+                                          ? FontWeight.w600
+                                          : FontWeight.w400)
+                                      .copyWith(
+                                        color: tab == _current
+                                            ? c.ink
+                                            : c.muted,
+                                      ),
+                                ),
+                              ),
+                            ],
                           ),
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              );
-            }).toList(),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
 
-  Widget _buildTabIcon({
-    required BuildContext context,
-    required ColorScheme cs,
-    required _NavItem item,
-    required bool isActive,
-    required bool isRamadanTab,
-  }) {
-    final isProfileTab = item.label == 'Profile';
-    if (isProfileTab && authUser != null) {
-      // Show network photo when available (BUG 1 fix)
-      final photoUrl = authUser!.photoUrl;
-      if (photoUrl != null && photoUrl.isNotEmpty) {
-        return CircleAvatar(
-          radius: 12,
-          backgroundImage: NetworkImage(photoUrl),
-          onBackgroundImageError: (_, __) {},
-          backgroundColor: cs.primary.withValues(alpha: 0.3),
-        );
-      }
-      // Fallback: initial letter avatar
-      final initial = (authUser!.displayName?.isNotEmpty == true
-              ? authUser!.displayName!
-              : authUser!.email)
-          .substring(0, 1)
-          .toUpperCase();
-      return CircleAvatar(
-        radius: 12,
-        backgroundColor:
-            isActive ? cs.primary : cs.primary.withValues(alpha: 0.3),
-        child: Text(
-          initial,
-          style: AppTextStyles.labelSmall.copyWith(
-            color: Colors.white,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+/// The app's own tab icons: a rising sun, a prayer arch, bars, a crescent and
+/// a person.
+class _TabIcon extends StatelessWidget {
+  final _Tab tab;
+  final Color color;
+  final bool bold;
+  const _TabIcon({required this.tab, required this.color, this.bold = false});
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+        size: const Size.square(24),
+        painter: _TabIconPainter(tab, color, bold ? 2.1 : 1.6),
       );
-    }
-    return Icon(
-      isActive ? item.activeIcon : item.icon,
-      color: isActive
-          ? (isRamadanTab
-              ? AppColors.gold
-              : (isRamadanMode ? Colors.white : cs.primary))
-          : (isRamadanMode ? Colors.white38 : cs.onSurfaceVariant),
-      size: 24,
-    );
-  }
 }
 
-class _NavItem {
-  final IconData icon;
-  final IconData activeIcon;
-  final String label;
-  const _NavItem(
-      {required this.icon,
-      required this.activeIcon,
-      required this.label});
-}
-
-// ─── ANALYTICS-AWARE STACK ───────────────────────────────────────────────────
-/// Keeps all tabs alive in a Stack; triggers analytics load on first visit.
-class _AnalyticsAwareStack extends StatefulWidget {
-  final int index;
-  final List<Widget> children;
-  const _AnalyticsAwareStack(
-      {required this.index, required this.children});
+class _TabIconPainter extends CustomPainter {
+  final _Tab tab;
+  final Color color;
+  final double stroke;
+  const _TabIconPainter(this.tab, this.color, this.stroke);
 
   @override
-  State<_AnalyticsAwareStack> createState() =>
-      _AnalyticsAwareStackState();
-}
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    void line(double a, double b, double c, double d) =>
+        canvas.drawLine(Offset(a, b), Offset(c, d), paint);
 
-class _AnalyticsAwareStackState extends State<_AnalyticsAwareStack> {
-  static const _analyticsTabIndex = 2;
-  bool _analyticsLoaded = false;
-
-  @override
-  void didUpdateWidget(_AnalyticsAwareStack old) {
-    super.didUpdateWidget(old);
-    if (widget.index == _analyticsTabIndex && !_analyticsLoaded) {
-      _analyticsLoaded = true;
-      context
-          .read<AnalyticsBloc>()
-          .add(const AnalyticsLoadRequested(AnalyticsPeriod.week));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: List.generate(widget.children.length, (i) {
-        final isActive = i == widget.index;
-        return IgnorePointer(
-          ignoring: !isActive,
-          child: AnimatedOpacity(
-            opacity: isActive ? 1.0 : 0.0,
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeInOut,
-            child: widget.children[i],
-          ),
+    switch (tab) {
+      case _Tab.today:
+        line(3, 18, 21, 18);
+        canvas.drawArc(Rect.fromCircle(center: const Offset(12, 18), radius: 6),
+            3.14159, 3.14159, false, paint);
+        line(12, 5, 12, 8);
+        line(4.5, 9.5, 6.5, 11.1);
+        line(19.5, 9.5, 17.5, 11.1);
+      case _Tab.habits:
+        canvas.drawPath(
+          Path()
+            ..moveTo(5, 21)
+            ..lineTo(5, 11)
+            ..cubicTo(5, 6.5, 9, 6, 12, 2.5)
+            ..cubicTo(15, 6, 19, 6.5, 19, 11)
+            ..lineTo(19, 21)
+            ..close()
+            ..moveTo(9, 14.5)
+            ..lineTo(11.2, 16.7)
+            ..lineTo(15, 12.2),
+          paint,
         );
-      }),
-    );
+      case _Tab.insights:
+        line(5, 20, 5, 14);
+        line(12, 20, 12, 5);
+        line(19, 20, 19, 11);
+      case _Tab.ramadan:
+        canvas.drawPath(
+          Path()
+            ..moveTo(19.5, 14.5)
+            ..arcToPoint(const Offset(9.5, 4.5),
+                radius: const Radius.circular(8), largeArc: true)
+            ..arcToPoint(const Offset(19.5, 14.5),
+                radius: const Radius.circular(8), clockwise: false)
+            ..close(),
+          paint,
+        );
+      case _Tab.you:
+        canvas.drawCircle(const Offset(12, 8), 3.6, paint);
+        canvas.drawPath(
+          Path()
+            ..moveTo(5, 20)
+            ..cubicTo(5.6, 16, 8.4, 14, 12, 14)
+            ..cubicTo(15.6, 14, 18.4, 16, 19, 20),
+          paint,
+        );
+    }
   }
+
+  @override
+  bool shouldRepaint(_TabIconPainter old) =>
+      old.tab != tab || old.color != color || old.stroke != stroke;
 }

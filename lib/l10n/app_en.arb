@@ -1,336 +1,1477 @@
 {
   "@@locale": "en",
   "@@last_modified": "2026-07-03",
-
   "appTitle": "Productive Muslim",
-  "@appTitle": { "description": "App name shown in the title bar" },
-
+  "@appTitle": {
+    "description": "App name shown in the title bar"
+  },
   "tabHome": "Home",
-  "@tabHome": { "description": "Bottom nav: Home / Timeline tab" },
-
+  "@tabHome": {
+    "description": "Bottom nav: Home / Timeline tab"
+  },
   "tabHabits": "Habits",
-  "@tabHabits": { "description": "Bottom nav: Habits tab" },
-
+  "@tabHabits": {
+    "description": "Bottom nav: Habits tab"
+  },
   "tabAnalytics": "Analytics",
-  "@tabAnalytics": { "description": "Bottom nav: Analytics tab" },
-
+  "@tabAnalytics": {
+    "description": "Bottom nav: Analytics tab"
+  },
   "tabSettings": "Settings",
-  "@tabSettings": { "description": "Bottom nav: Settings tab" },
-
+  "@tabSettings": {
+    "description": "Bottom nav: Settings tab"
+  },
   "tabTimeline": "Timeline",
-  "@tabTimeline": { "description": "Bottom nav label: timeline" },
-
+  "@tabTimeline": {
+    "description": "Bottom nav label: timeline"
+  },
   "tabRamadan": "Ramadan",
-  "@tabRamadan": { "description": "Bottom nav label: Ramadan tab" },
-
+  "@tabRamadan": {
+    "description": "Bottom nav label: Ramadan tab"
+  },
   "tabProfile": "Profile",
-  "@tabProfile": { "description": "Bottom nav label: profile/settings" },
-
+  "@tabProfile": {
+    "description": "Bottom nav label: profile/settings"
+  },
   "onboardingWelcomeTitle": "Assalamu Alaikum",
-  "@onboardingWelcomeTitle": { "description": "First onboarding step title" },
-
+  "@onboardingWelcomeTitle": {
+    "description": "First onboarding step title"
+  },
   "onboardingWelcomeSubtitle": "Let's build your productive Muslim life",
-  "@onboardingWelcomeSubtitle": { "description": "First onboarding step subtitle" },
-
+  "@onboardingWelcomeSubtitle": {
+    "description": "First onboarding step subtitle"
+  },
   "onboardingGetStarted": "Get Started",
-  "@onboardingGetStarted": { "description": "Onboarding CTA button" },
-
+  "@onboardingGetStarted": {
+    "description": "Onboarding CTA button"
+  },
   "onboardingOccupation": "Occupation",
-  "@onboardingOccupation": { "description": "Onboarding step 2 title" },
-
+  "@onboardingOccupation": {
+    "description": "Onboarding step 2 title"
+  },
   "onboardingWorkSchedule": "Work Schedule",
-  "@onboardingWorkSchedule": { "description": "Onboarding step 3 label" },
-
+  "@onboardingWorkSchedule": {
+    "description": "Onboarding step 3 label"
+  },
   "onboardingPrayerSettings": "Prayer Times",
-  "@onboardingPrayerSettings": { "description": "Onboarding step 4 title" },
-
+  "@onboardingPrayerSettings": {
+    "description": "Onboarding step 4 title"
+  },
   "onboardingFitnessGoals": "Fitness Goals",
-  "@onboardingFitnessGoals": { "description": "Onboarding step 5 title" },
-
+  "@onboardingFitnessGoals": {
+    "description": "Onboarding step 5 title"
+  },
   "onboardingSleepQuran": "Sleep & Quran",
-  "@onboardingSleepQuran": { "description": "Onboarding step 6 title" },
-
+  "@onboardingSleepQuran": {
+    "description": "Onboarding step 6 title"
+  },
   "settingsTitle": "Settings",
-  "@settingsTitle": { "description": "Settings page title" },
-
+  "@settingsTitle": {
+    "description": "Settings page title"
+  },
   "appearanceTitle": "Appearance",
-  "@appearanceTitle": { "description": "Appearance sub-page title" },
-
+  "@appearanceTitle": {
+    "description": "Appearance sub-page title"
+  },
   "notificationsTitle": "Notifications",
-  "@notificationsTitle": { "description": "Notifications sub-page title" },
-
+  "@notificationsTitle": {
+    "description": "Notifications sub-page title"
+  },
   "prayerTimesTitle": "Prayer Times",
-  "@prayerTimesTitle": { "description": "Prayer times sub-page title" },
-
+  "@prayerTimesTitle": {
+    "description": "Prayer times sub-page title"
+  },
   "profileTitle": "Edit Profile",
-  "@profileTitle": { "description": "Profile edit page title" },
-
+  "@profileTitle": {
+    "description": "Profile edit page title"
+  },
   "buttonSave": "Save",
-  "@buttonSave": { "description": "Generic save button" },
-
+  "@buttonSave": {
+    "description": "Generic save button"
+  },
   "buttonCancel": "Cancel",
-  "@buttonCancel": { "description": "Generic cancel button" },
-
+  "@buttonCancel": {
+    "description": "Generic cancel button"
+  },
   "buttonContinue": "Continue",
-  "@buttonContinue": { "description": "Generic continue / next button" },
-
+  "@buttonContinue": {
+    "description": "Generic continue / next button"
+  },
   "buttonDone": "Done",
-  "@buttonDone": { "description": "Generic done / finish button" },
-
+  "@buttonDone": {
+    "description": "Generic done / finish button"
+  },
   "buttonRetry": "Retry",
-  "@buttonRetry": { "description": "Retry after an error" },
-
+  "@buttonRetry": {
+    "description": "Retry after an error"
+  },
   "buttonBack": "Back",
-  "@buttonBack": { "description": "Back navigation button" },
-
+  "@buttonBack": {
+    "description": "Back navigation button"
+  },
   "buttonSkip": "Skip",
-  "@buttonSkip": { "description": "Skip optional step" },
-
+  "@buttonSkip": {
+    "description": "Skip optional step"
+  },
   "buttonSignOut": "Sign Out",
-  "@buttonSignOut": { "description": "Sign out button" },
-
+  "@buttonSignOut": {
+    "description": "Sign out button"
+  },
   "prayerFajr": "Fajr",
-  "@prayerFajr": { "description": "Fajr prayer name" },
-
+  "@prayerFajr": {
+    "description": "Fajr prayer name"
+  },
   "prayerDhuhr": "Dhuhr",
-  "@prayerDhuhr": { "description": "Dhuhr prayer name" },
-
+  "@prayerDhuhr": {
+    "description": "Dhuhr prayer name"
+  },
   "prayerAsr": "Asr",
-  "@prayerAsr": { "description": "Asr prayer name" },
-
+  "@prayerAsr": {
+    "description": "Asr prayer name"
+  },
   "prayerMaghrib": "Maghrib",
-  "@prayerMaghrib": { "description": "Maghrib prayer name" },
-
+  "@prayerMaghrib": {
+    "description": "Maghrib prayer name"
+  },
   "prayerIsha": "Isha",
-  "@prayerIsha": { "description": "Isha prayer name" },
-
+  "@prayerIsha": {
+    "description": "Isha prayer name"
+  },
   "prayerNext": "Next prayer",
-  "@prayerNext": { "description": "Label above the next prayer countdown" },
-
+  "@prayerNext": {
+    "description": "Label above the next prayer countdown"
+  },
   "todaySchedule": "Today's Schedule",
-  "@todaySchedule": { "description": "Timeline page header" },
-
+  "@todaySchedule": {
+    "description": "Timeline page header"
+  },
   "goodMorning": "Good Morning",
-  "@goodMorning": { "description": "Morning greeting" },
-
+  "@goodMorning": {
+    "description": "Morning greeting"
+  },
   "goodEvening": "Good Evening",
-  "@goodEvening": { "description": "Evening greeting" },
-
+  "@goodEvening": {
+    "description": "Evening greeting"
+  },
   "markComplete": "Mark Complete",
-  "@markComplete": { "description": "Button to mark a block as complete" },
-
+  "@markComplete": {
+    "description": "Button to mark a block as complete"
+  },
   "timeRemaining": "Time Remaining",
-  "@timeRemaining": { "description": "Countdown label" },
-
+  "@timeRemaining": {
+    "description": "Countdown label"
+  },
   "myHabits": "My Habits",
-  "@myHabits": { "description": "Habits page title" },
-
+  "@myHabits": {
+    "description": "Habits page title"
+  },
   "weeklyScore": "Weekly Score",
-  "@weeklyScore": { "description": "Habits score tab label" },
-
+  "@weeklyScore": {
+    "description": "Habits score tab label"
+  },
   "habitCompleted": "Done today",
-  "@habitCompleted": { "description": "Habit completion status label" },
-
+  "@habitCompleted": {
+    "description": "Habit completion status label"
+  },
   "habitMissed": "Missed",
-  "@habitMissed": { "description": "Habit missed status label" },
-
+  "@habitMissed": {
+    "description": "Habit missed status label"
+  },
   "habitExcellent": "Excellent",
-  "@habitExcellent": { "description": "Habit excellent rating label" },
-
+  "@habitExcellent": {
+    "description": "Habit excellent rating label"
+  },
   "habitStreak": "{count, plural, =0{No streak} =1{1 day streak} other{{count} day streak}}",
   "@habitStreak": {
     "description": "Streak count label on habit cards",
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-
   "ramadanMode": "Ramadan Mode",
-  "@ramadanMode": { "description": "Ramadan mode toggle label" },
-
+  "@ramadanMode": {
+    "description": "Ramadan mode toggle label"
+  },
   "suhoor": "Suhoor",
-  "@suhoor": { "description": "Suhoor meal label" },
-
+  "@suhoor": {
+    "description": "Suhoor meal label"
+  },
   "iftar": "Iftar",
-  "@iftar": { "description": "Iftar meal label" },
-
+  "@iftar": {
+    "description": "Iftar meal label"
+  },
   "tarawih": "Tarawih",
-  "@tarawih": { "description": "Tarawih prayer label" },
-
+  "@tarawih": {
+    "description": "Tarawih prayer label"
+  },
   "timeToIftar": "Time to Iftar",
-  "@timeToIftar": { "description": "Countdown to iftar label" },
-
+  "@timeToIftar": {
+    "description": "Countdown to iftar label"
+  },
   "language": "Language",
-  "@language": { "description": "Language setting label" },
-
+  "@language": {
+    "description": "Language setting label"
+  },
   "darkMode": "Dark Mode",
-  "@darkMode": { "description": "Dark mode theme option label" },
-
+  "@darkMode": {
+    "description": "Dark mode theme option label"
+  },
   "lightMode": "Light Mode",
-  "@lightMode": { "description": "Light mode theme option label" },
-
+  "@lightMode": {
+    "description": "Light mode theme option label"
+  },
   "systemDefault": "System Default",
-  "@systemDefault": { "description": "Follow system theme label" },
-
+  "@systemDefault": {
+    "description": "Follow system theme label"
+  },
   "signInWithGoogle": "Continue with Google",
-  "@signInWithGoogle": { "description": "Google sign-in button label" },
-
+  "@signInWithGoogle": {
+    "description": "Google sign-in button label"
+  },
   "continueAsGuest": "Continue as Guest",
-  "@continueAsGuest": { "description": "Guest sign-in button label" },
-
+  "@continueAsGuest": {
+    "description": "Guest sign-in button label"
+  },
   "cloudBackup": "Cloud Backup",
-  "@cloudBackup": { "description": "Cloud backup section title" },
-
+  "@cloudBackup": {
+    "description": "Cloud backup section title"
+  },
   "backUpNow": "Back Up Now",
-  "@backUpNow": { "description": "Trigger backup button" },
-
+  "@backUpNow": {
+    "description": "Trigger backup button"
+  },
   "lastBackup": "Last backup",
-  "@lastBackup": { "description": "Last backup timestamp label" },
-
+  "@lastBackup": {
+    "description": "Last backup timestamp label"
+  },
   "analyticsOverview": "Overview",
-  "@analyticsOverview": { "description": "Analytics tab: overview" },
-
+  "@analyticsOverview": {
+    "description": "Analytics tab: overview"
+  },
   "analyticsPrayers": "Prayers",
-  "@analyticsPrayers": { "description": "Analytics tab: prayers" },
-
+  "@analyticsPrayers": {
+    "description": "Analytics tab: prayers"
+  },
   "analyticsHabits": "Habits",
-  "@analyticsHabits": { "description": "Analytics tab: habits" },
-
+  "@analyticsHabits": {
+    "description": "Analytics tab: habits"
+  },
   "thisWeek": "This Week",
-  "@thisWeek": { "description": "Period selector: this week" },
-
+  "@thisWeek": {
+    "description": "Period selector: this week"
+  },
   "thisMonth": "This Month",
-  "@thisMonth": { "description": "Period selector: this month" },
-
+  "@thisMonth": {
+    "description": "Period selector: this month"
+  },
   "last3Months": "Last 3 Months",
-  "@last3Months": { "description": "Period selector: last 3 months" },
-
+  "@last3Months": {
+    "description": "Period selector: last 3 months"
+  },
   "loading": "Loading...",
-  "@loading": { "description": "Generic loading label" },
-
+  "@loading": {
+    "description": "Generic loading label"
+  },
   "errorGeneric": "Something went wrong",
-  "@errorGeneric": { "description": "Generic error message" },
-
+  "@errorGeneric": {
+    "description": "Generic error message"
+  },
   "locationNotSet": "Location not set — please update your location in Settings.",
-  "@locationNotSet": { "description": "Error shown when prayer times cannot be calculated" },
-
+  "@locationNotSet": {
+    "description": "Error shown when prayer times cannot be calculated"
+  },
   "minutes": "min",
-  "@minutes": { "description": "Minutes abbreviation" },
-
+  "@minutes": {
+    "description": "Minutes abbreviation"
+  },
   "hours": "h",
-  "@hours": { "description": "Hours abbreviation" },
-
+  "@hours": {
+    "description": "Hours abbreviation"
+  },
   "splashTagline": "Balance. Worship. Grow.",
-  "@splashTagline": { "description": "Tagline shown on the splash screen" },
-
+  "@splashTagline": {
+    "description": "Tagline shown on the splash screen"
+  },
   "errorLocationPermission": "Location permission denied. Please enable it in Settings.",
-  "@errorLocationPermission": { "description": "Error when location permission is denied" },
-
+  "@errorLocationPermission": {
+    "description": "Error when location permission is denied"
+  },
   "errorLocationDisabled": "Location services are disabled. Please enable Location in Settings.",
-  "@errorLocationDisabled": { "description": "Error when device location services are off" },
-
+  "@errorLocationDisabled": {
+    "description": "Error when device location services are off"
+  },
   "errorLocationTimeout": "Location request timed out. Please try again.",
-  "@errorLocationTimeout": { "description": "Error when location lookup times out" },
-
+  "@errorLocationTimeout": {
+    "description": "Error when location lookup times out"
+  },
   "errorCouldNotGetLocation": "Could not get your location. Please try again.",
-  "@errorCouldNotGetLocation": { "description": "Generic location fetch failure" },
-
+  "@errorCouldNotGetLocation": {
+    "description": "Generic location fetch failure"
+  },
   "onboardingNameGenderRequired": "Please enter your name (at least 2 characters) and select your gender.",
-  "@onboardingNameGenderRequired": { "description": "Onboarding step 1 validation" },
-
+  "@onboardingNameGenderRequired": {
+    "description": "Onboarding step 1 validation"
+  },
   "onboardingOccupationRequired": "Please select your occupation.",
-  "@onboardingOccupationRequired": { "description": "Onboarding step 2 validation" },
-
+  "@onboardingOccupationRequired": {
+    "description": "Onboarding step 2 validation"
+  },
   "onboardingWorkScheduleRequired": "Please select at least one work day and a valid time range.",
-  "@onboardingWorkScheduleRequired": { "description": "Onboarding step 3 validation" },
-
+  "@onboardingWorkScheduleRequired": {
+    "description": "Onboarding step 3 validation"
+  },
   "onboardingLocationRequired": "Tap 'Use My Location' to fetch your coordinates before continuing.",
-  "@onboardingLocationRequired": { "description": "Onboarding step 4 validation: location not yet fetched" },
-
+  "@onboardingLocationRequired": {
+    "description": "Onboarding step 4 validation: location not yet fetched"
+  },
   "onboardingFieldsRequired": "Please complete all required fields.",
-  "@onboardingFieldsRequired": { "description": "Generic onboarding validation fallback" },
-
+  "@onboardingFieldsRequired": {
+    "description": "Generic onboarding validation fallback"
+  },
   "profileSavedSuccess": "Profile saved successfully",
-  "@profileSavedSuccess": { "description": "Snackbar shown after profile is saved" },
-
+  "@profileSavedSuccess": {
+    "description": "Snackbar shown after profile is saved"
+  },
   "backupSuccess": "Backup complete",
-  "@backupSuccess": { "description": "Snackbar shown after successful backup" },
-
+  "@backupSuccess": {
+    "description": "Snackbar shown after successful backup"
+  },
   "backupFailed": "Backup failed. Please try again.",
-  "@backupFailed": { "description": "Snackbar shown when backup fails" },
-
+  "@backupFailed": {
+    "description": "Snackbar shown when backup fails"
+  },
   "backupInProgress": "Backing up…",
-  "@backupInProgress": { "description": "Status label while backup is in progress" },
-
+  "@backupInProgress": {
+    "description": "Status label while backup is in progress"
+  },
   "noHabitsYet": "No habits yet",
-  "@noHabitsYet": { "description": "Empty state title on habits page" },
-
+  "@noHabitsYet": {
+    "description": "Empty state title on habits page"
+  },
   "noHabitsMessage": "Tap + to add your first habit, or we'll seed spiritual defaults from your profile.",
-  "@noHabitsMessage": { "description": "Empty state body on habits page" },
-
+  "@noHabitsMessage": {
+    "description": "Empty state body on habits page"
+  },
   "addHabit": "Add Habit",
-  "@addHabit": { "description": "Button label for creating a new habit" },
-
+  "@addHabit": {
+    "description": "Button label for creating a new habit"
+  },
   "editHabit": "Edit Habit",
-  "@editHabit": { "description": "Button label for editing an existing habit" },
-
+  "@editHabit": {
+    "description": "Button label for editing an existing habit"
+  },
   "newHabit": "New Habit",
-  "@newHabit": { "description": "Sheet title for new habit form" },
-
+  "@newHabit": {
+    "description": "Sheet title for new habit form"
+  },
   "addNewHabit": "Add new habit",
-  "@addNewHabit": { "description": "FAB tooltip on habits page" },
-
+  "@addNewHabit": {
+    "description": "FAB tooltip on habits page"
+  },
   "excuseToday": "Excuse Today?",
-  "@excuseToday": { "description": "Dialog title for excusing today's habit" },
-
+  "@excuseToday": {
+    "description": "Dialog title for excusing today's habit"
+  },
   "excuseTodayMessage": "Your streak will be preserved but today won't count toward it.",
-  "@excuseTodayMessage": { "description": "Dialog body for excuse-today confirmation" },
-
+  "@excuseTodayMessage": {
+    "description": "Dialog body for excuse-today confirmation"
+  },
   "allStreaks": "All Streaks",
-  "@allStreaks": { "description": "Label for the all-streaks section on habits page" },
-
+  "@allStreaks": {
+    "description": "Label for the all-streaks section on habits page"
+  },
   "todayHabits": "Today's Habits",
-  "@todayHabits": { "description": "Tab label for today's habits" },
-
+  "@todayHabits": {
+    "description": "Tab label for today's habits"
+  },
   "weeklyScoreTab": "Weekly Score",
-  "@weeklyScoreTab": { "description": "Tab label for weekly score view" },
-
+  "@weeklyScoreTab": {
+    "description": "Tab label for weekly score view"
+  },
   "ramadanMubarak": "Ramadan Mubarak",
-  "@ramadanMubarak": { "description": "Ramadan greeting shown on dashboard" },
-
+  "@ramadanMubarak": {
+    "description": "Ramadan greeting shown on dashboard"
+  },
   "enableRamadanMode": "Enable",
-  "@enableRamadanMode": { "description": "Button to enable Ramadan mode" },
-
+  "@enableRamadanMode": {
+    "description": "Button to enable Ramadan mode"
+  },
   "disableRamadanMode": "Disable",
-  "@disableRamadanMode": { "description": "Button to disable Ramadan mode" },
-
+  "@disableRamadanMode": {
+    "description": "Button to disable Ramadan mode"
+  },
   "ramadanModeDisableTitle": "Disable Ramadan Mode?",
-  "@ramadanModeDisableTitle": { "description": "Confirmation dialog title for disabling Ramadan mode" },
-
+  "@ramadanModeDisableTitle": {
+    "description": "Confirmation dialog title for disabling Ramadan mode"
+  },
   "ramadanModeDisableMessage": "Your timeline will switch back to the standard daily schedule.",
-  "@ramadanModeDisableMessage": { "description": "Confirmation dialog body for disabling Ramadan mode" },
-
+  "@ramadanModeDisableMessage": {
+    "description": "Confirmation dialog body for disabling Ramadan mode"
+  },
   "signOutConfirmTitle": "Sign Out?",
-  "@signOutConfirmTitle": { "description": "Sign-out confirmation dialog title" },
-
+  "@signOutConfirmTitle": {
+    "description": "Sign-out confirmation dialog title"
+  },
   "signOutConfirmMessage": "Your data is backed up to the cloud and will be available when you sign back in.",
-  "@signOutConfirmMessage": { "description": "Sign-out confirmation dialog body" },
-
+  "@signOutConfirmMessage": {
+    "description": "Sign-out confirmation dialog body"
+  },
   "guestModeWarning": "Guest mode: all data is local-only. Sign in later to enable cloud backup.",
-  "@guestModeWarning": { "description": "Warning shown to users continuing as guest" },
-
+  "@guestModeWarning": {
+    "description": "Warning shown to users continuing as guest"
+  },
   "prayerDebugTitle": "Prayer Debug",
-  "@prayerDebugTitle": { "description": "Title of the prayer debug page" },
-
+  "@prayerDebugTitle": {
+    "description": "Title of the prayer debug page"
+  },
   "prayerDebugRewarm": "Rewarm 30-Day Cache",
-  "@prayerDebugRewarm": { "description": "Button to rewarm the prayer cache" },
-
+  "@prayerDebugRewarm": {
+    "description": "Button to rewarm the prayer cache"
+  },
   "prayerDebugLocation": "Location",
-  "@prayerDebugLocation": { "description": "Section header for location info on prayer debug page" },
-
+  "@prayerDebugLocation": {
+    "description": "Section header for location info on prayer debug page"
+  },
   "prayerDebugCalculation": "Calculation",
-  "@prayerDebugCalculation": { "description": "Section header for calculation settings on prayer debug page" },
-
+  "@prayerDebugCalculation": {
+    "description": "Section header for calculation settings on prayer debug page"
+  },
   "prayerDebugTodayTimes": "Today's Prayer Times",
-  "@prayerDebugTodayTimes": { "description": "Section header for today's times on prayer debug page" }
+  "@prayerDebugTodayTimes": {
+    "description": "Section header for today's times on prayer debug page"
+  },
+  "navToday": "Today",
+  "@navToday": {},
+  "navInsights": "Insights",
+  "@navInsights": {},
+  "navYou": "You",
+  "@navYou": {},
+  "prayerAt": "{prayer} {time}",
+  "@prayerAt": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "inHours": "in {h, plural, =1{1 hour} other{{h} hours}}",
+  "@inHours": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "inMinutes": "in {m, plural, =1{1 minute} other{{m} minutes}}",
+  "@inMinutes": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "inHoursMinutes": "in {h, plural, =1{1 hour} other{{h} hours}} {m} min",
+  "@inHoursMinutes": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "timeNow": "Time to pray",
+  "@timeNow": {},
+  "durHours": "{h}h",
+  "@durHours": {
+    "placeholders": {
+      "h": {
+        "type": "String"
+      }
+    }
+  },
+  "durMinutes": "{m}m",
+  "@durMinutes": {
+    "placeholders": {
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "durHoursMinutes": "{h}h {m}m",
+  "@durHoursMinutes": {
+    "placeholders": {
+      "h": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepBy": "Sleep by {time} for {hours, plural, =1{1 hour} other{{hours} hours}}",
+  "@sleepBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesLeft": "{m, plural, =1{1 minute left} other{{m} minutes left}}",
+  "@minutesLeft": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "nowUntil": "Now, until {time}",
+  "@nowUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nowLeft": "Now, {left}",
+  "@nowLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "didYouPray": "Did you pray {prayer}?",
+  "@didYouPray": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "yesPrayed": "Yes",
+  "@yesPrayed": {},
+  "upNext": "Up next",
+  "@upNext": {},
+  "earlierToday": "Earlier today",
+  "@earlierToday": {},
+  "blocksCount": "{n, plural, =1{1 item} other{{n} items}}",
+  "@blocksCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "todaysPrayers": "Today's prayers",
+  "@todaysPrayers": {},
+  "prayersOf5": "{n} of 5",
+  "@prayersOf5": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "blockSkipped": "Skipped",
+  "@blockSkipped": {},
+  "markDone": "Mark done",
+  "@markDone": {},
+  "skipForToday": "Skip for today",
+  "@skipForToday": {},
+  "intentionQuestion": "What is your intention today?",
+  "@intentionQuestion": {},
+  "intentionHint": "One line is enough",
+  "@intentionHint": {},
+  "intentionTitle": "Your intention",
+  "@intentionTitle": {},
+  "edit": "Edit",
+  "@edit": {},
+  "reflectionQuestion": "How did today go?",
+  "@reflectionQuestion": {},
+  "reflectionTitle": "Your day",
+  "@reflectionTitle": {},
+  "rebuildDay": "Rebuild this day",
+  "@rebuildDay": {},
+  "rebuildConfirmTitle": "Rebuild this day?",
+  "@rebuildConfirmTitle": {},
+  "rebuildConfirmBody": "The schedule is made again from your settings. Anything you marked done or skipped today is cleared.",
+  "@rebuildConfirmBody": {},
+  "rebuild": "Rebuild",
+  "@rebuild": {},
+  "buildingDay": "Building your day around the prayers",
+  "@buildingDay": {},
+  "noDayYet": "No schedule for this day",
+  "@noDayYet": {},
+  "noDayYetBody": "Build it from your prayer times and settings.",
+  "@noDayYetBody": {},
+  "buildDay": "Build this day",
+  "@buildDay": {},
+  "dayLoadError": "This day could not be loaded",
+  "@dayLoadError": {},
+  "dayLoadErrorBody": "Check your location in You, then Prayer Times, and try again.",
+  "@dayLoadErrorBody": {},
+  "previousDay": "Previous day",
+  "@previousDay": {},
+  "nextDay": "Next day",
+  "@nextDay": {},
+  "pickDay": "Choose a day",
+  "@pickDay": {},
+  "backToToday": "Back to today",
+  "@backToToday": {},
+  "skySemantics": "Prayer times: {times}",
+  "@skySemantics": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "blockSleep": "Sleep",
+  "@blockSleep": {},
+  "blockPrepare": "Get ready for {prayer}",
+  "@blockPrepare": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "blockPrepareSub": "Wudu, and wrap up your task",
+  "@blockPrepareSub": {},
+  "blockGoldenHour": "Golden hour",
+  "@blockGoldenHour": {},
+  "blockGoldenHourSub": "Quiet focus until sunrise",
+  "@blockGoldenHourSub": {},
+  "blockWork": "Work",
+  "@blockWork": {},
+  "blockStudy": "Study",
+  "@blockStudy": {},
+  "blockDeepWork": "Deep work",
+  "@blockDeepWork": {},
+  "blockDeepWorkSub": "No interruptions",
+  "@blockDeepWorkSub": {},
+  "blockBreak": "Break",
+  "@blockBreak": {},
+  "blockWorkout": "Workout",
+  "@blockWorkout": {},
+  "blockQaylula": "Qaylula",
+  "@blockQaylula": {},
+  "blockQaylulaSub": "A short nap before Asr",
+  "@blockQaylulaSub": {},
+  "blockQuran": "Quran",
+  "@blockQuran": {},
+  "blockQuranSub": "Your daily pages",
+  "@blockQuranSub": {},
+  "blockDhikr": "Dhikr",
+  "@blockDhikr": {},
+  "blockDhikrAfter": "Dhikr after {prayer}",
+  "@blockDhikrAfter": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "blockDhikrSub": "SubhanAllah, Alhamdulillah, Allahu Akbar",
+  "@blockDhikrSub": {},
+  "blockBreakfast": "Breakfast",
+  "@blockBreakfast": {},
+  "blockLunch": "Lunch",
+  "@blockLunch": {},
+  "blockDinner": "Dinner",
+  "@blockDinner": {},
+  "blockSuhoor": "Suhoor",
+  "@blockSuhoor": {},
+  "blockIftar": "Iftar",
+  "@blockIftar": {},
+  "blockTarawih": "Tarawih",
+  "@blockTarawih": {},
+  "blockMeal": "Meal",
+  "@blockMeal": {},
+  "blockFreeTime": "Free time",
+  "@blockFreeTime": {},
+  "blockFreeTimeSub": "Nothing planned",
+  "@blockFreeTimeSub": {},
+  "blockMorning": "Morning routine",
+  "@blockMorning": {},
+  "blockEvening": "Evening wind-down",
+  "@blockEvening": {},
+  "markNotDone": "Not done yet",
+  "@markNotDone": {},
+  "splashOffline": "Something did not load. You can carry on offline.",
+  "@splashOffline": {},
+  "ramadanOnBody": "Your full schedule is in the Ramadan tab.",
+  "@ramadanOnBody": {},
+  "ramadanOfferBody": "Plan your day around suhoor, iftar and tarawih.",
+  "@ramadanOfferBody": {},
+  "ramadanOffTitle": "Turn off Ramadan mode?",
+  "@ramadanOffTitle": {},
+  "ramadanOffBody": "Your day goes back to the usual schedule.",
+  "@ramadanOffBody": {},
+  "prayedToGo": "{done} prayed, {left} to go",
+  "@prayedToGo": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "allPrayed": "All five prayers done",
+  "@allPrayed": {},
+  "nonePrayed": "Five prayers today",
+  "@nonePrayed": {},
+  "streakDays": "{n, plural, =1{1 day} other{{n} days}}",
+  "@streakDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "habitNoStreak": "Not started yet",
+  "@habitNoStreak": {},
+  "habitInARow": "{days} in a row",
+  "@habitInARow": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "habitBest": "Best: {days}",
+  "@habitBest": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "habitExcusedToday": "Excused today",
+  "@habitExcusedToday": {},
+  "habitLast14": "Last 14 days",
+  "@habitLast14": {},
+  "habitDaysDone": "{n, plural, =0{No days done} =1{1 day done} other{{n} days done}}",
+  "@habitDaysDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "habitRowHint": "Opens details",
+  "@habitRowHint": {},
+  "habitsEmptyBody": "Start with one small thing you can keep every day.",
+  "@habitsEmptyBody": {},
+  "habitsLoadError": "Your habits could not be loaded",
+  "@habitsLoadError": {},
+  "errorTryAgainBody": "Nothing is lost. Try again.",
+  "@errorTryAgainBody": {},
+  "habitExcuse": "Excuse today",
+  "@habitExcuse": {},
+  "habitExcuseBody": "Your streak stays as it is. Why are you skipping today?",
+  "@habitExcuseBody": {},
+  "excuseIllness": "Illness",
+  "@excuseIllness": {},
+  "excuseTravel": "Travel",
+  "@excuseTravel": {},
+  "excuseCycle": "Period",
+  "@excuseCycle": {},
+  "excuseRamadan": "Ramadan",
+  "@excuseRamadan": {},
+  "excuseOther": "Something else",
+  "@excuseOther": {},
+  "habitDelete": "Delete habit",
+  "@habitDelete": {},
+  "habitDeleteConfirm": "Delete this habit?",
+  "@habitDeleteConfirm": {},
+  "habitDeleteBody": "Its history and streak are deleted too. This cannot be undone.",
+  "@habitDeleteBody": {},
+  "buttonDelete": "Delete",
+  "@buttonDelete": {},
+  "habitName": "Habit name",
+  "@habitName": {},
+  "habitNameHint": "For example: read 10 pages",
+  "@habitNameHint": {},
+  "habitNameMissing": "Give the habit a name first.",
+  "@habitNameMissing": {},
+  "habitKind": "Kind",
+  "@habitKind": {},
+  "habitTarget": "How often",
+  "@habitTarget": {},
+  "habitTimesWeek": "{n, plural, =1{Once a week} other{{n} days a week}}",
+  "@habitTimesWeek": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "catSpiritual": "Worship",
+  "@catSpiritual": {},
+  "catFitness": "Fitness",
+  "@catFitness": {},
+  "catHealth": "Health",
+  "@catHealth": {},
+  "catWork": "Work and study",
+  "@catWork": {},
+  "catPersonal": "Personal",
+  "@catPersonal": {},
+  "habitPrayerNamed": "{prayer} prayer",
+  "@habitPrayerNamed": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "seedQuran": "Quran reading",
+  "@seedQuran": {},
+  "seedMorningAdhkar": "Morning adhkar",
+  "@seedMorningAdhkar": {},
+  "seedEveningAdhkar": "Evening adhkar",
+  "@seedEveningAdhkar": {},
+  "seedSleepEarly": "Sleep early",
+  "@seedSleepEarly": {},
+  "seedWater": "Drink 8 glasses of water",
+  "@seedWater": {},
+  "seedQaylula": "Qaylula nap",
+  "@seedQaylula": {},
+  "seedWorkout": "Workout",
+  "@seedWorkout": {},
+  "seedGratitude": "Gratitude journal",
+  "@seedGratitude": {},
+  "seedRead": "Read or learn",
+  "@seedRead": {},
+  "celebrateTitle": "{days} in a row",
+  "@celebrateTitle": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "celebrateBest": "A new best for you",
+  "@celebrateBest": {},
+  "tapToClose": "Tap anywhere to close",
+  "@tapToClose": {},
+  "periodWeek": "Week",
+  "@periodWeek": {},
+  "periodMonth": "Month",
+  "@periodMonth": {},
+  "periodQuarter": "3 months",
+  "@periodQuarter": {},
+  "insightsOf": "{done} of {total} prayers",
+  "@insightsOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsCare": "{done} of {total} prayers, {prayer} needs care",
+  "@insightsCare": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsAll": "All {total} prayers",
+  "@insightsAll": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsNone": "Your first prayer starts this page",
+  "@insightsNone": {},
+  "insightsMissedOn": "{prayer} was missed on {days}.",
+  "@insightsMissedOn": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsPrayerDays": "{prayer}: {done} of {total} days",
+  "@insightsPrayerDays": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsHabits": "Habits",
+  "@insightsHabits": {},
+  "insightsNoHabits": "Habits you keep will show here.",
+  "@insightsNoHabits": {},
+  "insightsScore": "Week by week",
+  "@insightsScore": {},
+  "insightsScoreNote": "Out of 100. Half of it is prayer, then Quran, habits and workouts.",
+  "@insightsScoreNote": {},
+  "insightsCalendar": "Calendar",
+  "@insightsCalendar": {},
+  "insightsCalendarNote": "The fuller the arch, the fuller the day.",
+  "@insightsCalendarNote": {},
+  "insightsDayLabel": "{date}: {percent} percent",
+  "@insightsDayLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsError": "Insights could not be loaded",
+  "@insightsError": {},
+  "previousMonth": "Previous month",
+  "@previousMonth": {},
+  "nextMonth": "Next month",
+  "@nextMonth": {},
+  "listAnd": "{a} and {b}",
+  "@listAnd": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "ramTitle": "Ramadan {day}",
+  "@ramTitle": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "ramLastTen": "Last ten nights",
+  "@ramLastTen": {},
+  "ramLastTenOdd": "Odd night of the last ten",
+  "@ramLastTenOdd": {},
+  "ramIftarIn": "Iftar {countdown}",
+  "@ramIftarIn": {
+    "placeholders": {
+      "countdown": {
+        "type": "String"
+      }
+    }
+  },
+  "ramSuhoorEnds": "Suhoor ends {countdown}",
+  "@ramSuhoorEnds": {
+    "placeholders": {
+      "countdown": {
+        "type": "String"
+      }
+    }
+  },
+  "ramFastDone": "Fast complete",
+  "@ramFastDone": {},
+  "ramFastLength": "{duration} of fasting",
+  "@ramFastLength": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "ramSuhoorEnd": "Suhoor ends",
+  "@ramSuhoorEnd": {},
+  "ramSettings": "Ramadan settings",
+  "@ramSettings": {},
+  "ramBuilding": "Building your Ramadan day",
+  "@ramBuilding": {},
+  "ramEmpty": "No Ramadan schedule yet",
+  "@ramEmpty": {},
+  "everyDay": "Every day",
+  "@everyDay": {},
+  "insightsNoCalendar": "Nothing recorded",
+  "@insightsNoCalendar": {},
+  "prayersOfTotal": "{n} of {total}",
+  "@prayersOfTotal": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "setPersonal": "You",
+  "@setPersonal": {},
+  "setPrayer": "Prayer",
+  "@setPrayer": {},
+  "setApp": "App",
+  "@setApp": {},
+  "setData": "Your data",
+  "@setData": {},
+  "setProfileSub": "Name, work hours, sleep and Quran goal",
+  "@setProfileSub": {},
+  "setPrayerTitle": "Prayer times",
+  "@setPrayerTitle": {},
+  "setPrayerSub": "Calculation method, Asr and time to prepare",
+  "@setPrayerSub": {},
+  "setRamadanSub": "Suhoor, iftar and tarawih",
+  "@setRamadanSub": {},
+  "setNotifSub": "Which prayers and reminders reach you",
+  "@setNotifSub": {},
+  "setAppearanceSub": "Theme, language, dates and time",
+  "@setAppearanceSub": {},
+  "setDataTitle": "Backup and privacy",
+  "@setDataTitle": {},
+  "setDataSub": "Cloud backup, privacy and reset",
+  "@setDataSub": {},
+  "setDebug": "Prayer debug",
+  "@setDebug": {},
+  "setLoadError": "Settings could not be loaded",
+  "@setLoadError": {},
+  "setVersion": "Version {v}",
+  "@setVersion": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "syncGuest": "On this device only",
+  "@syncGuest": {},
+  "syncBusy": "Backing up",
+  "@syncBusy": {},
+  "syncDone": "Backed up {when}",
+  "@syncDone": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNone": "Not backed up yet",
+  "@syncNone": {},
+  "agoNow": "just now",
+  "@agoNow": {},
+  "agoMinutes": "{m} min ago",
+  "@agoMinutes": {
+    "placeholders": {
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "agoHours": "{h} h ago",
+  "@agoHours": {
+    "placeholders": {
+      "h": {
+        "type": "String"
+      }
+    }
+  },
+  "themeLight": "Light",
+  "@themeLight": {},
+  "themeDark": "Dark",
+  "@themeDark": {},
+  "themeSystem": "Same as the phone",
+  "@themeSystem": {},
+  "theme": "Theme",
+  "@theme": {},
+  "dateTime": "Dates and time",
+  "@dateTime": {},
+  "showHijri": "Hijri date",
+  "@showHijri": {},
+  "showHijriSub": "Next to the date on Today",
+  "@showHijriSub": {},
+  "use24h": "24-hour time",
+  "@use24h": {},
+  "use24hSub": "14:30 in place of 2:30 PM",
+  "@use24hSub": {},
+  "notifPrayers": "Prayers",
+  "@notifPrayers": {},
+  "notifPrayersSub": "One alert to get ready and one when the time comes in.",
+  "@notifPrayersSub": {},
+  "notifReminders": "Reminders",
+  "@notifReminders": {},
+  "notifHabits": "Habits",
+  "@notifHabits": {},
+  "notifHabitsSub": "Every evening at {time}",
+  "@notifHabitsSub": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notifQuran": "Quran",
+  "@notifQuran": {},
+  "notifQuranSub": "Half an hour after Fajr",
+  "@notifQuranSub": {},
+  "quietHours": "Quiet hours",
+  "@quietHours": {},
+  "quietHoursSub": "No alerts at all in this window, prayers included",
+  "@quietHoursSub": {},
+  "quietFrom": "From",
+  "@quietFrom": {},
+  "quietTo": "To",
+  "@quietTo": {},
+  "calcMethod": "Calculation method",
+  "@calcMethod": {},
+  "calcMethodSub": "Use the one your local mosque follows.",
+  "@calcMethodSub": {},
+  "asrTime": "Asr time",
+  "@asrTime": {},
+  "prepareTime": "Time to prepare",
+  "@prepareTime": {},
+  "prepareTimeSub": "Kept free before every prayer for wudu.",
+  "@prepareTimeSub": {},
+  "minutesOf": "{m, plural, =0{None} =1{1 minute} other{{m} minutes}}",
+  "@minutesOf": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursOf": "{h, plural, =1{1 hour} other{{h} hours}}",
+  "@hoursOf": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "saveRebuilds": "Saving builds today again around your changes. Prayers you marked stay marked.",
+  "@saveRebuilds": {},
+  "saveFailed": "Your changes could not be saved. Try again.",
+  "@saveFailed": {},
+  "fieldName": "Name",
+  "@fieldName": {},
+  "fieldCity": "City",
+  "@fieldCity": {},
+  "nameRequired": "Enter your name.",
+  "@nameRequired": {},
+  "fieldWork": "Work or study",
+  "@fieldWork": {},
+  "fieldWorkStart": "Starts",
+  "@fieldWorkStart": {},
+  "fieldWorkEnd": "Ends",
+  "@fieldWorkEnd": {},
+  "fieldWorkDays": "Days",
+  "@fieldWorkDays": {},
+  "fieldGoals": "Goals",
+  "@fieldGoals": {},
+  "quranADay": "Quran a day",
+  "@quranADay": {},
+  "pagesOf": "{n, plural, =0{No goal yet} =1{1 page} other{{n} pages}}",
+  "@pagesOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmIn": "The whole Quran in about {d, plural, =1{1 day} other{{d} days}}",
+  "@khatmIn": {
+    "placeholders": {
+      "d": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepANight": "Sleep a night",
+  "@sleepANight": {},
+  "less": "Less",
+  "@less": {},
+  "more": "More",
+  "@more": {},
+  "backupRowSub": "Save a copy and bring it back",
+  "@backupRowSub": {},
+  "privacy": "Privacy",
+  "@privacy": {},
+  "privacyBody1": "Your prayers, habits and schedule are kept on this device. Your location is used only to work out prayer times.",
+  "@privacyBody1": {},
+  "privacyBody2": "If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Nothing is sent when you use the app without signing in, except crash reports with no personal details.",
+  "@privacyBody2": {},
+  "resetSettings": "Reset settings",
+  "@resetSettings": {},
+  "resetSettingsSub": "Theme, alerts and dates go back to how they were",
+  "@resetSettingsSub": {},
+  "resetSettingsConfirm": "Reset settings?",
+  "@resetSettingsConfirm": {},
+  "resetSettingsDone": "Settings reset",
+  "@resetSettingsDone": {},
+  "buttonReset": "Reset",
+  "@buttonReset": {},
+  "resetApp": "Delete everything",
+  "@resetApp": {},
+  "resetAppSub": "Erase all data and start again",
+  "@resetAppSub": {},
+  "resetAppConfirm": "Delete everything?",
+  "@resetAppConfirm": {},
+  "resetAppBody": "Your profile, habits, streaks and schedule are erased from this device. This cannot be undone.",
+  "@resetAppBody": {},
+  "bkNever": "No backup yet",
+  "@bkNever": {},
+  "bkLast": "Last backup",
+  "@bkLast": {},
+  "bkRestore": "Restore",
+  "@bkRestore": {},
+  "bkRestoreConfirm": "Restore this backup?",
+  "@bkRestoreConfirm": {},
+  "bkRestoreBody": "What is on this device is replaced with the backup from {date}.",
+  "@bkRestoreBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bkRestored": "Backup restored. Restart the app to see it.",
+  "@bkRestored": {},
+  "bkRecent": "Recent backups",
+  "@bkRecent": {},
+  "bkHabits": "{n, plural, =1{1 habit} other{{n} habits}}",
+  "@bkHabits": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bkGuestTitle": "Backup needs an account",
+  "@bkGuestTitle": {},
+  "bkGuestBody": "Everything is on this device only. Sign in with Google to keep a copy and restore it on another phone.",
+  "@bkGuestBody": {},
+  "authIntro": "Your day, built around your prayers.",
+  "@authIntro": {},
+  "authGuestNote": "As a guest, your data stays on this device. You can sign in later.",
+  "@authGuestNote": {},
+  "authSigningIn": "Signing in",
+  "@authSigningIn": {},
+  "authFailed": "Sign-in did not work. Try again, or continue as a guest.",
+  "@authFailed": {},
+  "obStep": "Step {n} of {total}",
+  "@obStep": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "obWelcome": "Assalamu alaikum",
+  "@obWelcome": {},
+  "obWelcomeSub": "A few questions, then your first day is ready.",
+  "@obWelcomeSub": {},
+  "obYourName": "What should we call you?",
+  "@obYourName": {},
+  "obNameHint": "Your first name",
+  "@obNameHint": {},
+  "obIAm": "I am",
+  "@obIAm": {},
+  "male": "A man",
+  "@male": {},
+  "female": "A woman",
+  "@female": {},
+  "obCycleNote": "Streaks can pause during your period. You choose this at the end.",
+  "@obCycleNote": {},
+  "obWorkTitle": "What fills your days?",
+  "@obWorkTitle": {},
+  "obWorkSub": "It decides where focus time goes.",
+  "@obWorkSub": {},
+  "obHoursWork": "When do you work?",
+  "@obHoursWork": {},
+  "obHoursStudy": "When do you study?",
+  "@obHoursStudy": {},
+  "obHoursHome": "When are you busy at home?",
+  "@obHoursHome": {},
+  "obHoursSub": "Prayers always come first, with time to get ready.",
+  "@obHoursSub": {},
+  "obEndAfterStart": "The end must be after the start.",
+  "@obEndAfterStart": {},
+  "obMonFri": "Mon to Fri",
+  "@obMonFri": {},
+  "obSunThu": "Sun to Thu",
+  "@obSunThu": {},
+  "obPlaceTitle": "Where do you pray?",
+  "@obPlaceTitle": {},
+  "obPlaceSub": "Prayer times depend on where you are.",
+  "@obPlaceSub": {},
+  "obUseLocation": "Use my location",
+  "@obUseLocation": {},
+  "obLocating": "Finding you",
+  "@obLocating": {},
+  "obOrCity": "Or choose a city",
+  "@obOrCity": {},
+  "obChooseCity": "Choose a city",
+  "@obChooseCity": {},
+  "obChange": "Change",
+  "@obChange": {},
+  "obFitTitle": "Do you work out?",
+  "@obFitTitle": {},
+  "obFitSub": "Workouts are placed between prayers. Choose any, or skip.",
+  "@obFitSub": {},
+  "obFitLength": "How long",
+  "@obFitLength": {},
+  "obFitWhen": "Best time",
+  "@obFitWhen": {},
+  "obSleepTitle": "Sleep and Quran",
+  "@obSleepTitle": {},
+  "obSleepSub": "The last step. You can change all of this later.",
+  "@obSleepSub": {},
+  "obWake": "Wake up",
+  "@obWake": {},
+  "obAtFajr": "At Fajr",
+  "@obAtFajr": {},
+  "obBeforeFajr": "{m} min before Fajr",
+  "@obBeforeFajr": {
+    "placeholders": {
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "obAfterFajr": "{m} min after Fajr",
+  "@obAfterFajr": {
+    "placeholders": {
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "obCycle": "Pause streaks during my period",
+  "@obCycle": {},
+  "obCycleSub": "Prayer and Quran streaks wait and do not break.",
+  "@obCycleSub": {},
+  "obFinish": "Build my day",
+  "@obFinish": {},
+  "obErrName": "Write a name of at least two letters.",
+  "@obErrName": {},
+  "obErrWork": "Choose what you do.",
+  "@obErrWork": {},
+  "obErrHours": "Choose at least one day, and an end after the start.",
+  "@obErrHours": {},
+  "obErrPlace": "Use your location or choose a city.",
+  "@obErrPlace": {},
+  "obErrLocation": "Your location could not be found. Turn location on and allow it for this app, or choose a city.",
+  "@obErrLocation": {},
+  "ramWakeBefore": "Wake before Fajr",
+  "@ramWakeBefore": {},
+  "ramMealLength": "Time to eat",
+  "@ramMealLength": {},
+  "ramGathering": "Iftar with others",
+  "@ramGathering": {},
+  "ramGatheringSub": "Keeps more time free after Maghrib",
+  "@ramGatheringSub": {},
+  "ramPrayTarawih": "Pray tarawih",
+  "@ramPrayTarawih": {},
+  "ramLength": "Length",
+  "@ramLength": {},
+  "ramWitr": "Include witr",
+  "@ramWitr": {},
+  "ramQadr": "Longer nights at the end",
+  "@ramQadr": {},
+  "ramQadrSub": "More night prayer on the odd nights",
+  "@ramQadrSub": {},
+  "ramShortWork": "Shorter work day",
+  "@ramShortWork": {},
+  "ramWorkEnds": "Work ends",
+  "@ramWorkEnds": {},
+  "ramNight": "At night",
+  "@ramNight": {},
+  "ramNap": "Qaylula",
+  "@ramNap": {},
+  "ramSleep": "Sleep",
+  "@ramSleep": {},
+  "notifPrepareTitle": "{prayer} soon",
+  "@notifPrepareTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "notifPrepareBody": "{prayer} is in {minutes}. Time for wudu.",
+  "@notifPrepareBody": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "notifPrayTitle": "{prayer}",
+  "@notifPrayTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "notifPrayBody": "It is time to pray {prayer}.",
+  "@notifPrayBody": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "notifQuranTitle": "Your Quran pages",
+  "@notifQuranTitle": {},
+  "notifQuranBody": "A quiet half hour after Fajr is a good time for it.",
+  "@notifQuranBody": {},
+  "notifHabitTitle": "Your habits today",
+  "@notifHabitTitle": {},
+  "notifHabitBody": "Mark what you kept before the day ends.",
+  "@notifHabitBody": {},
+  "notifChannelPrayer": "Prayer times",
+  "@notifChannelPrayer": {},
+  "notifChannelPrepare": "Get ready for prayer",
+  "@notifChannelPrepare": {},
+  "notifChannelReminders": "Reminders",
+  "@notifChannelReminders": {},
+  "bkFailed": "That did not work. Check your connection and try again.",
+  "@bkFailed": {},
+  "bkTapToRestore": "Tap a backup to restore it.",
+  "@bkTapToRestore": {},
+  "buttonDismiss": "Close",
+  "@buttonDismiss": {}
 }
