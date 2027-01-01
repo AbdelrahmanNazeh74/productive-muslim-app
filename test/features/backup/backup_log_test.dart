@@ -41,4 +41,11 @@ void main() {
     await log.link('a');
     expect(PrefsBackupLog.nameOf(prefs, day), isNot(before));
   });
+
+  test('the phone knows when its data belongs to another account', () async {
+    expect(log.isLinkedToAnother('a'), isFalse);
+    await log.link('a');
+    expect(log.isLinkedToAnother('a'), isFalse);
+    expect(log.isLinkedToAnother('b'), isTrue);
+  });
 }

@@ -44,6 +44,8 @@
 		<!-- Location permissions — required for prayer time calculation -->
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Your location is used to calculate accurate prayer times for your city. It leaves your device only inside a backup you choose to make.</string>
+		<key>NSLocationDefaultAccuracyReduced</key>
+		<true/>
 		<key>CFBundleURLTypes</key>
 		<array>
 			<dict>

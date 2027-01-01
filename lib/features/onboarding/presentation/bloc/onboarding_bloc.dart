@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/utils/rough_location.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 
@@ -194,19 +195,22 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       } catch (_) {}
 
       position ??= await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.medium,
+        desiredAccuracy: LocationAccuracy.low,
       ).timeout(
         const Duration(seconds: 15),
         onTimeout: () => throw TimeoutException('Location request timed out'),
       );
+
+      final latitude = roughly(position.latitude);
+      final longitude = roughly(position.longitude);
 
       // Reverse geocode to get city name
       String city = 'Your City';
       String timezone = DateTime.now().timeZoneName;
       try {
         final placemarks = await placemarkFromCoordinates(
-          position.latitude,
-          position.longitude,
+          latitude,
+          longitude,
         );
         if (placemarks.isNotEmpty) {
           final place = placemarks.first;
@@ -221,8 +225,8 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       }
 
       add(OnboardingLocationReceived(
-        latitude: position.latitude,
-        longitude: position.longitude,
+        latitude: latitude,
+        longitude: longitude,
         city: city,
         timezone: timezone,
       ));

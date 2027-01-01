@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/errors/failures.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../../auth/domain/usecases/auth_usecases.dart';
 import '../../domain/entities/backup_snapshot.dart';
@@ -105,6 +106,18 @@ class BackupError extends BackupState {
   List<Object?> get props => [message];
 }
 
+/// The cloud refuses this sign-in, most likely because it was ended from
+/// another device.
+class BackupRefused extends BackupError {
+  const BackupRefused(super.message);
+}
+
+/// This phone holds the data of another account. It is saved to this one only
+/// if the person says so.
+class BackupOtherAccount extends BackupState {
+  const BackupOtherAccount();
+}
+
 // ─── BLoC ─────────────────────────────────────────────────────────────────────
 
 class BackupBloc extends Bloc<BackupEvent, BackupState> {
@@ -142,6 +155,10 @@ class BackupBloc extends Bloc<BackupEvent, BackupState> {
     on<BackupListRequested>(_onListRequested);
   }
 
+  static BackupError _error(Failure f) => f is AccessRefusedFailure
+      ? BackupRefused(f.message)
+      : BackupError(f.message);
+
   /// Guests have no account to save to.
   Future<String?> _accountId() async {
     final result = await _getCurrentUser(const NoParams());
@@ -163,7 +180,7 @@ class BackupBloc extends Bloc<BackupEvent, BackupState> {
     await _linkAccount(CreateBackupParams(userId: userId));
     final result = await _createBackup(CreateBackupParams(userId: userId));
     await result.fold(
-      (f) async => emit(BackupError(f.message)),
+      (f) async => emit(_error(f)),
       (_) => _showList(userId, emit),
     );
   }
@@ -208,6 +225,7 @@ class BackupBloc extends Bloc<BackupEvent, BackupState> {
     final check = (await _checkAccount(ListBackupsParams(userId: userId)))
         .fold((f) {
       log('Could not look at the account: ${f.message}', name: 'BackupBloc');
+      if (f is AccessRefusedFailure) emit(BackupRefused(f.message));
       return null;
     }, (c) => c);
     if (check == null || !check.hasLocalData) return;
@@ -216,13 +234,20 @@ class BackupBloc extends Bloc<BackupEvent, BackupState> {
         emit(BackupChoice(check.latest!));
         return;
       }
+      if (check.fromOtherAccount) {
+        emit(const BackupOtherAccount());
+        return;
+      }
       await _linkAccount(CreateBackupParams(userId: userId));
     }
     final result = await _createBackup(
         CreateBackupParams(userId: userId, onlyIfChanged: true));
     await result.fold(
       // The next change or the next start tries again.
-      (f) async => log('Auto-backup failed: ${f.message}', name: 'BackupBloc'),
+      (f) async {
+        log('Auto-backup failed: ${f.message}', name: 'BackupBloc');
+        if (f is AccessRefusedFailure) emit(BackupRefused(f.message));
+      },
       (saved) async {
         if (saved) await _showList(userId, emit);
       },
@@ -241,7 +266,7 @@ class BackupBloc extends Bloc<BackupEvent, BackupState> {
     }
     final check = await _checkAccount(ListBackupsParams(userId: userId));
     await check.fold(
-      (f) async => emit(BackupError(f.message)),
+      (f) async => emit(_error(f)),
       (c) async {
         final latest = c.latest;
         if (latest == null) {
@@ -251,7 +276,7 @@ class BackupBloc extends Bloc<BackupEvent, BackupState> {
         final result =
             await _restoreBackup(RestoreBackupParams(backupId: latest.id));
         result.fold(
-          (f) => emit(BackupError(f.message)),
+          (f) => emit(_error(f)),
           (snapshot) => emit(RestoreSuccess(snapshot)),
         );
       },
@@ -274,7 +299,7 @@ class BackupBloc extends Bloc<BackupEvent, BackupState> {
     final result = await _restoreBackup(
         RestoreBackupParams(backupId: event.backupId));
     result.fold(
-      (f) => emit(BackupError(f.message)),
+      (f) => emit(_error(f)),
       (snapshot) => emit(RestoreSuccess(snapshot)),
     );
   }
@@ -286,7 +311,7 @@ class BackupBloc extends Bloc<BackupEvent, BackupState> {
     emit(const BackupInProgress());
     final result = await _listBackups(ListBackupsParams(userId: event.userId));
     result.fold(
-      (f) => emit(BackupError(f.message)),
+      (f) => emit(_error(f)),
       (backups) => emit(BackupLoaded(
           backups: backups, lastBackupAt: _log.lastBackupAt)),
     );

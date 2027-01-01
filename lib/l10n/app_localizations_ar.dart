@@ -1271,7 +1271,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyBody2 =>
-      'إذا سجلت الدخول واستخدمت النسخ السحابي تُحفظ نسخة في حسابك لتستعيدها. ومن دون تسجيل الدخول يُستخدم الإنترنت في أمرين فقط: تقارير الأعطال بلا بيانات شخصية، وأخبار التطبيق التي تعطي هذا الهاتف رقمًا مجهولًا لتصله الرسائل. ويمكنك إيقاف أخبار التطبيق من الإشعارات.';
+      'إذا سجلت الدخول واستخدمت النسخ السحابي تُحفظ نسخة في حسابك لتستعيدها. ومن دون تسجيل الدخول يُستخدم الإنترنت في ثلاثة أمور فقط: تقارير الأعطال بلا بيانات شخصية، والسؤال عن تحديثات الأمان العاجلة، وأخبار التطبيق التي تعطي هذا الهاتف رقمًا مجهولًا لتصله الرسائل. ويمكنك إيقاف أخبار التطبيق من الإشعارات.';
 
   @override
   String get resetSettings => 'إعادة ضبط الإعدادات';
@@ -1724,4 +1724,44 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get bkAuto =>
       'تُحفظ بياناتك في حسابك تلقائيًا بعد كل تغيير، وتعود عند تسجيل الدخول.';
+
+  @override
+  String get signOutAll => 'تسجيل الخروج من كل الأجهزة';
+
+  @override
+  String get signOutAllSub => 'لهاتف ضاع، أو هاتف سجلت الدخول عليه وتركته';
+
+  @override
+  String get signOutAllBody =>
+      'لن يفتح أي جهاز بياناتك السحابية حتى يُسجَّل الدخول عليه من جديد، وهذا الجهاز منها. أما المحفوظ على كل جهاز فيبقى عليه.';
+
+  @override
+  String get signOutAllDone => 'تم تسجيل الخروج من كل الأجهزة.';
+
+  @override
+  String get sessionEnded =>
+      'تم تسجيل خروجك من جهاز آخر. ما زالت بياناتك على هذا الهاتف.';
+
+  @override
+  String get otherAccountTitle => 'لمن هذه البيانات؟';
+
+  @override
+  String get otherAccountBody =>
+      'البيانات التي على هذا الهاتف كانت تُحفظ في حساب آخر. إذا حفظتها هنا ستدخل في الحساب الذي سجلت الدخول به الآن.';
+
+  @override
+  String get otherAccountSave => 'احفظها في هذا الحساب';
+
+  @override
+  String get updateTitle => 'حدّث التطبيق من فضلك';
+
+  @override
+  String get updateBody =>
+      'في هذا الإصدار مشكلة أمان أصلحها الإصدار الجديد. بياناتك على هذا الهاتف باقية.';
+
+  @override
+  String get updateButton => 'نزّل التحديث';
+
+  @override
+  String get updateFailed => 'تعذر فتح الصفحة.';
 }

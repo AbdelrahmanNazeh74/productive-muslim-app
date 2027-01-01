@@ -33,6 +33,28 @@ class SignOut extends UseCase<Unit, NoParams> {
       _repository.signOut();
 }
 
+/// For a lost or borrowed phone: no device can reach the account any more until
+/// someone signs in on it again.
+class SignOutEverywhere extends UseCase<Unit, NoParams> {
+  final AuthRepository _repository;
+  SignOutEverywhere(this._repository);
+
+  @override
+  Future<Either<Failure, Unit>> call(NoParams params) =>
+      _repository.signOutEverywhere();
+}
+
+/// Signs out when another device has ended this session. Gives true when it did.
+class EndClosedSession {
+  final AuthRepository _repository;
+  EndClosedSession(this._repository);
+
+  Future<bool> call() async {
+    if (!await _repository.sessionHasEnded()) return false;
+    return (await _repository.signOut()).isRight();
+  }
+}
+
 /// Deletes every cloud backup, then the account itself.
 class DeleteAccount extends UseCase<Unit, NoParams> {
   final AuthRepository _auth;

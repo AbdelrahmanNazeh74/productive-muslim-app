@@ -17,6 +17,12 @@ class PrefsBackupLog implements BackupLog {
   bool isLinked(String userId) => _prefs.getString(_account) == userId;
 
   @override
+  bool isLinkedToAnother(String userId) {
+    final account = _prefs.getString(_account);
+    return account != null && account != userId;
+  }
+
+  @override
   Future<void> link(String userId) async {
     if (isLinked(userId)) return;
     await _prefs.setString(_account, userId);

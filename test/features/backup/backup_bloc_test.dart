@@ -583,4 +583,40 @@ void main() {
       expect(state.lastBackupAt, DateTime(2026, 6, 28, 8));
     },
   );
+
+  BackupBloc signedIn() {
+    when(() => mockGetUser(any()))
+        .thenAnswer((_) async => const Right(_authUser));
+    return _makeBloc(
+        create: mockCreate,
+        restore: mockRestore,
+        list: mockList,
+        getUser: mockGetUser,
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink);
+  }
+
+  blocTest<BackupBloc, BackupState>(
+    'the data of another account is never saved without asking',
+    build: signedIn,
+    setUp: () => when(() => mockCheck(any())).thenAnswer((_) async =>
+        const Right(AccountCheck(
+            linked: false, hasLocalData: true, fromOtherAccount: true))),
+    act: (b) => b.add(const BackupAutoRequested()),
+    expect: () => const [BackupOtherAccount()],
+    verify: (_) {
+      verifyNever(() => mockLink(any()));
+      verifyNever(() => mockCreate(any()));
+    },
+  );
+
+  blocTest<BackupBloc, BackupState>(
+    'a sign-in that the cloud refuses is reported',
+    build: signedIn,
+    setUp: () => when(() => mockCreate(any()))
+        .thenAnswer((_) async => const Left(AccessRefusedFailure())),
+    act: (b) => b.add(const BackupAutoRequested()),
+    expect: () => [BackupRefused(const AccessRefusedFailure().message)],
+  );
 }

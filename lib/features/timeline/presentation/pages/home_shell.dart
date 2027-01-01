@@ -6,8 +6,10 @@ import '../../../../core/usecases/usecase.dart';
 import '../../../../core/utils/responsive.dart';
 import '../../../../shared/l10n/labels.dart';
 import '../../../../shared/theme/app_theme.dart';
+import '../../../../shared/widgets/form_rows.dart';
 import '../../../analytics/presentation/bloc/analytics_bloc.dart';
 import '../../../analytics/presentation/pages/analytics_dashboard_page.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../backup/presentation/bloc/backup_bloc.dart';
 import '../../../habits/presentation/bloc/habits_bloc.dart';
 import '../../../habits/presentation/pages/habits_page.dart';
@@ -113,6 +115,39 @@ class _HomeShellState extends State<HomeShell> {
           ? RestoreRequested(state.latest.id)
           : const BackupKeepPhoneRequested());
     }
+    if (state is BackupOtherAccount && !_asking && context.mounted) {
+      _asking = true;
+      final backup = context.read<BackupBloc>();
+      final auth = context.read<AuthBloc>();
+      final l = context.l10n;
+      final save = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialog) => AlertDialog(
+          title: Text(l.otherAccountTitle),
+          content: Text(l.otherAccountBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: Text(l.signOut),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: Text(l.otherAccountSave),
+            ),
+          ],
+        ),
+      );
+      _asking = false;
+      if (save == null) return;
+      if (save) {
+        backup.add(const BackupKeepPhoneRequested());
+      } else {
+        auth
+          ..add(const AuthSignOutRequested())
+          ..add(const AuthGuestRequested());
+      }
+    }
   }
 
   /// Tabs are built on their first visit and then kept.
@@ -192,6 +227,11 @@ class _HomeShellState extends State<HomeShell> {
           listener: _saveRamadanMode,
         ),
         BlocListener<BackupBloc, BackupState>(listener: _onBackup),
+        BlocListener<AuthBloc, AuthState>(
+          listenWhen: (_, state) => state is AuthSessionEnded,
+          listener: (context, _) =>
+              showNote(context, context.l10n.sessionEnded),
+        ),
       ],
       child: pages,
     );

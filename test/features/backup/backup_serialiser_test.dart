@@ -96,12 +96,12 @@ void main() {
     expect(restored.workDays, [0, 1, 2, 3, 4]);
   });
 
-  test('3. UserProfile location roundtrip preserves precision', () {
+  test('3. UserProfile location leaves the phone to about a kilometre', () {
     final p = makeProfile();
     final json = BackupSerialiser.userProfileToJson(p);
     final restored = BackupSerialiser.userProfileFromJson(json);
-    expect(restored.latitude, closeTo(30.0444, 0.0001));
-    expect(restored.longitude, closeTo(31.2357, 0.0001));
+    expect(restored.latitude, 30.04);
+    expect(restored.longitude, 31.24);
   });
 
   test('4. UserProfile with Ramadan mode and cycle awareness roundtrip', () {

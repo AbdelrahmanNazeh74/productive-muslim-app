@@ -63,6 +63,8 @@ class AppDependencies {
   static late SignInWithGoogle signInWithGoogle;
   static late SignInAsGuest signInAsGuest;
   static late SignOut signOut;
+  static late SignOutEverywhere signOutEverywhere;
+  static late EndClosedSession endClosedSession;
   static late DeleteAccount deleteAccount;
   static late GetCurrentUser getCurrentAuthUser;
   static late WatchAuthState watchAuthState;
@@ -143,6 +145,8 @@ class AppDependencies {
     signInWithGoogle = SignInWithGoogle(authRepository);
     signInAsGuest = SignInAsGuest(authRepository);
     signOut = SignOut(authRepository);
+    signOutEverywhere = SignOutEverywhere(authRepository);
+    endClosedSession = EndClosedSession(authRepository);
     getCurrentAuthUser = GetCurrentUser(authRepository);
     watchAuthState = WatchAuthState(authRepository);
 
@@ -330,6 +334,7 @@ class AppDependencies {
         signInWithGoogle: signInWithGoogle,
         signInAsGuest: signInAsGuest,
         signOut: signOut,
+        endClosedSession: endClosedSession,
         getCurrentUser: getCurrentAuthUser,
         watchAuthState: watchAuthState,
       );

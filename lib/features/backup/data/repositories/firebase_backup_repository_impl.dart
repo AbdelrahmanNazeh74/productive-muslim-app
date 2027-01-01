@@ -25,10 +25,12 @@ class FirebaseBackupRepositoryImpl implements BackupRepository {
   final String Function(DateTime day) _nameOf;
 
   FirebaseBackupRepositoryImpl(this._nameOf, {FirebaseFirestore? db})
-      : _db = db ?? FirebaseFirestore.instance {
-    FirebaseFirestore.instance.settings =
-        const Settings(persistenceEnabled: true);
-  }
+      : _db = db ?? FirebaseFirestore.instance;
+
+  static Failure _failure(String what, FirebaseException e) =>
+      e.code == 'permission-denied'
+          ? const AccessRefusedFailure()
+          : BackupFailure('$what failed: ${e.message}');
 
   CollectionReference<Map<String, dynamic>> _col(String userId) =>
       _db.collection('users').doc(userId).collection('backups');
@@ -51,7 +53,7 @@ class FirebaseBackupRepositoryImpl implements BackupRepository {
     } on FormatException catch (e) {
       return Left(BackupFailure(e.message));
     } on FirebaseException catch (e) {
-      return Left(BackupFailure('Firestore write failed: ${e.message}'));
+      return Left(_failure('Firestore write', e));
     }
   }
 
@@ -89,7 +91,7 @@ class FirebaseBackupRepositoryImpl implements BackupRepository {
     } on TimeoutException {
       return const Left(BackupFailure('No answer from Firestore.'));
     } on FirebaseException catch (e) {
-      return Left(BackupFailure('Firestore read failed: ${e.message}'));
+      return Left(_failure('Firestore read', e));
     }
   }
 
@@ -117,7 +119,7 @@ class FirebaseBackupRepositoryImpl implements BackupRepository {
     } on TimeoutException {
       return const Left(BackupFailure('No answer from Firestore.'));
     } on FirebaseException catch (e) {
-      return Left(BackupFailure('Firestore list failed: ${e.message}'));
+      return Left(_failure('Firestore list', e));
     }
   }
 
@@ -146,7 +148,7 @@ class FirebaseBackupRepositoryImpl implements BackupRepository {
       }
       return const Right(unit);
     } on FirebaseException catch (e) {
-      return Left(BackupFailure('Firestore delete failed: ${e.message}'));
+      return Left(_failure('Firestore delete', e));
     }
   }
 
@@ -160,7 +162,7 @@ class FirebaseBackupRepositoryImpl implements BackupRepository {
       await _col(parts[0]).doc(parts[1]).delete();
       return const Right(unit);
     } on FirebaseException catch (e) {
-      return Left(BackupFailure('Firestore delete failed: ${e.message}'));
+      return Left(_failure('Firestore delete', e));
     }
   }
 }

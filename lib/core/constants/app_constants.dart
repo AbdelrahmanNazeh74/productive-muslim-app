@@ -3,6 +3,10 @@ class AppConstants {
 
   /// Keep in step with `version` in pubspec.yaml.
   static const String appVersion = '1.0.0';
+
+  /// Where a new version is found. Becomes the store pages once it is there.
+  static const String downloadPage =
+      'https://github.com/AbdelrahmanNazeh74/productive-muslim-app';
 }
 
 // ─── OCCUPATION CONSTANTS ────────────────────────────────────────────────────

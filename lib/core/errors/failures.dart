@@ -39,3 +39,8 @@ class AuthFailure extends Failure {
 class BackupFailure extends Failure {
   const BackupFailure(super.message);
 }
+
+/// The cloud refuses this sign-in.
+class AccessRefusedFailure extends BackupFailure {
+  const AccessRefusedFailure() : super('The cloud refused this sign-in.');
+}

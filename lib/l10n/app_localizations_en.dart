@@ -1241,7 +1241,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyBody2 =>
-      'If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Without signing in, two things use the internet: crash reports with no personal details, and App news, which gives this phone an anonymous number so messages can reach it. You can turn App news off in Notifications.';
+      'If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Without signing in, three things use the internet: crash reports with no personal details, a check for urgent security updates, and App news, which gives this phone an anonymous number so messages can reach it. You can turn App news off in Notifications.';
 
   @override
   String get resetSettings => 'Reset settings';
@@ -1698,4 +1698,45 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bkAuto =>
       'Your data is saved to your account by itself after every change, and comes back when you sign in.';
+
+  @override
+  String get signOutAll => 'Sign out of all devices';
+
+  @override
+  String get signOutAllSub =>
+      'For a lost phone, or one you signed in on and left';
+
+  @override
+  String get signOutAllBody =>
+      'No device can open your cloud data until someone signs in on it again, this one included. What is already on each device stays there.';
+
+  @override
+  String get signOutAllDone => 'All devices are signed out.';
+
+  @override
+  String get sessionEnded =>
+      'You were signed out from another device. Your data is still on this phone.';
+
+  @override
+  String get otherAccountTitle => 'Whose data is this?';
+
+  @override
+  String get otherAccountBody =>
+      'The data on this phone was saved to a different account. Saving it here puts it in the account you have just signed in to.';
+
+  @override
+  String get otherAccountSave => 'Save to this account';
+
+  @override
+  String get updateTitle => 'Please update the app';
+
+  @override
+  String get updateBody =>
+      'This version has a security problem that the new one fixes. Your data on this phone is kept.';
+
+  @override
+  String get updateButton => 'Get the update';
+
+  @override
+  String get updateFailed => 'The page could not be opened.';
 }

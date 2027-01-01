@@ -110,8 +110,15 @@ class AccountCheck {
   /// This device has been set up.
   final bool hasLocalData;
 
-  const AccountCheck(
-      {required this.linked, this.latest, required this.hasLocalData});
+  /// This device last saved to a different account.
+  final bool fromOtherAccount;
+
+  const AccountCheck({
+    required this.linked,
+    this.latest,
+    required this.hasLocalData,
+    this.fromOtherAccount = false,
+  });
 }
 
 /// Looks at an account before anything is saved to it, so that a fresh phone
@@ -133,6 +140,7 @@ class CheckAccount extends UseCase<AccountCheck, ListBackupsParams> {
           linked: false,
           latest: backups.isEmpty ? null : backups.first,
           hasLocalData: hasData,
+          fromOtherAccount: _log.isLinkedToAnother(params.userId),
         ));
   }
 }
@@ -154,6 +162,9 @@ class LinkAccount extends UseCase<Unit, CreateBackupParams> {
 /// Remembers what this device has saved, and to which account.
 abstract class BackupLog {
   bool isLinked(String userId);
+
+  /// The data here was last saved to a different account.
+  bool isLinkedToAnother(String userId);
   Future<void> link(String userId);
 
   DateTime? get lastBackupAt;

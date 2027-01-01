@@ -44,12 +44,17 @@ Fajr, the sun crosses each prayer, and the moon shows the day of the Hijri month
   calculated there too.
 - App news needs an anonymous Firebase token. It is made only after setup, and
   turning the switch off deletes it.
-- Location can be replaced by choosing a city.
+- Only an approximate location is asked for, and it is kept to about a kilometre.
+  Choosing a city replaces it.
 - [Firestore rules](firestore.rules) let an account reach only its own backups,
   and check what is written.
+- Signing out of all devices closes the account's data to every earlier sign-in,
+  a lost phone included.
+- A version with a security hole can be closed from Firebase Remote Config.
 - An account and all its backups can be deleted in the app.
 - Release builds are shrunk and obfuscated, refuse plain HTTP, and keep the
   database out of Android's system backup.
+- Risks, tests and known limits: [SECURITY.md](SECURITY.md).
 
 ## How it is built
 

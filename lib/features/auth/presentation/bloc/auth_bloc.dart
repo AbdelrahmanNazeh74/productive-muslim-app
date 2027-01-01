@@ -31,6 +31,11 @@ class AuthSignOutRequested extends AuthEvent {
   const AuthSignOutRequested();
 }
 
+/// Looks whether another device has signed this one out.
+class AuthSessionCheckRequested extends AuthEvent {
+  const AuthSessionCheckRequested();
+}
+
 // Internal — fired by the auth state stream.
 class _AuthStateChanged extends AuthEvent {
   final AuthUser? user;
@@ -68,6 +73,12 @@ class AuthUnauthenticated extends AuthState {
   const AuthUnauthenticated();
 }
 
+/// Another device signed this one out. The person goes on as a guest right
+/// after, with the data on this device.
+class AuthSessionEnded extends AuthState {
+  const AuthSessionEnded();
+}
+
 class AuthError extends AuthState {
   final String message;
   const AuthError(this.message);
@@ -81,6 +92,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final SignInWithGoogle _signInWithGoogle;
   final SignInAsGuest _signInAsGuest;
   final SignOut _signOut;
+  final EndClosedSession _endClosedSession;
   final GetCurrentUser _getCurrentUser;
   final WatchAuthState _watchAuthState;
 
@@ -90,11 +102,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required SignInWithGoogle signInWithGoogle,
     required SignInAsGuest signInAsGuest,
     required SignOut signOut,
+    required EndClosedSession endClosedSession,
     required GetCurrentUser getCurrentUser,
     required WatchAuthState watchAuthState,
   })  : _signInWithGoogle = signInWithGoogle,
         _signInAsGuest = signInAsGuest,
         _signOut = signOut,
+        _endClosedSession = endClosedSession,
         _getCurrentUser = getCurrentUser,
         _watchAuthState = watchAuthState,
         super(const AuthInitial()) {
@@ -102,6 +116,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthSignInRequested>(_onSignInRequested);
     on<AuthGuestRequested>(_onGuestRequested);
     on<AuthSignOutRequested>(_onSignOutRequested);
+    on<AuthSessionCheckRequested>(_onSessionCheckRequested);
     on<_AuthStateChanged>(_onStateChanged);
 
     _authSub = _watchAuthState().listen((user) {
@@ -158,6 +173,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     await _signOut(const NoParams());
     emit(const AuthUnauthenticated());
+  }
+
+  Future<void> _onSessionCheckRequested(
+    AuthSessionCheckRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    final current = state;
+    if (current is! AuthAuthenticated || current.user.isAnonymous) return;
+    if (!await _endClosedSession()) return;
+    emit(const AuthSessionEnded());
+    add(const AuthGuestRequested());
   }
 
   void _onStateChanged(

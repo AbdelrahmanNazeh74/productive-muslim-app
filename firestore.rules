@@ -1,27 +1,54 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // People reach only their own backups, and a backup has to look like one
-    // this app made. A phone updates its own backup of the day.
-    match /users/{userId}/backups/{backupId} {
+    match /users/{userId} {
       function isOwner() {
         return request.auth != null && request.auth.uid == userId
             && request.auth.token.firebase.sign_in_provider != 'anonymous';
       }
-      function isBackup(d) {
-        return d.keys().hasOnly(
-              ['userId', 'createdAt', 'appVersion', 'habitCount', 'data'])
-            && d.keys().hasAll(
-              ['userId', 'createdAt', 'appVersion', 'habitCount', 'data'])
-            && d.userId == userId
-            && d.createdAt is string && d.createdAt.size() < 40
-            && d.appVersion is string && d.appVersion.size() < 20
-            && d.habitCount is int && d.habitCount >= 0
-            && d.data is bytes && d.data.size() <= 1000000;
+
+      // Signing out of every phone leaves a time behind, see security/sessions.
+      // A sign-in from before it opens nothing any more, even though Firebase
+      // still accepts its token.
+      function sessionIsOpen() {
+        let sessions = /databases/$(database)/documents/users/$(userId)/security/sessions;
+        return !exists(sessions)
+            || request.auth.token.auth_time
+                > get(sessions).data.validAfter.toMillis() / 1000;
       }
-      allow read, delete: if isOwner();
-      allow create, update: if isOwner() && isBackup(request.resource.data);
+
+      // People reach only their own backups, and a backup has to look like one
+      // this app made. A phone updates its own backup of the day.
+      match /backups/{backupId} {
+        function isBackup(d) {
+          return d.keys().hasOnly(
+                ['userId', 'createdAt', 'appVersion', 'habitCount', 'data'])
+              && d.keys().hasAll(
+                ['userId', 'createdAt', 'appVersion', 'habitCount', 'data'])
+              && d.userId == userId
+              && d.createdAt is string && d.createdAt.size() < 40
+              && d.appVersion is string && d.appVersion.size() < 20
+              && d.habitCount is int && d.habitCount >= 0
+              && d.data is bytes && d.data.size() <= 1000000;
+        }
+        allow read, delete: if isOwner() && sessionIsOpen();
+        // A day and the phone's random id.
+        allow create, update: if isOwner() && sessionIsOpen()
+            && backupId.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9a-f-]{36}')
+            && isBackup(request.resource.data);
+      }
+
+      // When the person last signed out of every phone. The time is the
+      // server's, and only a session that is still open can move it.
+      match /security/sessions {
+        allow get: if isOwner();
+        allow create, update: if isOwner() && sessionIsOpen()
+            && request.resource.data.keys().hasOnly(['validAfter'])
+            && request.resource.data.validAfter == request.time;
+        // Goes with the account, which asks for a new sign-in first.
+        allow delete: if isOwner() && sessionIsOpen()
+            && request.time.toMillis() / 1000 - request.auth.token.auth_time < 300;
+      }
     }
 
     // Everything else is closed.

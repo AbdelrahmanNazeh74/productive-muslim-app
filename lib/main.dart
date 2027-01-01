@@ -11,6 +11,7 @@ import 'core/di/environment_config.dart';
 import 'l10n/app_localizations.dart';
 import 'core/navigation/app_router.dart';
 import 'core/services/isar_service.dart';
+import 'core/services/update_gate.dart';
 import 'core/usecases/usecase.dart';
 import 'features/auth/domain/entities/auth_user.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
@@ -22,6 +23,7 @@ import 'features/settings/domain/entities/app_settings.dart';
 import 'features/settings/presentation/bloc/settings_bloc.dart';
 import 'shared/l10n/labels.dart';
 import 'shared/theme/app_theme.dart';
+import 'shared/widgets/update_required.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -119,6 +121,8 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
   Timer? _notificationTimer;
   Timer? _backupTimer;
   late final StreamSubscription<void> _dataChanges;
+  final _updates =
+      EnvironmentConfig.firebaseAvailable ? UpdateGate() : null;
   late final _router = AppRouter.buildRouter(
     existingProfile: widget.existingProfile,
     authUser: widget.authUser,
@@ -130,6 +134,7 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
     WidgetsBinding.instance.addObserver(this);
     _authBloc = AppDependencies.createAuthBloc()
       ..add(const AuthCheckRequested());
+    unawaited(_updates?.check());
     _backupBloc = AppDependencies.createBackupBloc();
     _dataChanges =
         AppDependencies.localData.changes.listen((_) => _backUpSoon());
@@ -166,6 +171,7 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
     if (state == AppLifecycleState.resumed) {
       // Keeps the rolling window full for people who open the app daily.
       unawaited(AppDependencies.refreshNotifications());
+      unawaited(_updates?.check());
     }
     if (state == AppLifecycleState.paused) {
       // Android may close the app before the timer does this.
@@ -176,6 +182,7 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
 
   @override
   Widget build(BuildContext context) {
+    final closed = _updates?.closed;
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _authBloc),
@@ -202,11 +209,20 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
               _backUpSoon();
             },
           ),
-          // Signing in from inside the app, with the phone already set up.
+          // At the start, and after signing in from inside the app with the
+          // phone already set up.
           BlocListener<AuthBloc, AuthState>(
             listenWhen: (_, curr) =>
                 curr is AuthAuthenticated && !curr.user.isAnonymous,
-            listener: (_, __) => _backUpSoon(),
+            listener: (_, __) {
+              _authBloc.add(const AuthSessionCheckRequested());
+              _backUpSoon();
+            },
+          ),
+          BlocListener<BackupBloc, BackupState>(
+            listenWhen: (_, curr) => curr is BackupRefused,
+            listener: (_, __) =>
+                _authBloc.add(const AuthSessionCheckRequested()),
           ),
           BlocListener<BackupBloc, BackupState>(
             listenWhen: (_, curr) => curr is RestoreSuccess,
@@ -245,7 +261,9 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
                 child: MediaQuery(
                   data: MediaQuery.of(context).copyWith(
                       alwaysUse24HourFormat: shown.show24HourTime),
-                  child: child!,
+                  child: closed == null
+                      ? child!
+                      : UpdateRequired(closed: closed, child: child!),
                 ),
               ),
               title: 'Productive Muslim',

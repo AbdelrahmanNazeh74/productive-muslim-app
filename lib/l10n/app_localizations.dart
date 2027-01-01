@@ -2144,7 +2144,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyBody2.
   ///
   /// In en, this message translates to:
-  /// **'If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Without signing in, two things use the internet: crash reports with no personal details, and App news, which gives this phone an anonymous number so messages can reach it. You can turn App news off in Notifications.'**
+  /// **'If you sign in and use cloud backup, a copy is stored in your own account so you can restore it. Without signing in, three things use the internet: crash reports with no personal details, a check for urgent security updates, and App news, which gives this phone an anonymous number so messages can reach it. You can turn App news off in Notifications.'**
   String get privacyBody2;
 
   /// No description provided for @resetSettings.
@@ -2968,6 +2968,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your data is saved to your account by itself after every change, and comes back when you sign in.'**
   String get bkAuto;
+
+  /// No description provided for @signOutAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of all devices'**
+  String get signOutAll;
+
+  /// No description provided for @signOutAllSub.
+  ///
+  /// In en, this message translates to:
+  /// **'For a lost phone, or one you signed in on and left'**
+  String get signOutAllSub;
+
+  /// No description provided for @signOutAllBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No device can open your cloud data until someone signs in on it again, this one included. What is already on each device stays there.'**
+  String get signOutAllBody;
+
+  /// No description provided for @signOutAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All devices are signed out.'**
+  String get signOutAllDone;
+
+  /// No description provided for @sessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'You were signed out from another device. Your data is still on this phone.'**
+  String get sessionEnded;
+
+  /// No description provided for @otherAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Whose data is this?'**
+  String get otherAccountTitle;
+
+  /// No description provided for @otherAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The data on this phone was saved to a different account. Saving it here puts it in the account you have just signed in to.'**
+  String get otherAccountBody;
+
+  /// No description provided for @otherAccountSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to this account'**
+  String get otherAccountSave;
+
+  /// No description provided for @updateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please update the app'**
+  String get updateTitle;
+
+  /// No description provided for @updateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This version has a security problem that the new one fixes. Your data on this phone is kept.'**
+  String get updateBody;
+
+  /// No description provided for @updateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the update'**
+  String get updateButton;
+
+  /// No description provided for @updateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The page could not be opened.'**
+  String get updateFailed;
 }
 
 class _AppLocalizationsDelegate

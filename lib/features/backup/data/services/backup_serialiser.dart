@@ -1,3 +1,4 @@
+import '../../../../core/utils/rough_location.dart';
 import '../../../../features/habits/domain/entities/habit.dart';
 import '../../../../features/onboarding/domain/entities/user_profile.dart';
 import '../../../../features/settings/domain/entities/app_settings.dart';
@@ -23,8 +24,8 @@ class BackupSerialiser {
         'workEndHour': p.workEndHour,
         'workEndMinute': p.workEndMinute,
         'workDays': p.workDays,
-        'latitude': p.latitude,
-        'longitude': p.longitude,
+        'latitude': roughly(p.latitude),
+        'longitude': roughly(p.longitude),
         'city': p.city,
         'timezone': p.timezone,
         'calculationMethod': p.calculationMethod,

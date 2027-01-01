@@ -64,3 +64,7 @@ assets/audio/*.mp3
 # pubspec.lock is intentionally tracked for reproducible builds.
 # Uncomment the line below only for published Dart packages.
 # pubspec.lock
+
+# Firestore rules test
+tool/rules_test/node_modules/
+*-debug.log

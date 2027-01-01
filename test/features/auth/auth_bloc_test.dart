@@ -15,6 +15,7 @@ import 'package:productive_muslim/features/auth/presentation/bloc/auth_bloc.dart
 class MockSignInWithGoogle extends Mock implements SignInWithGoogle {}
 class MockSignInAsGuest extends Mock implements SignInAsGuest {}
 class MockSignOut extends Mock implements SignOut {}
+class MockEndClosedSession extends Mock implements EndClosedSession {}
 class MockGetCurrentUser extends Mock implements GetCurrentUser {}
 class MockWatchAuthState extends Mock implements WatchAuthState {}
 
@@ -40,11 +41,13 @@ AuthBloc _makeBloc({
   required MockSignOut signOut,
   required MockGetCurrentUser getUser,
   required MockWatchAuthState watch,
+  MockEndClosedSession? endClosed,
 }) =>
     AuthBloc(
       signInWithGoogle: signIn,
       signInAsGuest: signInGuest,
       signOut: signOut,
+      endClosedSession: endClosed ?? MockEndClosedSession(),
       getCurrentUser: getUser,
       watchAuthState: watch,
     );
@@ -297,4 +300,48 @@ void main() {
       const AuthAuthenticated(_googleUser),
     ],
   );
+
+  group('a session ended from another device', () {
+    AuthBloc bloc(bool ended) {
+      final endClosed = MockEndClosedSession();
+      when(endClosed.call).thenAnswer((_) async => ended);
+      when(() => mockSignInGuest(any()))
+          .thenAnswer((_) async => const Right(_guestUser));
+      return _makeBloc(
+          signIn: mockSignIn,
+          signInGuest: mockSignInGuest,
+          signOut: mockSignOut,
+          getUser: mockGetUser,
+          watch: mockWatch,
+          endClosed: endClosed);
+    }
+
+    blocTest<AuthBloc, AuthState>(
+      'says so and goes on as a guest',
+      build: () => bloc(true),
+      seed: () => const AuthAuthenticated(_googleUser),
+      act: (b) => b.add(const AuthSessionCheckRequested()),
+      expect: () => const [
+        AuthSessionEnded(),
+        AuthLoading(),
+        AuthAuthenticated(_guestUser),
+      ],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'an open one changes nothing',
+      build: () => bloc(false),
+      seed: () => const AuthAuthenticated(_googleUser),
+      act: (b) => b.add(const AuthSessionCheckRequested()),
+      expect: () => const <AuthState>[],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'a guest has none',
+      build: () => bloc(true),
+      seed: () => const AuthAuthenticated(_guestUser),
+      act: (b) => b.add(const AuthSessionCheckRequested()),
+      expect: () => const <AuthState>[],
+    );
+  });
 }

@@ -50,6 +50,25 @@ class DataPage extends StatelessWidget {
     showNote(context, context.l10n.signOutDone);
   }
 
+  Future<void> _signOutEverywhere(BuildContext context) async {
+    final l = context.l10n;
+    final bloc = context.read<AuthBloc>();
+    final confirmed = await confirmAction(
+      context,
+      title: l.signOutAll,
+      body: l.signOutAllBody,
+      action: l.signOutAll,
+    );
+    if (!confirmed) return;
+    final done =
+        (await AppDependencies.signOutEverywhere(const NoParams())).isRight();
+    // It also fails when another device has already ended this session.
+    bloc.add(done
+        ? const AuthGuestRequested()
+        : const AuthSessionCheckRequested());
+    if (context.mounted) showNote(context, done ? l.signOutAllDone : l.bkFailed);
+  }
+
   Future<void> _deleteAccount(BuildContext context) async {
     final l = context.l10n;
     final bloc = context.read<AuthBloc>();
@@ -97,6 +116,11 @@ class DataPage extends StatelessWidget {
             title: l.signOut,
             note: l.signOutSub,
             onTap: () => _signOut(context),
+          ),
+          LinkRow(
+            title: l.signOutAll,
+            note: l.signOutAllSub,
+            onTap: () => _signOutEverywhere(context),
           ),
           LinkRow(
             title: l.deleteAccount,

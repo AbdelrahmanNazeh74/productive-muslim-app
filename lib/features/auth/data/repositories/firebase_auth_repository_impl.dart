@@ -8,6 +8,7 @@ import '../../../../core/errors/failures.dart';
 import '../../domain/entities/auth_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../../../firebase_options.dart';
+import '../services/account_sessions.dart';
 
 /// Google accounts through Firebase. A guest is only a note on this device, so
 /// guest mode works offline and sends nothing anywhere.
@@ -17,16 +18,19 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
   final SharedPreferences _prefs;
   final fb.FirebaseAuth _auth;
   final GoogleSignIn _googleSignIn;
+  final AccountSessions _sessions;
 
   FirebaseAuthRepositoryImpl(
     this._prefs, {
     fb.FirebaseAuth? auth,
     GoogleSignIn? googleSignIn,
+    AccountSessions? sessions,
   })  : _auth = auth ?? fb.FirebaseAuth.instance,
         _googleSignIn = googleSignIn ?? GoogleSignIn(
               scopes: ['email'],
               serverClientId: DefaultFirebaseOptions.webClientId,
-            );
+            ),
+        _sessions = sessions ?? AccountSessions();
 
   Future<fb.AuthCredential?> _askGoogle() async {
     final account = await _googleSignIn.signIn();
@@ -69,10 +73,52 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
   Future<Either<Failure, Unit>> signOut() async {
     try {
       await _prefs.remove(_guestKey);
-      await Future.wait([_auth.signOut(), _googleSignIn.signOut()]);
+      await _auth.signOut();
+      await _forgetGoogle();
       return const Right(unit);
     } catch (e) {
       return Left(AuthFailure('Sign-out failed: $e'));
+    }
+  }
+
+  /// So that Google asks which account the next time. The person is signed out
+  /// of the app with or without it.
+  Future<void> _forgetGoogle() async {
+    try {
+      await _googleSignIn.signOut();
+    } catch (_) {
+      return;
+    }
+  }
+
+  @override
+  Future<Either<Failure, Unit>> signOutEverywhere() async {
+    final user = _auth.currentUser;
+    if (user == null || user.isAnonymous) {
+      return const Left(AuthFailure('No account to sign out of.'));
+    }
+    try {
+      await _sessions.endAll(user.uid);
+    } catch (e) {
+      return Left(AuthFailure('Could not end the sessions: $e'));
+    }
+    return signOut();
+  }
+
+  @override
+  Future<bool> sessionHasEnded() async {
+    final user = _auth.currentUser;
+    if (user == null || user.isAnonymous) return false;
+    try {
+      final ended = await _sessions.endedAt(user.uid);
+      if (ended == null) return false;
+      final signedInAt = (await user.getIdTokenResult()).authTime;
+      // Whole seconds, and the same comparison as in firestore.rules.
+      return signedInAt != null &&
+          signedInAt.millisecondsSinceEpoch ~/ 1000 <=
+              ended.millisecondsSinceEpoch ~/ 1000;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -94,8 +140,14 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
       if (!await eraseCloudData(user.uid)) {
         return const Left(AuthFailure('Cloud data could not be erased.'));
       }
+      await _sessions.forget(user.uid);
       await user.delete();
-      await _googleSignIn.disconnect();
+      try {
+        await _googleSignIn.disconnect();
+      } catch (_) {
+        // The account is gone. Only Google's list of connected apps still
+        // names this one.
+      }
       return const Right(unit);
     } catch (e) {
       return Left(AuthFailure('Account deletion failed: $e'));

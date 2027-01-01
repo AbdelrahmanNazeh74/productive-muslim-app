@@ -1,3 +1,6 @@
+import 'dart:developer';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -27,6 +30,22 @@ class EnvironmentConfig {
       _firebaseAvailable = true;
     } catch (_) {
       _firebaseAvailable = false;
+      return;
+    }
+    await _keepNoCloudCopy();
+  }
+
+  /// Firestore would keep a copy of every backup on the phone, and signing out
+  /// does not erase it. The app reads from the server only, so it needs none.
+  static Future<void> _keepNoCloudCopy() async {
+    final db = FirebaseFirestore.instance;
+    db.settings = const Settings(persistenceEnabled: false);
+    try {
+      // What earlier versions left behind.
+      await db.clearPersistence();
+    } catch (e) {
+      log('Could not clear the Firestore copy',
+          name: 'EnvironmentConfig', error: e);
     }
   }
 

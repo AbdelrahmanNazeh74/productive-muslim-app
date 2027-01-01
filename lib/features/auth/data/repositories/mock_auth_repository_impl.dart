@@ -70,6 +70,12 @@ class MockAuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<Either<Failure, Unit>> signOutEverywhere() => signOut();
+
+  @override
+  Future<bool> sessionHasEnded() async => false;
+
+  @override
   Future<Either<Failure, Unit>> deleteAccount(
       Future<bool> Function(String userId) eraseCloudData) async {
     final user = (await getCurrentUser()).fold((_) => null, (u) => u);
