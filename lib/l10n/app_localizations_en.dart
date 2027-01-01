@@ -151,6 +151,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count day streak',
       one: '1 day streak',
+      zero: 'No streak',
     );
     return '$_temp0';
   }
@@ -233,4 +234,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splashTagline => 'Balance. Worship. Grow.';
+
+  @override
+  String get errorLocationPermission =>
+      'Location permission denied. Please enable it in Settings.';
+
+  @override
+  String get errorLocationDisabled =>
+      'Location services are disabled. Please enable Location in Settings.';
+
+  @override
+  String get errorLocationTimeout =>
+      'Location request timed out. Please try again.';
+
+  @override
+  String get errorCouldNotGetLocation =>
+      'Could not get your location. Please try again.';
+
+  @override
+  String get onboardingNameGenderRequired =>
+      'Please enter your name (at least 2 characters) and select your gender.';
+
+  @override
+  String get onboardingOccupationRequired => 'Please select your occupation.';
+
+  @override
+  String get onboardingWorkScheduleRequired =>
+      'Please select at least one work day and a valid time range.';
+
+  @override
+  String get onboardingLocationRequired =>
+      'Tap \'Use My Location\' to fetch your coordinates before continuing.';
+
+  @override
+  String get onboardingFieldsRequired => 'Please complete all required fields.';
+
+  @override
+  String get profileSavedSuccess => 'Profile saved successfully';
+
+  @override
+  String get backupSuccess => 'Backup complete';
+
+  @override
+  String get backupFailed => 'Backup failed. Please try again.';
+
+  @override
+  String get backupInProgress => 'Backing up…';
+
+  @override
+  String get noHabitsYet => 'No habits yet';
+
+  @override
+  String get noHabitsMessage =>
+      'Tap + to add your first habit, or we\'ll seed spiritual defaults from your profile.';
+
+  @override
+  String get addHabit => 'Add Habit';
+
+  @override
+  String get editHabit => 'Edit Habit';
+
+  @override
+  String get newHabit => 'New Habit';
+
+  @override
+  String get addNewHabit => 'Add new habit';
+
+  @override
+  String get excuseToday => 'Excuse Today?';
+
+  @override
+  String get excuseTodayMessage =>
+      'Your streak will be preserved but today won\'t count toward it.';
+
+  @override
+  String get allStreaks => 'All Streaks';
+
+  @override
+  String get todayHabits => 'Today\'s Habits';
+
+  @override
+  String get weeklyScoreTab => 'Weekly Score';
+
+  @override
+  String get ramadanMubarak => 'Ramadan Mubarak';
+
+  @override
+  String get enableRamadanMode => 'Enable';
+
+  @override
+  String get disableRamadanMode => 'Disable';
+
+  @override
+  String get ramadanModeDisableTitle => 'Disable Ramadan Mode?';
+
+  @override
+  String get ramadanModeDisableMessage =>
+      'Your timeline will switch back to the standard daily schedule.';
+
+  @override
+  String get signOutConfirmTitle => 'Sign Out?';
+
+  @override
+  String get signOutConfirmMessage =>
+      'Your data is backed up to the cloud and will be available when you sign back in.';
+
+  @override
+  String get guestModeWarning =>
+      'Guest mode: all data is local-only. Sign in later to enable cloud backup.';
+
+  @override
+  String get prayerDebugTitle => 'Prayer Debug';
+
+  @override
+  String get prayerDebugRewarm => 'Rewarm 30-Day Cache';
+
+  @override
+  String get prayerDebugLocation => 'Location';
+
+  @override
+  String get prayerDebugCalculation => 'Calculation';
+
+  @override
+  String get prayerDebugTodayTimes => 'Today\'s Prayer Times';
 }

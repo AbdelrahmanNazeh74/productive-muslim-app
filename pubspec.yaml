@@ -118,8 +118,6 @@ flutter:
   generate: true  # Enables flutter gen-l10n for lib/l10n/*.arb files
   uses-material-design: true
   assets:
-    - assets/images/
-    - assets/icons/
     - assets/icon/
     - assets/animations/
     - assets/notifications/

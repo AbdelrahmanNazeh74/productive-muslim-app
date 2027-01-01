@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -371,7 +368,7 @@ abstract class AppLocalizations {
   /// Streak count label on habit cards
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 day streak} other{{count} day streak}}'**
+  /// **'{count, plural, =0{No streak} =1{1 day streak} other{{count} day streak}}'**
   String habitStreak(int count);
 
   /// Ramadan mode toggle label
@@ -529,6 +526,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Balance. Worship. Grow.'**
   String get splashTagline;
+
+  /// Error when location permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission denied. Please enable it in Settings.'**
+  String get errorLocationPermission;
+
+  /// Error when device location services are off
+  ///
+  /// In en, this message translates to:
+  /// **'Location services are disabled. Please enable Location in Settings.'**
+  String get errorLocationDisabled;
+
+  /// Error when location lookup times out
+  ///
+  /// In en, this message translates to:
+  /// **'Location request timed out. Please try again.'**
+  String get errorLocationTimeout;
+
+  /// Generic location fetch failure
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get your location. Please try again.'**
+  String get errorCouldNotGetLocation;
+
+  /// Onboarding step 1 validation
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your name (at least 2 characters) and select your gender.'**
+  String get onboardingNameGenderRequired;
+
+  /// Onboarding step 2 validation
+  ///
+  /// In en, this message translates to:
+  /// **'Please select your occupation.'**
+  String get onboardingOccupationRequired;
+
+  /// Onboarding step 3 validation
+  ///
+  /// In en, this message translates to:
+  /// **'Please select at least one work day and a valid time range.'**
+  String get onboardingWorkScheduleRequired;
+
+  /// Onboarding step 4 validation: location not yet fetched
+  ///
+  /// In en, this message translates to:
+  /// **'Tap \'Use My Location\' to fetch your coordinates before continuing.'**
+  String get onboardingLocationRequired;
+
+  /// Generic onboarding validation fallback
+  ///
+  /// In en, this message translates to:
+  /// **'Please complete all required fields.'**
+  String get onboardingFieldsRequired;
+
+  /// Snackbar shown after profile is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Profile saved successfully'**
+  String get profileSavedSuccess;
+
+  /// Snackbar shown after successful backup
+  ///
+  /// In en, this message translates to:
+  /// **'Backup complete'**
+  String get backupSuccess;
+
+  /// Snackbar shown when backup fails
+  ///
+  /// In en, this message translates to:
+  /// **'Backup failed. Please try again.'**
+  String get backupFailed;
+
+  /// Status label while backup is in progress
+  ///
+  /// In en, this message translates to:
+  /// **'Backing up…'**
+  String get backupInProgress;
+
+  /// Empty state title on habits page
+  ///
+  /// In en, this message translates to:
+  /// **'No habits yet'**
+  String get noHabitsYet;
+
+  /// Empty state body on habits page
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to add your first habit, or we\'ll seed spiritual defaults from your profile.'**
+  String get noHabitsMessage;
+
+  /// Button label for creating a new habit
+  ///
+  /// In en, this message translates to:
+  /// **'Add Habit'**
+  String get addHabit;
+
+  /// Button label for editing an existing habit
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Habit'**
+  String get editHabit;
+
+  /// Sheet title for new habit form
+  ///
+  /// In en, this message translates to:
+  /// **'New Habit'**
+  String get newHabit;
+
+  /// FAB tooltip on habits page
+  ///
+  /// In en, this message translates to:
+  /// **'Add new habit'**
+  String get addNewHabit;
+
+  /// Dialog title for excusing today's habit
+  ///
+  /// In en, this message translates to:
+  /// **'Excuse Today?'**
+  String get excuseToday;
+
+  /// Dialog body for excuse-today confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Your streak will be preserved but today won\'t count toward it.'**
+  String get excuseTodayMessage;
+
+  /// Label for the all-streaks section on habits page
+  ///
+  /// In en, this message translates to:
+  /// **'All Streaks'**
+  String get allStreaks;
+
+  /// Tab label for today's habits
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Habits'**
+  String get todayHabits;
+
+  /// Tab label for weekly score view
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Score'**
+  String get weeklyScoreTab;
+
+  /// Ramadan greeting shown on dashboard
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan Mubarak'**
+  String get ramadanMubarak;
+
+  /// Button to enable Ramadan mode
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get enableRamadanMode;
+
+  /// Button to disable Ramadan mode
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get disableRamadanMode;
+
+  /// Confirmation dialog title for disabling Ramadan mode
+  ///
+  /// In en, this message translates to:
+  /// **'Disable Ramadan Mode?'**
+  String get ramadanModeDisableTitle;
+
+  /// Confirmation dialog body for disabling Ramadan mode
+  ///
+  /// In en, this message translates to:
+  /// **'Your timeline will switch back to the standard daily schedule.'**
+  String get ramadanModeDisableMessage;
+
+  /// Sign-out confirmation dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Out?'**
+  String get signOutConfirmTitle;
+
+  /// Sign-out confirmation dialog body
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is backed up to the cloud and will be available when you sign back in.'**
+  String get signOutConfirmMessage;
+
+  /// Warning shown to users continuing as guest
+  ///
+  /// In en, this message translates to:
+  /// **'Guest mode: all data is local-only. Sign in later to enable cloud backup.'**
+  String get guestModeWarning;
+
+  /// Title of the prayer debug page
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Debug'**
+  String get prayerDebugTitle;
+
+  /// Button to rewarm the prayer cache
+  ///
+  /// In en, this message translates to:
+  /// **'Rewarm 30-Day Cache'**
+  String get prayerDebugRewarm;
+
+  /// Section header for location info on prayer debug page
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get prayerDebugLocation;
+
+  /// Section header for calculation settings on prayer debug page
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation'**
+  String get prayerDebugCalculation;
+
+  /// Section header for today's times on prayer debug page
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Prayer Times'**
+  String get prayerDebugTodayTimes;
 }
 
 class _AppLocalizationsDelegate

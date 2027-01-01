@@ -149,8 +149,11 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count أيام متواصلة',
+      many: '$count يوماً متواصلاً',
+      few: '$count أيام متواصلة',
       two: 'يومان متواصلان',
       one: 'يوم واحد متواصل',
+      zero: 'لا أيام',
     );
     return '$_temp0';
   }
@@ -232,4 +235,127 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get splashTagline => 'توازن. عبادة. نمو.';
+
+  @override
+  String get errorLocationPermission =>
+      'تم رفض إذن الموقع. يرجى تفعيله من الإعدادات.';
+
+  @override
+  String get errorLocationDisabled =>
+      'خدمات الموقع معطّلة. يرجى تفعيل الموقع من الإعدادات.';
+
+  @override
+  String get errorLocationTimeout =>
+      'انتهت مهلة طلب الموقع. يرجى المحاولة مجدداً.';
+
+  @override
+  String get errorCouldNotGetLocation =>
+      'تعذّر الحصول على موقعك. يرجى المحاولة مجدداً.';
+
+  @override
+  String get onboardingNameGenderRequired =>
+      'يرجى إدخال اسمك (حرفان على الأقل) وتحديد جنسك.';
+
+  @override
+  String get onboardingOccupationRequired => 'يرجى تحديد مهنتك.';
+
+  @override
+  String get onboardingWorkScheduleRequired =>
+      'يرجى تحديد يوم عمل واحد على الأقل ونطاق زمني صحيح.';
+
+  @override
+  String get onboardingLocationRequired =>
+      'اضغط على \'استخدام موقعي\' لجلب إحداثياتك قبل المتابعة.';
+
+  @override
+  String get onboardingFieldsRequired => 'يرجى إكمال جميع الحقول المطلوبة.';
+
+  @override
+  String get profileSavedSuccess => 'تم حفظ الملف الشخصي بنجاح';
+
+  @override
+  String get backupSuccess => 'اكتملت النسخة الاحتياطية';
+
+  @override
+  String get backupFailed => 'فشلت النسخة الاحتياطية. يرجى المحاولة مجدداً.';
+
+  @override
+  String get backupInProgress => 'جارٍ النسخ الاحتياطي…';
+
+  @override
+  String get noHabitsYet => 'لا توجد عادات بعد';
+
+  @override
+  String get noHabitsMessage =>
+      'اضغط + لإضافة أول عادة، أو سنقترح عادات روحية من ملفك الشخصي.';
+
+  @override
+  String get addHabit => 'إضافة عادة';
+
+  @override
+  String get editHabit => 'تعديل العادة';
+
+  @override
+  String get newHabit => 'عادة جديدة';
+
+  @override
+  String get addNewHabit => 'إضافة عادة جديدة';
+
+  @override
+  String get excuseToday => 'عذر اليوم؟';
+
+  @override
+  String get excuseTodayMessage =>
+      'سيتم الحفاظ على سلسلة أيامك لكن اليوم لن يُحسب ضمنها.';
+
+  @override
+  String get allStreaks => 'جميع السلاسل';
+
+  @override
+  String get todayHabits => 'عادات اليوم';
+
+  @override
+  String get weeklyScoreTab => 'النتيجة الأسبوعية';
+
+  @override
+  String get ramadanMubarak => 'رمضان مبارك';
+
+  @override
+  String get enableRamadanMode => 'تفعيل';
+
+  @override
+  String get disableRamadanMode => 'تعطيل';
+
+  @override
+  String get ramadanModeDisableTitle => 'تعطيل وضع رمضان؟';
+
+  @override
+  String get ramadanModeDisableMessage =>
+      'سيعود جدولك إلى الجدول اليومي المعتاد.';
+
+  @override
+  String get signOutConfirmTitle => 'تسجيل الخروج؟';
+
+  @override
+  String get signOutConfirmMessage =>
+      'بياناتك محفوظة في السحابة وستكون متاحة عند تسجيل الدخول مجدداً.';
+
+  @override
+  String get guestModeWarning =>
+      'وضع الضيف: جميع البيانات محلية فقط. سجّل دخولك لاحقاً لتفعيل النسخ الاحتياطي.';
+
+  @override
+  String get prayerDebugTitle => 'تشخيص الصلاة';
+
+  @override
+  String get prayerDebugRewarm => 'إعادة تحميل ذاكرة التخزين (30 يوماً)';
+
+  @override
+  String get prayerDebugLocation => 'الموقع';
+
+  @override
+  String get prayerDebugCalculation => 'طريقة الحساب';
+
+  @override
+  String get prayerDebugTodayTimes => 'مواقيت صلاة اليوم';
 }
