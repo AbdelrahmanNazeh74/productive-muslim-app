@@ -154,6 +154,7 @@ class BackupSerialiser {
         'asrNotification': s.asrNotification,
         'maghribNotification': s.maghribNotification,
         'ishaNotification': s.ishaNotification,
+        'adhanVoice': s.adhanVoice,
         'habitReminders': s.habitReminders,
         'quranReminder': s.quranReminder,
         'appUpdates': s.appUpdates,
@@ -174,6 +175,8 @@ class BackupSerialiser {
         asrNotification: m['asrNotification'] as bool? ?? true,
         maghribNotification: m['maghribNotification'] as bool? ?? true,
         ishaNotification: m['ishaNotification'] as bool? ?? true,
+        adhanVoice:
+            m['adhanVoice'] as String? ?? AppSettings.defaults.adhanVoice,
         habitReminders: m['habitReminders'] as bool? ?? true,
         quranReminder: m['quranReminder'] as bool? ?? true,
         appUpdates: m['appUpdates'] as bool? ?? true,

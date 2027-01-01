@@ -28,6 +28,7 @@ import '../../features/prayer/domain/usecases/prayer_link.dart';
 import '../../features/prayer/domain/repositories/prayer_cache_repository.dart';
 import '../../features/ramadan/domain/usecases/hijri_converter.dart';
 import '../usecases/usecase.dart';
+import '../services/adhan_voice.dart';
 import '../services/prayer_cache_service.dart';
 import '../services/push_service.dart';
 import '../services/prayer_notification_planner.dart';
@@ -272,6 +273,7 @@ class AppDependencies {
         ),
         bufferMinutes: profile.prayerBufferMinutes,
         language: settings.language,
+        voice: AdhanVoice.byId(settings.adhanVoice),
       );
     } catch (e, stack) {
       // Scheduling must never stop the app, e.g. on a desktop platform that

@@ -1613,4 +1613,58 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifUpdatesSub => 'رسائل قليلة عن المميزات الجديدة';
+
+  @override
+  String get adhanVoice => 'صوت الأذان';
+
+  @override
+  String get adhanVoiceSub =>
+      'يُرفع عند دخول وقت الصلاة بمستوى صوت إشعارات هاتفك، ولا يُسمع في الوضع الصامت.';
+
+  @override
+  String get adhanChoose => 'اختر الصوت';
+
+  @override
+  String get adhanKhalafOne => 'أحمد خلف';
+
+  @override
+  String get adhanKhalafTwo => 'أحمد خلف، تسجيل ثانٍ';
+
+  @override
+  String get adhanAaqib => 'عاقب عزيز';
+
+  @override
+  String get adhanAsim => 'عاصم جاويد';
+
+  @override
+  String get adhanPhone => 'نغمة إشعارات الهاتف';
+
+  @override
+  String get adhanPhoneSub => 'نغمة قصيرة بدون أذان';
+
+  @override
+  String get adhanFajr => 'الفجر';
+
+  @override
+  String get adhanFajrSub =>
+      'للفجر أذانه الخاص وفيه «الصلاة خير من النوم»، ولا يتغيّر مهما اخترت من الأصوات.';
+
+  @override
+  String get adhanPlay => 'استمع';
+
+  @override
+  String get adhanStop => 'أوقف';
+
+  @override
+  String get adhanPlaying => 'يُسمع الآن';
+
+  @override
+  String get adhanCredits => 'التسجيلات';
+
+  @override
+  String get adhanCreditsBody =>
+      'أحمد خلف: رخصة CC BY 4.0 من github.com/nandxorandor/Athan. عاقب عزيز: رخصة CC0 من ويكيميديا كومنز. عاصم جاويد: رخصة CC0 من أرشيف الإنترنت. جرى ضبط مستوى الصوت وحذف الصمت.';
+
+  @override
+  String get notifChannelFajr => 'أذان الفجر';
 }

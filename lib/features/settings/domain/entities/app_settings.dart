@@ -8,6 +8,9 @@ class AppSettings extends Equatable {
   final bool maghribNotification;
   final bool ishaNotification;
 
+  /// Who calls the adhan, as an [AdhanVoice] id.
+  final String adhanVoice;
+
   // Daily reminders
   final bool habitReminders;
   final bool quranReminder;
@@ -36,6 +39,7 @@ class AppSettings extends Equatable {
     this.asrNotification = true,
     this.maghribNotification = true,
     this.ishaNotification = true,
+    this.adhanVoice = 'khalaf_1',
     this.habitReminders = true,
     this.quranReminder = true,
     this.appUpdates = true,
@@ -88,6 +92,7 @@ class AppSettings extends Equatable {
     bool? asrNotification,
     bool? maghribNotification,
     bool? ishaNotification,
+    String? adhanVoice,
     bool? habitReminders,
     bool? quranReminder,
     bool? appUpdates,
@@ -107,6 +112,7 @@ class AppSettings extends Equatable {
       asrNotification: asrNotification ?? this.asrNotification,
       maghribNotification: maghribNotification ?? this.maghribNotification,
       ishaNotification: ishaNotification ?? this.ishaNotification,
+      adhanVoice: adhanVoice ?? this.adhanVoice,
       habitReminders: habitReminders ?? this.habitReminders,
       quranReminder: quranReminder ?? this.quranReminder,
       appUpdates: appUpdates ?? this.appUpdates,
@@ -130,6 +136,7 @@ class AppSettings extends Equatable {
         asrNotification,
         maghribNotification,
         ishaNotification,
+        adhanVoice,
         habitReminders,
         quranReminder,
         appUpdates,

@@ -25,6 +25,9 @@ Fajr, the sun crosses each prayer, and the moon shows the day of the Hijri month
 - **Prayer notifications.** A reminder before each prayer and an alert at its
   time, with a switch per prayer and quiet hours. Optional daily reminders for
   Quran and habits.
+- **A real adhan.** Three callers, with a recording of its own for Fajr. Each can
+  be heard before it is chosen. Every recording is openly licensed; see
+  [the sources](docs/ADHAN_RECORDINGS.md).
 - **Arabic and English.** Arabic by default, English one tap away on the first
   page. Every screen in both, in light and dark.
 - **App news.** Push messages through Firebase Cloud Messaging, in the reader's
@@ -109,4 +112,5 @@ signing and store steps are in [docs](docs).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) for the code. The adhan recordings have their own licences, listed
+in [docs/ADHAN_RECORDINGS.md](docs/ADHAN_RECORDINGS.md).

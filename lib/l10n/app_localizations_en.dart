@@ -1587,4 +1587,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifUpdatesSub => 'Now and then, about new features';
+
+  @override
+  String get adhanVoice => 'Adhan voice';
+
+  @override
+  String get adhanVoiceSub =>
+      'Plays when a prayer comes in, at your phone\'s notification volume. Silent mode keeps it quiet.';
+
+  @override
+  String get adhanChoose => 'Choose a voice';
+
+  @override
+  String get adhanKhalafOne => 'Ahmed Khalaf';
+
+  @override
+  String get adhanKhalafTwo => 'Ahmed Khalaf, second recording';
+
+  @override
+  String get adhanAaqib => 'Aaqib Azeez';
+
+  @override
+  String get adhanAsim => 'Asim Javed';
+
+  @override
+  String get adhanPhone => 'Phone\'s notification sound';
+
+  @override
+  String get adhanPhoneSub => 'A short sound, no adhan';
+
+  @override
+  String get adhanFajr => 'Fajr';
+
+  @override
+  String get adhanFajrSub =>
+      'Fajr has its own adhan, with “prayer is better than sleep”. It stays the same whichever voice you choose.';
+
+  @override
+  String get adhanPlay => 'Listen';
+
+  @override
+  String get adhanStop => 'Stop';
+
+  @override
+  String get adhanPlaying => 'Playing now';
+
+  @override
+  String get adhanCredits => 'Recordings';
+
+  @override
+  String get adhanCreditsBody =>
+      'Ahmed Khalaf: CC BY 4.0, from github.com/nandxorandor/Athan. Aaqib Azeez: CC0, from Wikimedia Commons. Asim Javed: CC0, from the Internet Archive. Volume evened out and silence trimmed.';
+
+  @override
+  String get notifChannelFajr => 'Fajr adhan';
 }

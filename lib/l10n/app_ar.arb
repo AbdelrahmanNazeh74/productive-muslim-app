@@ -452,5 +452,22 @@
   "deleteAccountBody": "يُحذف حسابك وكل النسخ السحابية نهائيًا، ويبقى ما على هذا الجهاز. سيطلب Google تسجيل الدخول مرة أخرى أولًا.",
   "deleteAccountDone": "تم حذف حسابك.",
   "notifUpdates": "أخبار التطبيق",
-  "notifUpdatesSub": "رسائل قليلة عن المميزات الجديدة"
+  "notifUpdatesSub": "رسائل قليلة عن المميزات الجديدة",
+  "adhanVoice": "صوت الأذان",
+  "adhanVoiceSub": "يُرفع عند دخول وقت الصلاة بمستوى صوت إشعارات هاتفك، ولا يُسمع في الوضع الصامت.",
+  "adhanChoose": "اختر الصوت",
+  "adhanKhalafOne": "أحمد خلف",
+  "adhanKhalafTwo": "أحمد خلف، تسجيل ثانٍ",
+  "adhanAaqib": "عاقب عزيز",
+  "adhanAsim": "عاصم جاويد",
+  "adhanPhone": "نغمة إشعارات الهاتف",
+  "adhanPhoneSub": "نغمة قصيرة بدون أذان",
+  "adhanFajr": "الفجر",
+  "adhanFajrSub": "للفجر أذانه الخاص وفيه «الصلاة خير من النوم»، ولا يتغيّر مهما اخترت من الأصوات.",
+  "adhanPlay": "استمع",
+  "adhanStop": "أوقف",
+  "adhanPlaying": "يُسمع الآن",
+  "adhanCredits": "التسجيلات",
+  "adhanCreditsBody": "أحمد خلف: رخصة CC BY 4.0 من github.com/nandxorandor/Athan. عاقب عزيز: رخصة CC0 من ويكيميديا كومنز. عاصم جاويد: رخصة CC0 من أرشيف الإنترنت. جرى ضبط مستوى الصوت وحذف الصمت.",
+  "notifChannelFajr": "أذان الفجر"
 }

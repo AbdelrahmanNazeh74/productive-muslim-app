@@ -120,9 +120,9 @@ void main() {
       expect(out.show24HourTime, isFalse);
     });
 
-    test('settingsToJson produces exactly 17 keys', () {
+    test('settingsToJson produces exactly 18 keys', () {
       final map = BackupSerialiser.settingsToJson(const AppSettings());
-      expect(map.keys.length, 17);
+      expect(map.keys.length, 18);
     });
   });
 }

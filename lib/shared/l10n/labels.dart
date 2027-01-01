@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/services/adhan_voice.dart';
 import '../../features/habits/domain/entities/habit.dart';
 import '../../features/prayer/domain/entities/prayer_times.dart';
 import '../../features/ramadan/domain/entities/ramadan_entities.dart';
@@ -181,6 +182,14 @@ extension LabelContext on BuildContext {
       };
 
   String prayer(PrayerName name) => prayerNameIn(l10n, name);
+
+  String adhanVoice(AdhanVoice voice) => switch (voice) {
+        AdhanVoice.khalafOne => l10n.adhanKhalafOne,
+        AdhanVoice.khalafTwo => l10n.adhanKhalafTwo,
+        AdhanVoice.aaqib => l10n.adhanAaqib,
+        AdhanVoice.asim => l10n.adhanAsim,
+        AdhanVoice.phone => l10n.adhanPhone,
+      };
 
   /// What to call a block. Saved blocks carry an English title, so the words
   /// come from the block's type; a workout keeps its own name in English.

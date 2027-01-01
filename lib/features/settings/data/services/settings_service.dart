@@ -7,6 +7,7 @@ class SettingsService {
   static const _kAsr = 'notif_asr';
   static const _kMaghrib = 'notif_maghrib';
   static const _kIsha = 'notif_isha';
+  static const _kAdhanVoice = 'adhan_voice';
   static const _kHabits = 'notif_habits';
   static const _kQuran = 'notif_quran';
   static const _kUpdates = 'notif_updates';
@@ -28,6 +29,8 @@ class SettingsService {
       asrNotification: p.getBool(_kAsr) ?? true,
       maghribNotification: p.getBool(_kMaghrib) ?? true,
       ishaNotification: p.getBool(_kIsha) ?? true,
+      adhanVoice:
+          p.getString(_kAdhanVoice) ?? AppSettings.defaults.adhanVoice,
       habitReminders: p.getBool(_kHabits) ?? true,
       quranReminder: p.getBool(_kQuran) ?? true,
       appUpdates: p.getBool(_kUpdates) ?? true,
@@ -51,6 +54,7 @@ class SettingsService {
       p.setBool(_kAsr, s.asrNotification),
       p.setBool(_kMaghrib, s.maghribNotification),
       p.setBool(_kIsha, s.ishaNotification),
+      p.setString(_kAdhanVoice, s.adhanVoice),
       p.setBool(_kHabits, s.habitReminders),
       p.setBool(_kQuran, s.quranReminder),
       p.setBool(_kUpdates, s.appUpdates),
@@ -70,7 +74,7 @@ class SettingsService {
     final p = await SharedPreferences.getInstance();
     for (final key in [
       _kFajr, _kDhuhr, _kAsr, _kMaghrib, _kIsha,
-      _kHabits, _kQuran, _kUpdates, _kQuietEnabled,
+      _kAdhanVoice, _kHabits, _kQuran, _kUpdates, _kQuietEnabled,
       _kQuietStartH, _kQuietStartM, _kQuietEndH, _kQuietEndM,
       _kThemeMode, _kShowHijri, _kShow24H, _kLanguage,
     ]) {

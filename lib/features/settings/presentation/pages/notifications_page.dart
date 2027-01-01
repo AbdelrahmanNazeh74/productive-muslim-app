@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/services/adhan_player.dart';
+import '../../../../core/services/adhan_voice.dart';
 import '../../../../core/services/prayer_notification_planner.dart';
 import '../../../../shared/l10n/labels.dart';
 import '../../../../shared/widgets/form_rows.dart';
@@ -8,6 +10,7 @@ import '../../../prayer/domain/entities/prayer_times.dart';
 import '../../domain/entities/app_settings.dart';
 import '../bloc/settings_bloc.dart';
 import '../widgets/loaded_settings.dart';
+import 'adhan_voice_page.dart';
 
 class NotificationsPage extends StatelessWidget {
   const NotificationsPage({super.key});
@@ -29,6 +32,13 @@ class NotificationsPage extends StatelessWidget {
                 value: s.prayerNotificationEnabled(prayer.name),
                 onChanged: (v) => bloc.add(SettingsPrayerNotificationToggled(
                     prayer: prayer.name, enabled: v)),
+              ),
+            if (AdhanPlayer.isSupported)
+              LinkRow(
+                title: l.adhanVoice,
+                note: context.adhanVoice(AdhanVoice.byId(s.adhanVoice)),
+                onTap: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(builder: (_) => const AdhanVoicePage())),
               ),
           ],
         ),

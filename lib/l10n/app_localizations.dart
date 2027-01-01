@@ -2764,6 +2764,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Now and then, about new features'**
   String get notifUpdatesSub;
+
+  /// No description provided for @adhanVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan voice'**
+  String get adhanVoice;
+
+  /// No description provided for @adhanVoiceSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays when a prayer comes in, at your phone\'s notification volume. Silent mode keeps it quiet.'**
+  String get adhanVoiceSub;
+
+  /// No description provided for @adhanChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a voice'**
+  String get adhanChoose;
+
+  /// No description provided for @adhanKhalafOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Ahmed Khalaf'**
+  String get adhanKhalafOne;
+
+  /// No description provided for @adhanKhalafTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Ahmed Khalaf, second recording'**
+  String get adhanKhalafTwo;
+
+  /// No description provided for @adhanAaqib.
+  ///
+  /// In en, this message translates to:
+  /// **'Aaqib Azeez'**
+  String get adhanAaqib;
+
+  /// No description provided for @adhanAsim.
+  ///
+  /// In en, this message translates to:
+  /// **'Asim Javed'**
+  String get adhanAsim;
+
+  /// No description provided for @adhanPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone\'s notification sound'**
+  String get adhanPhone;
+
+  /// No description provided for @adhanPhoneSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A short sound, no adhan'**
+  String get adhanPhoneSub;
+
+  /// No description provided for @adhanFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr'**
+  String get adhanFajr;
+
+  /// No description provided for @adhanFajrSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr has its own adhan, with “prayer is better than sleep”. It stays the same whichever voice you choose.'**
+  String get adhanFajrSub;
+
+  /// No description provided for @adhanPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get adhanPlay;
+
+  /// No description provided for @adhanStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get adhanStop;
+
+  /// No description provided for @adhanPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing now'**
+  String get adhanPlaying;
+
+  /// No description provided for @adhanCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings'**
+  String get adhanCredits;
+
+  /// No description provided for @adhanCreditsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ahmed Khalaf: CC BY 4.0, from github.com/nandxorandor/Athan. Aaqib Azeez: CC0, from Wikimedia Commons. Asim Javed: CC0, from the Internet Archive. Volume evened out and silence trimmed.'**
+  String get adhanCreditsBody;
+
+  /// No description provided for @notifChannelFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr adhan'**
+  String get notifChannelFajr;
 }
 
 class _AppLocalizationsDelegate

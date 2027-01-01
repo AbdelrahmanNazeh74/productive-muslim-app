@@ -1,0 +1,20 @@
+# Adhan recordings
+
+The files are in `android/app/src/main/res/raw`. The app is public and may be
+sold in stores, so a recording needs a licence that allows copying, changing
+and commercial use. "Free to download" is not enough. Recordings of famous
+muezzins and of the Haram are not openly licensed.
+
+| File | Caller | Licence | Source |
+| --- | --- | --- | --- |
+| `adhan_khalaf_1.ogg` | Ahmed Khalaf | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `Developer_Athan-1.mp3` in [nandxorandor/Athan](https://github.com/nandxorandor/Athan) at `ad2bf17` |
+| `adhan_khalaf_2.ogg` | Ahmed Khalaf | CC BY 4.0 | `Developer_Athan-2.mp3`, same place |
+| `adhan_fajr_khalaf.ogg` | Ahmed Khalaf | CC BY 4.0 | `Developer_Athan-3_Fajr.mp3`, same place |
+| `adhan_aaqib.ogg` | Aaqib Azeez | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) on 1 January 2027; listed as CC BY-SA 4.0 before | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3) |
+| `adhan_asim.ogg` | Asim Javed | CC0 | [Internet Archive](https://archive.org/details/icr-friday-prayer-1st-adhan-17th-may-2024-9th-dhul-qadah-1445-by-asim-javed) |
+
+Changes made: converted to mono Ogg Vorbis, volume evened out, silence at the
+ends trimmed, short fades added.
+
+Android plays them as notification sounds. iPhone limits a notification sound
+to 30 seconds, so it uses the phone's own sound.

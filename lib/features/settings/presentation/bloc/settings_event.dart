@@ -19,6 +19,13 @@ class SettingsPrayerNotificationToggled extends SettingsEvent {
   List<Object?> get props => [prayer, enabled];
 }
 
+class SettingsAdhanVoiceChanged extends SettingsEvent {
+  final String voice;
+  const SettingsAdhanVoiceChanged(this.voice);
+  @override
+  List<Object?> get props => [voice];
+}
+
 class SettingsHabitReminderToggled extends SettingsEvent {
   final bool enabled;
   const SettingsHabitReminderToggled(this.enabled);

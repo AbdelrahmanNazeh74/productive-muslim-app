@@ -23,6 +23,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
         super(const SettingsInitial()) {
     on<SettingsLoadRequested>(_onLoad);
     on<SettingsPrayerNotificationToggled>(_onPrayerToggled);
+    on<SettingsAdhanVoiceChanged>(_onAdhanVoiceChanged);
     on<SettingsHabitReminderToggled>(_onHabitToggled);
     on<SettingsQuranReminderToggled>(_onQuranToggled);
     on<SettingsAppUpdatesToggled>(_onUpdatesToggled);
@@ -87,6 +88,13 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
         return;
     }
     await _applyAndSave(updated, emit);
+  }
+
+  Future<void> _onAdhanVoiceChanged(
+      SettingsAdhanVoiceChanged event, Emitter<SettingsState> emit) async {
+    final c = _current;
+    if (c == null) return;
+    await _applyAndSave(c.copyWith(adhanVoice: event.voice), emit);
   }
 
   Future<void> _onHabitToggled(

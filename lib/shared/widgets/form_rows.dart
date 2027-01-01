@@ -191,6 +191,9 @@ class ChoiceRow extends StatelessWidget {
   /// For lists where several can be chosen.
   final bool multiple;
 
+  /// A control of its own in front of the choice, such as a play button.
+  final Widget? leading;
+
   const ChoiceRow({
     super.key,
     required this.title,
@@ -198,20 +201,24 @@ class ChoiceRow extends StatelessWidget {
     required this.onTap,
     this.note,
     this.multiple = false,
+    this.leading,
   });
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return MergeSemantics(
+    final leading = this.leading;
+    Widget frame(Widget child) =>
+        leading == null ? _RowFrame(child: child) : child;
+    final choice = MergeSemantics(
       child: Semantics(
         button: true,
         selected: selected,
         inMutuallyExclusiveGroup: !multiple,
         child: InkWell(
           onTap: onTap,
-          child: _RowFrame(
-            child: Row(
+          child: frame(
+            Row(
               children: [
                 Expanded(child: _RowText(title, note)),
                 const SizedBox(width: 12),
@@ -234,6 +241,16 @@ class ChoiceRow extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+    if (leading == null) return choice;
+    return _RowFrame(
+      child: Row(
+        children: [
+          leading,
+          const SizedBox(width: 12),
+          Expanded(child: choice),
+        ],
       ),
     );
   }

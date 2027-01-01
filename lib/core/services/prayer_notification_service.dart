@@ -4,16 +4,17 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
 
+import '../../features/prayer/domain/entities/prayer_times.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/l10n/labels.dart';
-import 'notification_sound_config.dart';
+import 'adhan_voice.dart';
+import 'notification_channels.dart';
 import 'prayer_notification_planner.dart';
 
 /// Schedules prayer adhan notifications using flutter_local_notifications.
 ///
 /// Each prayer gets an alert to get ready and one when its time comes in.
-/// Android channels are created by the plugin on first use; the sounds are
-/// described in notification_sound_config.dart.
+/// Android channels are created by the plugin on first use.
 class PrayerNotificationService {
   static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -61,6 +62,7 @@ class PrayerNotificationService {
     required int bufferMinutes,
     List<PlannedReminder> reminders = const [],
     String language = 'en',
+    AdhanVoice voice = AdhanVoice.khalafOne,
   }) async {
     await initialize();
     await cancelAllPrayerNotifications();
@@ -71,6 +73,7 @@ class PrayerNotificationService {
         AndroidFlutterLocalNotificationsPlugin>();
     // Android 13+ asks the user; older versions return at once.
     await android?.requestNotificationsPermission();
+    await _removeUnusedVoices(android, voice);
     // Android 14+ withholds exact alarms unless the user grants them, and
     // scheduling one without the grant throws.
     final exact = await android?.canScheduleExactNotifications() ?? true;
@@ -88,20 +91,24 @@ class PrayerNotificationService {
             title: l.notifPrepareTitle(prayer),
             body: l.notifPrepareBody(prayer, l.minutesOf(bufferMinutes)),
             scheduledTime: n.time,
-            channelId: NotificationChannels.prayerBuffer.id,
+            channelId: NotificationChannels.prayerBuffer,
             channelName: l.notifChannelPrepare,
             scheduleMode: mode,
           );
         case PlannedNotificationKind.adhan:
+          final sound = voice.soundFor(n.prayer);
           await _scheduleNotification(
             id: _prayerBaseId + slot,
             title: prayer,
             body: l.notifPrayBody(prayer),
             scheduledTime: n.time,
-            channelId: NotificationChannels.prayerAdhan.id,
-            channelName: l.notifChannelPrayer,
+            channelId: NotificationChannels.forAdhan(sound),
+            channelName: n.prayer == PrayerName.fajr && sound != null
+                ? l.notifChannelFajr
+                : l.notifChannelPrayer,
             importance: Importance.max,
-            soundType: NotificationSoundType.adhan,
+            sound: sound,
+            iosThread: 'prayer_adhan',
             scheduleMode: mode,
           );
       }
@@ -115,16 +122,24 @@ class PrayerNotificationService {
         body: quran ? l.notifQuranBody : l.notifHabitBody,
         scheduledTime: r.time,
         channelId: quran
-            ? NotificationChannels.quranReminder.id
-            : NotificationChannels.habitReminder.id,
+            ? NotificationChannels.quranReminder
+            : NotificationChannels.habitReminder,
         channelName: l.notifChannelReminders,
         importance: Importance.defaultImportance,
-        soundType: quran
-            ? NotificationSoundType.quranReminder
-            : NotificationSoundType.habitReminder,
+        iosThread: quran ? 'quran' : 'habit',
         // A nudge can come a few minutes late; it need not wake the phone.
         scheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
+    }
+  }
+
+  /// A channel keeps the sound it was created with, so each voice has its own.
+  /// Only the chosen one stays in the phone's settings.
+  static Future<void> _removeUnusedVoices(
+      AndroidFlutterLocalNotificationsPlugin? android,
+      AdhanVoice chosen) async {
+    for (final id in NotificationChannels.unusedAdhan(chosen)) {
+      await android?.deleteNotificationChannel(id);
     }
   }
 
@@ -137,10 +152,10 @@ class PrayerNotificationService {
     required String channelName,
     required AndroidScheduleMode scheduleMode,
     Importance importance = Importance.high,
-    NotificationSoundType soundType = NotificationSoundType.generalReminder,
+    String? sound,
+    String iosThread = 'general',
   }) async {
     final tzTime = tz.TZDateTime.from(scheduledTime, tz.local);
-    final androidSound = NotificationSoundConfig.androidSound(soundType);
 
     final androidDetails = AndroidNotificationDetails(
       channelId,
@@ -148,7 +163,8 @@ class PrayerNotificationService {
       importance: importance,
       priority: Priority.high,
       playSound: true,
-      sound: androidSound,
+      sound:
+          sound == null ? null : RawResourceAndroidNotificationSound(sound),
       enableLights: true,
       enableVibration: importance == Importance.max,
       styleInformation: const BigTextStyleInformation(''),
@@ -158,8 +174,7 @@ class PrayerNotificationService {
       presentAlert: true,
       presentBadge: true,
       presentSound: true,
-      sound: NotificationSoundConfig.iosSound(soundType),
-      threadIdentifier: NotificationSoundConfig.iosThreadId(soundType),
+      threadIdentifier: iosThread,
     );
 
     await _plugin.zonedSchedule(
