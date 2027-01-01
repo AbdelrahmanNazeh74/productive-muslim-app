@@ -254,7 +254,7 @@ void main() {
       when(() => backupBloc.state).thenReturn(const BackupInitial());
       await tester.pumpWidget(_buildPage(authBloc, backupBloc));
       await tester.pump();
-      expect(find.textContaining('restored'), findsOneWidget);
+      expect(find.text('Your data is back.'), findsOneWidget);
     });
   });
 

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/domain/entities/auth_user.dart';
 import '../../features/auth/presentation/pages/auth_page.dart';
+import '../../features/backup/presentation/pages/restore_page.dart';
 import '../../features/onboarding/domain/entities/user_profile.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/timeline/presentation/pages/home_shell.dart';
@@ -13,6 +14,7 @@ class AppRouter {
 
   static const String splash = '/';
   static const String auth = '/auth';
+  static const String restore = '/restore';
   static const String onboarding = '/onboarding';
   static const String home = '/home';
 
@@ -24,7 +26,8 @@ class AppRouter {
     if (existingProfile != null && existingProfile.isOnboardingComplete) {
       targetRoute = home;
     } else if (authUser != null) {
-      targetRoute = onboarding;
+      // Signed in, but the questions were never finished.
+      targetRoute = authUser.isAnonymous ? onboarding : restore;
     } else {
       targetRoute = auth;
     }
@@ -47,6 +50,15 @@ class AppRouter {
           pageBuilder: (context, state) => _fadePage(
             key: state.pageKey,
             child: const AuthPage(),
+          ),
+        ),
+
+        // ── What the account already holds ──────────────────────────────────
+        GoRoute(
+          path: restore,
+          pageBuilder: (context, state) => _fadePage(
+            key: state.pageKey,
+            child: const RestorePage(),
           ),
         ),
 

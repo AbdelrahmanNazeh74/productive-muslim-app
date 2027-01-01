@@ -1260,7 +1260,7 @@
       }
     }
   },
-  "bkRestored": "Backup restored. Restart the app to see it.",
+  "bkRestored": "Your data is back.",
   "@bkRestored": {},
   "bkRecent": "Recent backups",
   "@bkRecent": {},
@@ -1541,5 +1541,29 @@
   "adhanFajrBuiltIn": "Ahmed Khalaf, Fajr",
   "@adhanFajrBuiltIn": {},
   "adhanFajrOwnSub": "It should have “prayer is better than sleep”",
-  "@adhanFajrOwnSub": {}
+  "@adhanFajrOwnSub": {},
+  "restoreLooking": "Looking for your saved data…",
+  "@restoreLooking": {},
+  "restoreFailedTitle": "Your saved data could not be loaded",
+  "@restoreFailedTitle": {},
+  "restoreFailedBody": "Check your connection and try again, so you don't have to enter everything again.",
+  "@restoreFailedBody": {},
+  "restoreSkip": "Set up from the start",
+  "@restoreSkip": {},
+  "bkChoiceTitle": "Which data do you want?",
+  "@bkChoiceTitle": {},
+  "bkChoiceBody": "Your account has data saved on {date}, and this phone has its own. Choose the one to carry on with.",
+  "@bkChoiceBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bkChoiceAccount": "My account's data",
+  "@bkChoiceAccount": {},
+  "bkChoicePhone": "This phone's data",
+  "@bkChoicePhone": {},
+  "bkAuto": "Your data is saved to your account by itself after every change, and comes back when you sign in.",
+  "@bkAuto": {}
 }

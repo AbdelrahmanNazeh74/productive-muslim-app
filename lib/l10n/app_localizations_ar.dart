@@ -1319,7 +1319,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get bkRestored => 'تمت الاستعادة. أعد تشغيل التطبيق لتراها.';
+  String get bkRestored => 'عادت بياناتك.';
 
   @override
   String get bkRecent => 'النسخ الأخيرة';
@@ -1693,4 +1693,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adhanFajrOwnSub => 'ينبغي أن يكون فيه «الصلاة خير من النوم»';
+
+  @override
+  String get restoreLooking => 'نبحث عن بياناتك المحفوظة…';
+
+  @override
+  String get restoreFailedTitle => 'تعذّر تحميل بياناتك المحفوظة';
+
+  @override
+  String get restoreFailedBody =>
+      'تحقق من الاتصال وحاول مرة أخرى، حتى لا تعيد إدخال كل شيء.';
+
+  @override
+  String get restoreSkip => 'ابدأ الإعداد من جديد';
+
+  @override
+  String get bkChoiceTitle => 'أي بيانات تريد؟';
+
+  @override
+  String bkChoiceBody(String date) {
+    return 'في حسابك بيانات محفوظة بتاريخ $date، وعلى هذا الهاتف بيانات أخرى. اختر ما تريد الاستمرار به.';
+  }
+
+  @override
+  String get bkChoiceAccount => 'بيانات حسابي';
+
+  @override
+  String get bkChoicePhone => 'بيانات هذا الهاتف';
+
+  @override
+  String get bkAuto =>
+      'تُحفظ بياناتك في حسابك تلقائيًا بعد كل تغيير، وتعود عند تسجيل الدخول.';
 }

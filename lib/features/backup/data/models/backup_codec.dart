@@ -17,13 +17,8 @@ class BackupCodec {
 
   /// Throws a [FormatException] when the backup is too large to store.
   static Uint8List pack(BackupSnapshot snapshot) {
-    final json = jsonEncode({
-      'userProfile': snapshot.userProfile,
-      'habits': snapshot.habits,
-      'streakRecords': snapshot.streakRecords,
-      'settings': snapshot.settings,
-    });
-    final bytes = Uint8List.fromList(gzip.encode(utf8.encode(json)));
+    final bytes = Uint8List.fromList(
+        gzip.encode(utf8.encode(jsonEncode(snapshot.content))));
     if (bytes.length > maxBytes) {
       throw const FormatException('The backup is too large.');
     }

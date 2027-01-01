@@ -1290,7 +1290,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bkRestored => 'Backup restored. Restart the app to see it.';
+  String get bkRestored => 'Your data is back.';
 
   @override
   String get bkRecent => 'Recent backups';
@@ -1667,4 +1667,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adhanFajrOwnSub => 'It should have “prayer is better than sleep”';
+
+  @override
+  String get restoreLooking => 'Looking for your saved data…';
+
+  @override
+  String get restoreFailedTitle => 'Your saved data could not be loaded';
+
+  @override
+  String get restoreFailedBody =>
+      'Check your connection and try again, so you don\'t have to enter everything again.';
+
+  @override
+  String get restoreSkip => 'Set up from the start';
+
+  @override
+  String get bkChoiceTitle => 'Which data do you want?';
+
+  @override
+  String bkChoiceBody(String date) {
+    return 'Your account has data saved on $date, and this phone has its own. Choose the one to carry on with.';
+  }
+
+  @override
+  String get bkChoiceAccount => 'My account\'s data';
+
+  @override
+  String get bkChoicePhone => 'This phone\'s data';
+
+  @override
+  String get bkAuto =>
+      'Your data is saved to your account by itself after every change, and comes back when you sign in.';
 }

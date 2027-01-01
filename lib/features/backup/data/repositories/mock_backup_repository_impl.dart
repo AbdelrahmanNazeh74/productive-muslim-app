@@ -4,15 +4,10 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/backup_snapshot.dart';
 import '../../domain/repositories/backup_repository.dart';
-import '../../domain/usecases/backup_usecases.dart';
-
-const _kLastBackupKey = 'last_backup_at';
-const _kThrottleHours = 24;
 
 // Serialises BackupSnapshot to JSON and saves in app documents directory.
 // Simulates a 1-second network delay to mimic real cloud behaviour.
@@ -121,10 +116,7 @@ class MockBackupRepositoryImpl implements BackupRepository {
         'userId': s.userId,
         'createdAt': s.createdAt.toIso8601String(),
         'appVersion': s.appVersion,
-        'userProfile': s.userProfile,
-        'habits': s.habits,
-        'streakRecords': s.streakRecords,
-        'settings': s.settings,
+        ...s.content,
       };
 
   BackupSnapshot _snapshotFromJson(Map<String, dynamic> m) => BackupSnapshot(
@@ -137,35 +129,8 @@ class MockBackupRepositoryImpl implements BackupRepository {
         streakRecords: (m['streakRecords'] as List)
             .cast<Map<String, dynamic>>(),
         settings: m['settings'] as Map<String, dynamic>,
+        timelines: ((m['timelines'] as List?) ?? const [])
+            .cast<Map<String, dynamic>>(),
+        ramadan: m['ramadan'] as Map<String, dynamic>?,
       );
-}
-
-// ─── THROTTLE IMPL ───────────────────────────────────────────────────────────
-
-class BackupThrottleImpl implements BackupThrottle {
-  final SharedPreferences _prefs;
-
-  BackupThrottleImpl(this._prefs);
-
-  @override
-  bool get shouldBackup {
-    final lastMs = _prefs.getInt(_kLastBackupKey);
-    if (lastMs == null) return true;
-    final diff = DateTime.now().millisecondsSinceEpoch - lastMs;
-    return diff >= const Duration(hours: _kThrottleHours).inMilliseconds;
-  }
-
-  @override
-  Future<void> recordBackup() async {
-    await _prefs.setInt(
-        _kLastBackupKey, DateTime.now().millisecondsSinceEpoch);
-  }
-
-  @override
-  DateTime? get lastBackupAt {
-    final lastMs = _prefs.getInt(_kLastBackupKey);
-    return lastMs != null
-        ? DateTime.fromMillisecondsSinceEpoch(lastMs)
-        : null;
-  }
 }

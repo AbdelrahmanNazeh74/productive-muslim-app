@@ -16,7 +16,9 @@ class MockCreateBackup extends Mock implements CreateBackup {}
 class MockRestoreBackup extends Mock implements RestoreBackup {}
 class MockListBackups extends Mock implements ListBackups {}
 class MockGetCurrentUser extends Mock implements GetCurrentUser {}
-class MockBackupThrottle extends Mock implements BackupThrottle {}
+class MockCheckAccount extends Mock implements CheckAccount {}
+class MockLinkAccount extends Mock implements LinkAccount {}
+class MockBackupLog extends Mock implements BackupLog {}
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -56,14 +58,18 @@ BackupBloc _makeBloc({
   required MockRestoreBackup restore,
   required MockListBackups list,
   required MockGetCurrentUser getUser,
-  required MockBackupThrottle throttle,
+  required MockBackupLog log,
+  required MockCheckAccount check,
+  required MockLinkAccount link,
 }) =>
     BackupBloc(
       createBackup: create,
       restoreBackup: restore,
       listBackups: list,
       getCurrentUser: getUser,
-      throttle: throttle,
+      log: log,
+      checkAccount: check,
+      linkAccount: link,
     );
 
 void main() {
@@ -71,7 +77,9 @@ void main() {
   late MockRestoreBackup mockRestore;
   late MockListBackups mockList;
   late MockGetCurrentUser mockGetUser;
-  late MockBackupThrottle mockThrottle;
+  late MockBackupLog mockLog;
+  late MockCheckAccount mockCheck;
+  late MockLinkAccount mockLink;
 
   setUpAll(() {
     registerFallbackValue(const NoParams());
@@ -85,11 +93,13 @@ void main() {
     mockRestore = MockRestoreBackup();
     mockList = MockListBackups();
     mockGetUser = MockGetCurrentUser();
-    mockThrottle = MockBackupThrottle();
-    // Throttle defaults: allowed, no last time.
-    when(() => mockThrottle.shouldBackup).thenReturn(true);
-    when(() => mockThrottle.lastBackupAt).thenReturn(null);
-    when(() => mockThrottle.recordBackup()).thenAnswer((_) async {});
+    mockLog = MockBackupLog();
+    mockCheck = MockCheckAccount();
+    mockLink = MockLinkAccount();
+    when(() => mockLog.lastBackupAt).thenReturn(null);
+    when(() => mockLink(any())).thenAnswer((_) async => const Right(unit));
+    when(() => mockCheck(any())).thenAnswer((_) async =>
+        const Right(AccountCheck(linked: true, hasLocalData: true)));
   });
 
   // 1 ─ Initial state
@@ -99,7 +109,9 @@ void main() {
         restore: mockRestore,
         list: mockList,
         getUser: mockGetUser,
-        throttle: mockThrottle);
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink);
     expect(bloc.state, const BackupInitial());
     bloc.close();
   });
@@ -112,12 +124,14 @@ void main() {
         restore: mockRestore,
         list: mockList,
         getUser: mockGetUser,
-        throttle: mockThrottle),
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
     setUp: () {
       when(() => mockGetUser(any()))
           .thenAnswer((_) async => const Right(_authUser));
       when(() => mockCreate(any()))
-          .thenAnswer((_) async => const Right(unit));
+          .thenAnswer((_) async => const Right(true));
       when(() => mockList(any()))
           .thenAnswer((_) async => Right([_meta()]));
     },
@@ -126,10 +140,7 @@ void main() {
       const BackupInProgress(),
       BackupLoaded(backups: [_meta()], lastBackupAt: null),
     ],
-    verify: (_) {
-      verify(() => mockCreate(any())).called(1);
-      verify(() => mockThrottle.recordBackup()).called(1);
-    },
+    verify: (_) => verify(() => mockCreate(any())).called(1),
   );
 
   // 3 ─ BackupRequested failure
@@ -140,7 +151,9 @@ void main() {
         restore: mockRestore,
         list: mockList,
         getUser: mockGetUser,
-        throttle: mockThrottle),
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
     setUp: () {
       when(() => mockGetUser(any()))
           .thenAnswer((_) async => const Right(_authUser));
@@ -150,8 +163,6 @@ void main() {
     act: (b) => b.add(const BackupRequested()),
     expect: () =>
         [const BackupInProgress(), const BackupError('disk full')],
-    verify: (_) =>
-        verifyNever(() => mockThrottle.recordBackup()),
   );
 
   // 4 ─ BackupRequested: guest cannot backup
@@ -162,7 +173,9 @@ void main() {
         restore: mockRestore,
         list: mockList,
         getUser: mockGetUser,
-        throttle: mockThrottle),
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
     setUp: () => when(() => mockGetUser(any()))
         .thenAnswer((_) async => const Right(_guestUser)),
     act: (b) => b.add(const BackupRequested()),
@@ -180,7 +193,9 @@ void main() {
         restore: mockRestore,
         list: mockList,
         getUser: mockGetUser,
-        throttle: mockThrottle),
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
     setUp: () => when(() => mockList(any()))
         .thenAnswer((_) async => Right([_meta(), _meta(habitCount: 3)])),
     act: (b) => b.add(const BackupListRequested('user_001')),
@@ -199,7 +214,9 @@ void main() {
         restore: mockRestore,
         list: mockList,
         getUser: mockGetUser,
-        throttle: mockThrottle),
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
     setUp: () => when(() => mockList(any()))
         .thenAnswer((_) async => const Right([])),
     act: (b) => b.add(const BackupListRequested('user_001')),
@@ -217,7 +234,9 @@ void main() {
         restore: mockRestore,
         list: mockList,
         getUser: mockGetUser,
-        throttle: mockThrottle),
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
     setUp: () => when(() => mockList(any()))
         .thenAnswer((_) async => const Left(BackupFailure('io error'))),
     act: (b) => b.add(const BackupListRequested('user_001')),
@@ -233,7 +252,9 @@ void main() {
         restore: mockRestore,
         list: mockList,
         getUser: mockGetUser,
-        throttle: mockThrottle),
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
     setUp: () {
       when(() => mockGetUser(any()))
           .thenAnswer((_) async => const Right(_authUser));
@@ -255,7 +276,9 @@ void main() {
         restore: mockRestore,
         list: mockList,
         getUser: mockGetUser,
-        throttle: mockThrottle),
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
     setUp: () {
       when(() => mockGetUser(any()))
           .thenAnswer((_) async => const Right(_authUser));
@@ -275,7 +298,9 @@ void main() {
         restore: mockRestore,
         list: mockList,
         getUser: mockGetUser,
-        throttle: mockThrottle),
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
     setUp: () => when(() => mockGetUser(any()))
         .thenAnswer((_) async => const Right(_guestUser)),
     act: (b) => b.add(const RestoreRequested('some_id')),
@@ -291,7 +316,9 @@ void main() {
         restore: mockRestore,
         list: mockList,
         getUser: mockGetUser,
-        throttle: mockThrottle),
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
     setUp: () => when(() => mockGetUser(any()))
         .thenAnswer((_) async => const Right(_guestUser)),
     act: (b) => b.add(const BackupAutoRequested()),
@@ -299,73 +326,238 @@ void main() {
     verify: (_) => verifyNever(() => mockCreate(any())),
   );
 
-  // 12 ─ Auto-backup: skips when within throttle window
+  // ─── Saving by itself ───
+
   blocTest<BackupBloc, BackupState>(
-    'BackupAutoRequested emits nothing when throttle says no',
+    'a change is saved, and the list shows it',
     build: () => _makeBloc(
         create: mockCreate,
         restore: mockRestore,
         list: mockList,
         getUser: mockGetUser,
-        throttle: mockThrottle),
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
     setUp: () {
       when(() => mockGetUser(any()))
           .thenAnswer((_) async => const Right(_authUser));
-      when(() => mockThrottle.shouldBackup).thenReturn(false);
+      when(() => mockCreate(any()))
+          .thenAnswer((_) async => const Right(true));
+      when(() => mockList(any()))
+          .thenAnswer((_) async => Right([_meta()]));
+    },
+    act: (b) => b.add(const BackupAutoRequested()),
+    expect: () => [BackupLoaded(backups: [_meta()])],
+    verify: (_) {
+      final params = verify(() => mockCreate(captureAny())).captured.single
+          as CreateBackupParams;
+      expect(params.onlyIfChanged, isTrue);
+    },
+  );
+
+  blocTest<BackupBloc, BackupState>(
+    'nothing is shown when nothing has changed',
+    build: () => _makeBloc(
+        create: mockCreate,
+        restore: mockRestore,
+        list: mockList,
+        getUser: mockGetUser,
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
+    setUp: () {
+      when(() => mockGetUser(any()))
+          .thenAnswer((_) async => const Right(_authUser));
+      when(() => mockCreate(any()))
+          .thenAnswer((_) async => const Right(false));
+    },
+    act: (b) => b.add(const BackupAutoRequested()),
+    expect: () => [],
+    verify: (_) => verifyNever(() => mockList(any())),
+  );
+
+  blocTest<BackupBloc, BackupState>(
+    'a failed save stays quiet',
+    build: () => _makeBloc(
+        create: mockCreate,
+        restore: mockRestore,
+        list: mockList,
+        getUser: mockGetUser,
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
+    setUp: () {
+      when(() => mockGetUser(any()))
+          .thenAnswer((_) async => const Right(_authUser));
+      when(() => mockCreate(any())).thenAnswer(
+          (_) async => const Left(BackupFailure('offline')));
+    },
+    act: (b) => b.add(const BackupAutoRequested()),
+    expect: () => [],
+  );
+
+  blocTest<BackupBloc, BackupState>(
+    'nothing is saved over an account that already has data',
+    build: () => _makeBloc(
+        create: mockCreate,
+        restore: mockRestore,
+        list: mockList,
+        getUser: mockGetUser,
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
+    setUp: () {
+      when(() => mockGetUser(any()))
+          .thenAnswer((_) async => const Right(_authUser));
+      when(() => mockCheck(any())).thenAnswer((_) async => Right(
+          AccountCheck(linked: false, latest: _meta(), hasLocalData: true)));
+    },
+    act: (b) => b.add(const BackupAutoRequested()),
+    expect: () => [BackupChoice(_meta())],
+    verify: (_) {
+      verifyNever(() => mockCreate(any()));
+      verifyNever(() => mockLink(any()));
+    },
+  );
+
+  blocTest<BackupBloc, BackupState>(
+    'an empty account is linked and saved to',
+    build: () => _makeBloc(
+        create: mockCreate,
+        restore: mockRestore,
+        list: mockList,
+        getUser: mockGetUser,
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
+    setUp: () {
+      when(() => mockGetUser(any()))
+          .thenAnswer((_) async => const Right(_authUser));
+      when(() => mockCheck(any())).thenAnswer((_) async => const Right(
+          AccountCheck(linked: false, hasLocalData: true)));
+      when(() => mockCreate(any()))
+          .thenAnswer((_) async => const Right(true));
+      when(() => mockList(any()))
+          .thenAnswer((_) async => const Right([]));
+    },
+    act: (b) => b.add(const BackupAutoRequested()),
+    verify: (_) {
+      verify(() => mockLink(any())).called(1);
+      verify(() => mockCreate(any())).called(1);
+    },
+  );
+
+  blocTest<BackupBloc, BackupState>(
+    'nothing is saved while the account cannot be checked',
+    build: () => _makeBloc(
+        create: mockCreate,
+        restore: mockRestore,
+        list: mockList,
+        getUser: mockGetUser,
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
+    setUp: () {
+      when(() => mockGetUser(any()))
+          .thenAnswer((_) async => const Right(_authUser));
+      when(() => mockCheck(any())).thenAnswer((_) async => const Left(BackupFailure('offline')));
     },
     act: (b) => b.add(const BackupAutoRequested()),
     expect: () => [],
     verify: (_) => verifyNever(() => mockCreate(any())),
   );
 
-  // 13 ─ Auto-backup: proceeds when authenticated + throttle allows
   blocTest<BackupBloc, BackupState>(
-    'BackupAutoRequested runs backup when conditions are met',
+    'keeping this phone links it before saving',
     build: () => _makeBloc(
         create: mockCreate,
         restore: mockRestore,
         list: mockList,
         getUser: mockGetUser,
-        throttle: mockThrottle),
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
     setUp: () {
       when(() => mockGetUser(any()))
           .thenAnswer((_) async => const Right(_authUser));
-      when(() => mockThrottle.shouldBackup).thenReturn(true);
       when(() => mockCreate(any()))
-          .thenAnswer((_) async => const Right(unit));
+          .thenAnswer((_) async => const Right(true));
       when(() => mockList(any()))
           .thenAnswer((_) async => Right([_meta()]));
     },
-    act: (b) => b.add(const BackupAutoRequested()),
-    expect: () => [
-      const BackupInProgress(),
-      BackupLoaded(backups: [_meta()], lastBackupAt: null),
-    ],
-    verify: (_) {
-      verify(() => mockCreate(any())).called(1);
-      verify(() => mockThrottle.recordBackup()).called(1);
-    },
+    act: (b) => b.add(const BackupKeepPhoneRequested()),
+    verify: (_) => verifyInOrder([
+      () => mockLink(any()),
+      () => mockCreate(any()),
+    ]),
   );
 
-  // 14 ─ Auto-backup records throttle timestamp on success
+  // ─── After signing in on a new phone ───
+
   blocTest<BackupBloc, BackupState>(
-    'BackupAutoRequested calls throttle.recordBackup on success',
+    'the newest backup comes back',
     build: () => _makeBloc(
         create: mockCreate,
         restore: mockRestore,
         list: mockList,
         getUser: mockGetUser,
-        throttle: mockThrottle),
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
     setUp: () {
       when(() => mockGetUser(any()))
           .thenAnswer((_) async => const Right(_authUser));
-      when(() => mockCreate(any()))
-          .thenAnswer((_) async => const Right(unit));
-      when(() => mockList(any()))
-          .thenAnswer((_) async => const Right([]));
+      when(() => mockCheck(any())).thenAnswer((_) async => Right(
+          AccountCheck(linked: false, latest: _meta(), hasLocalData: false)));
+      when(() => mockRestore(any()))
+          .thenAnswer((_) async => Right(_snapshot()));
     },
-    act: (b) => b.add(const BackupAutoRequested()),
-    verify: (_) => verify(() => mockThrottle.recordBackup()).called(1),
+    act: (b) => b.add(const AccountRestoreRequested()),
+    expect: () => [const BackupInProgress(), RestoreSuccess(_snapshot())],
+    verify: (_) {
+      final params = verify(() => mockRestore(captureAny())).captured.single
+          as RestoreBackupParams;
+      expect(params.backupId, _meta().id);
+    },
+  );
+
+  blocTest<BackupBloc, BackupState>(
+    'an account with nothing says so',
+    build: () => _makeBloc(
+        create: mockCreate,
+        restore: mockRestore,
+        list: mockList,
+        getUser: mockGetUser,
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
+    setUp: () {
+      when(() => mockGetUser(any()))
+          .thenAnswer((_) async => const Right(_authUser));
+      when(() => mockCheck(any())).thenAnswer((_) async => const Right(
+          AccountCheck(linked: false, hasLocalData: false)));
+    },
+    act: (b) => b.add(const AccountRestoreRequested()),
+    expect: () => [const BackupInProgress(), const AccountEmpty()],
+  );
+
+  blocTest<BackupBloc, BackupState>(
+    'no connection is an error, not an empty account',
+    build: () => _makeBloc(
+        create: mockCreate,
+        restore: mockRestore,
+        list: mockList,
+        getUser: mockGetUser,
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
+    setUp: () {
+      when(() => mockGetUser(any()))
+          .thenAnswer((_) async => const Right(_authUser));
+      when(() => mockCheck(any())).thenAnswer((_) async => const Left(BackupFailure('offline')));
+    },
+    act: (b) => b.add(const AccountRestoreRequested()),
+    expect: () => [const BackupInProgress(), const BackupError('offline')],
   );
 
   // 15 ─ BackupLoaded state carries correct lastBackupAt
@@ -376,11 +568,13 @@ void main() {
         restore: mockRestore,
         list: mockList,
         getUser: mockGetUser,
-        throttle: mockThrottle),
+        log: mockLog,
+        check: mockCheck,
+        link: mockLink),
     setUp: () {
       when(() => mockList(any()))
           .thenAnswer((_) async => const Right([]));
-      when(() => mockThrottle.lastBackupAt)
+      when(() => mockLog.lastBackupAt)
           .thenReturn(DateTime(2026, 6, 28, 8));
     },
     act: (b) => b.add(const BackupListRequested('user_001')),

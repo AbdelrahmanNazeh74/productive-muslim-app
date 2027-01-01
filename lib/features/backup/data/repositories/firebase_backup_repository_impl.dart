@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dartz/dartz.dart';
 
@@ -13,9 +15,16 @@ class FirebaseBackupRepositoryImpl implements BackupRepository {
   /// How many backups an account keeps.
   static const keep = 5;
 
+  /// Without a connection Firestore waits for ever.
+  static const _patience = Duration(seconds: 20);
+
   final FirebaseFirestore _db;
 
-  FirebaseBackupRepositoryImpl({FirebaseFirestore? db})
+  /// Names the backup of a day. Saving again that day replaces it, so that
+  /// [keep] backups reach back [keep] days and not [keep] changes.
+  final String Function(DateTime day) _nameOf;
+
+  FirebaseBackupRepositoryImpl(this._nameOf, {FirebaseFirestore? db})
       : _db = db ?? FirebaseFirestore.instance {
     FirebaseFirestore.instance.settings =
         const Settings(persistenceEnabled: true);
@@ -28,15 +37,17 @@ class FirebaseBackupRepositoryImpl implements BackupRepository {
   Future<Either<Failure, Unit>> createBackup(BackupSnapshot snapshot) async {
     try {
       final backups = _col(snapshot.userId);
-      await backups.add({
+      await backups.doc(_nameOf(snapshot.createdAt)).set({
         'userId': snapshot.userId,
         'createdAt': snapshot.createdAt.toIso8601String(),
         'appVersion': snapshot.appVersion,
         'habitCount': snapshot.habits.length,
         'data': Blob(BackupCodec.pack(snapshot)),
-      });
+      }).timeout(_patience);
       await _dropOld(backups);
       return const Right(unit);
+    } on TimeoutException {
+      return const Left(BackupFailure('No answer from Firestore.'));
     } on FormatException catch (e) {
       return Left(BackupFailure(e.message));
     } on FirebaseException catch (e) {
@@ -52,7 +63,9 @@ class FirebaseBackupRepositoryImpl implements BackupRepository {
       if (parts.length != 2) {
         return Left(BackupFailure('Invalid backupId format: $backupId'));
       }
-      final doc = await _col(parts[0]).doc(parts[1]).get();
+      final doc = await _col(parts[0]).doc(parts[1])
+          .get(const GetOptions(source: Source.server))
+          .timeout(_patience);
       if (!doc.exists) return const Left(BackupFailure('Backup not found.'));
       final d = doc.data()!;
       // Backups made before the packed format keep their parts as fields.
@@ -67,7 +80,14 @@ class FirebaseBackupRepositoryImpl implements BackupRepository {
         streakRecords:
             List<Map<String, dynamic>>.from(content['streakRecords'] as List),
         settings: Map<String, dynamic>.from(content['settings'] as Map),
+        timelines: [
+          for (final t in (content['timelines'] as List?) ?? const [])
+            t as Map<String, dynamic>,
+        ],
+        ramadan: content['ramadan'] as Map<String, dynamic>?,
       ));
+    } on TimeoutException {
+      return const Left(BackupFailure('No answer from Firestore.'));
     } on FirebaseException catch (e) {
       return Left(BackupFailure('Firestore read failed: ${e.message}'));
     }
@@ -80,7 +100,9 @@ class FirebaseBackupRepositoryImpl implements BackupRepository {
       final query = await _col(userId)
           .orderBy('createdAt', descending: true)
           .limit(keep)
-          .get();
+          // The phone's own copy would say "no backups" when offline.
+          .get(const GetOptions(source: Source.server))
+          .timeout(_patience);
       final metas = query.docs.map((doc) {
         final d = doc.data();
         return BackupMetadata(
@@ -92,6 +114,8 @@ class FirebaseBackupRepositoryImpl implements BackupRepository {
         );
       }).toList();
       return Right(metas);
+    } on TimeoutException {
+      return const Left(BackupFailure('No answer from Firestore.'));
     } on FirebaseException catch (e) {
       return Left(BackupFailure('Firestore list failed: ${e.message}'));
     }
@@ -101,10 +125,12 @@ class FirebaseBackupRepositoryImpl implements BackupRepository {
   Future<void> _dropOld(
       CollectionReference<Map<String, dynamic>> backups) async {
     try {
-      final all = await backups.orderBy('createdAt', descending: true).get();
+      final all = await backups.orderBy('createdAt', descending: true).get().timeout(_patience);
       for (final old in all.docs.skip(keep)) {
-        await old.reference.delete();
+        await old.reference.delete().timeout(_patience);
       }
+    } on TimeoutException {
+      return;
     } on FirebaseException {
       return;
     }

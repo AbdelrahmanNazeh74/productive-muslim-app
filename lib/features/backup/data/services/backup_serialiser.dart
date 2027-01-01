@@ -1,6 +1,9 @@
 import '../../../../features/habits/domain/entities/habit.dart';
 import '../../../../features/onboarding/domain/entities/user_profile.dart';
 import '../../../../features/settings/domain/entities/app_settings.dart';
+import '../../../../features/prayer/domain/entities/prayer_times.dart';
+import '../../../../features/ramadan/domain/entities/ramadan_entities.dart';
+import '../../../../features/timeline/domain/entities/time_block.dart';
 
 // Pure static JSON conversion utilities for backup snapshots.
 // Methods operate on domain entities only — no Isar or Flutter dependencies.
@@ -189,5 +192,104 @@ class BackupSerialiser {
         showHijriDate: m['showHijriDate'] as bool? ?? true,
         show24HourTime: m['show24HourTime'] as bool? ?? false,
         language: m['language'] as String? ?? 'en',
+      );
+
+  // ── DailyTimeline ────────────────────────────────────────────────────────────
+
+  static Map<String, dynamic> timelineToJson(DailyTimeline t) => {
+        'date': t.date.toIso8601String(),
+        'dayType': t.dayType.name,
+        'generatedAt': t.generatedAt.toIso8601String(),
+        'morningIntention': t.morningIntention,
+        'eveningReflection': t.eveningReflection,
+        'blocks': [
+          for (final b in t.blocks)
+            {
+              'id': b.id,
+              'type': b.type.name,
+              'startTime': b.startTime.toIso8601String(),
+              'endTime': b.endTime.toIso8601String(),
+              'title': b.title,
+              'subtitle': b.subtitle,
+              'priority': b.priority.name,
+              'isCompleted': b.isCompleted,
+              'isSkipped': b.isSkipped,
+              'linkedPrayer': b.linkedPrayer?.name,
+              'completedAt': b.completedAt?.toIso8601String(),
+              'notes': b.notes,
+            },
+        ],
+      };
+
+  static DailyTimeline timelineFromJson(Map<String, dynamic> m) =>
+      DailyTimeline(
+        date: DateTime.parse(m['date'] as String),
+        dayType: DayType.values.byName(m['dayType'] as String),
+        generatedAt: DateTime.parse(m['generatedAt'] as String),
+        morningIntention: m['morningIntention'] as String?,
+        eveningReflection: m['eveningReflection'] as String?,
+        blocks: [
+          for (final b in (m['blocks'] as List).cast<Map<String, dynamic>>())
+            TimeBlock(
+              id: b['id'] as String,
+              type: TimeBlockType.values.byName(b['type'] as String),
+              startTime: DateTime.parse(b['startTime'] as String),
+              endTime: DateTime.parse(b['endTime'] as String),
+              title: b['title'] as String,
+              subtitle: b['subtitle'] as String?,
+              priority: BlockPriority.values.byName(b['priority'] as String),
+              isCompleted: b['isCompleted'] as bool? ?? false,
+              isSkipped: b['isSkipped'] as bool? ?? false,
+              linkedPrayer: b['linkedPrayer'] == null
+                  ? null
+                  : PrayerName.values.byName(b['linkedPrayer'] as String),
+              completedAt: b['completedAt'] == null
+                  ? null
+                  : DateTime.parse(b['completedAt'] as String),
+              notes: b['notes'] as String?,
+            ),
+        ],
+      );
+
+  // ── RamadanProfile ───────────────────────────────────────────────────────────
+
+  static Map<String, dynamic> ramadanToJson(RamadanProfile r) => {
+        'suhoorWakeMinutesBeforeFajr': r.suhoorWakeMinutesBeforeFajr,
+        'suhoorDurationMinutes': r.suhoorDurationMinutes,
+        'hasIftarGathering': r.hasIftarGathering,
+        'iftarDurationMinutes': r.iftarDurationMinutes,
+        'praysTarawih': r.praysTarawih,
+        'tarawihDurationMinutes': r.tarawihDurationMinutes,
+        'praysWitr': r.praysWitr,
+        'hasReducedWorkHours': r.hasReducedWorkHours,
+        'reducedWorkEndHour': r.reducedWorkEndHour,
+        'reducedWorkEndMinute': r.reducedWorkEndMinute,
+        'nightSleepHours': r.nightSleepHours,
+        'daySleepMinutes': r.daySleepMinutes,
+        'ramadanQuranPagesGoal': r.ramadanQuranPagesGoal,
+        'hasLaylatAlQadrMode': r.hasLaylatAlQadrMode,
+        'createdAt': r.createdAt.toIso8601String(),
+        'updatedAt': r.updatedAt.toIso8601String(),
+      };
+
+  static RamadanProfile ramadanFromJson(Map<String, dynamic> m) =>
+      RamadanProfile(
+        id: 0,
+        suhoorWakeMinutesBeforeFajr: m['suhoorWakeMinutesBeforeFajr'] as int,
+        suhoorDurationMinutes: m['suhoorDurationMinutes'] as int,
+        hasIftarGathering: m['hasIftarGathering'] as bool,
+        iftarDurationMinutes: m['iftarDurationMinutes'] as int,
+        praysTarawih: m['praysTarawih'] as bool,
+        tarawihDurationMinutes: m['tarawihDurationMinutes'] as int,
+        praysWitr: m['praysWitr'] as bool,
+        hasReducedWorkHours: m['hasReducedWorkHours'] as bool,
+        reducedWorkEndHour: m['reducedWorkEndHour'] as int,
+        reducedWorkEndMinute: m['reducedWorkEndMinute'] as int,
+        nightSleepHours: m['nightSleepHours'] as int,
+        daySleepMinutes: m['daySleepMinutes'] as int,
+        ramadanQuranPagesGoal: m['ramadanQuranPagesGoal'] as int,
+        hasLaylatAlQadrMode: m['hasLaylatAlQadrMode'] as bool,
+        createdAt: DateTime.parse(m['createdAt'] as String),
+        updatedAt: DateTime.parse(m['updatedAt'] as String),
       );
 }

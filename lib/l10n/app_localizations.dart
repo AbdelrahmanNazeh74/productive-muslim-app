@@ -2234,7 +2234,7 @@ abstract class AppLocalizations {
   /// No description provided for @bkRestored.
   ///
   /// In en, this message translates to:
-  /// **'Backup restored. Restart the app to see it.'**
+  /// **'Your data is back.'**
   String get bkRestored;
 
   /// No description provided for @bkRecent.
@@ -2914,6 +2914,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It should have “prayer is better than sleep”'**
   String get adhanFajrOwnSub;
+
+  /// No description provided for @restoreLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for your saved data…'**
+  String get restoreLooking;
+
+  /// No description provided for @restoreFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved data could not be loaded'**
+  String get restoreFailedTitle;
+
+  /// No description provided for @restoreFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again, so you don\'t have to enter everything again.'**
+  String get restoreFailedBody;
+
+  /// No description provided for @restoreSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up from the start'**
+  String get restoreSkip;
+
+  /// No description provided for @bkChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which data do you want?'**
+  String get bkChoiceTitle;
+
+  /// No description provided for @bkChoiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has data saved on {date}, and this phone has its own. Choose the one to carry on with.'**
+  String bkChoiceBody(String date);
+
+  /// No description provided for @bkChoiceAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'My account\'s data'**
+  String get bkChoiceAccount;
+
+  /// No description provided for @bkChoicePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone\'s data'**
+  String get bkChoicePhone;
+
+  /// No description provided for @bkAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is saved to your account by itself after every change, and comes back when you sign in.'**
+  String get bkAuto;
 }
 
 class _AppLocalizationsDelegate

@@ -117,6 +117,8 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
   late final AuthBloc _authBloc;
   late final BackupBloc _backupBloc;
   Timer? _notificationTimer;
+  Timer? _backupTimer;
+  late final StreamSubscription<void> _dataChanges;
   late final _router = AppRouter.buildRouter(
     existingProfile: widget.existingProfile,
     authUser: widget.authUser,
@@ -129,6 +131,15 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
     _authBloc = AppDependencies.createAuthBloc()
       ..add(const AuthCheckRequested());
     _backupBloc = AppDependencies.createBackupBloc();
+    _dataChanges =
+        AppDependencies.localData.changes.listen((_) => _backUpSoon());
+  }
+
+  /// Waits for a burst of changes to settle. Guests are skipped later on.
+  void _backUpSoon() {
+    _backupTimer?.cancel();
+    _backupTimer = Timer(const Duration(seconds: 5),
+        () => _backupBloc.add(const BackupAutoRequested()));
   }
 
   /// Waits for a burst of changes to settle, and for the settings to be saved.
@@ -142,6 +153,8 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
   @override
   void dispose() {
     _notificationTimer?.cancel();
+    _backupTimer?.cancel();
+    _dataChanges.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _authBloc.close();
     _backupBloc.close();
@@ -155,10 +168,9 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
       unawaited(AppDependencies.refreshNotifications());
     }
     if (state == AppLifecycleState.paused) {
-      final authState = _authBloc.state;
-      if (authState is AuthAuthenticated && !authState.user.isAnonymous) {
-        _backupBloc.add(const BackupAutoRequested());
-      }
+      // Android may close the app before the timer does this.
+      _backupTimer?.cancel();
+      _backupBloc.add(const BackupAutoRequested());
     }
   }
 
@@ -185,7 +197,23 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
                 prev is SettingsLoaded &&
                 curr is SettingsLoaded &&
                 prev.settings != curr.settings,
-            listener: (_, __) => _refreshNotificationsSoon(),
+            listener: (_, __) {
+              _refreshNotificationsSoon();
+              _backUpSoon();
+            },
+          ),
+          // Signing in from inside the app, with the phone already set up.
+          BlocListener<AuthBloc, AuthState>(
+            listenWhen: (_, curr) =>
+                curr is AuthAuthenticated && !curr.user.isAnonymous,
+            listener: (_, __) => _backUpSoon(),
+          ),
+          BlocListener<BackupBloc, BackupState>(
+            listenWhen: (_, curr) => curr is RestoreSuccess,
+            listener: (context, _) {
+              context.read<SettingsBloc>().add(const SettingsLoadRequested());
+              _refreshNotificationsSoon();
+            },
           ),
           BlocListener<OnboardingBloc, OnboardingState>(
             listenWhen: (prev, curr) =>

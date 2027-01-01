@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:isar/isar.dart';
 import 'package:productive_muslim/core/errors/failures.dart';
 import 'package:productive_muslim/features/backup/data/services/isar_local_data_store.dart';
+import 'package:productive_muslim/features/backup/data/models/backup_codec.dart';
+import 'package:productive_muslim/features/backup/data/services/prefs_backup_log.dart';
 import 'package:productive_muslim/features/backup/domain/entities/backup_snapshot.dart';
 import 'package:productive_muslim/features/backup/domain/repositories/backup_repository.dart';
 import 'package:productive_muslim/features/backup/domain/usecases/backup_usecases.dart';
@@ -17,6 +19,13 @@ import 'package:productive_muslim/features/habits/domain/entities/habit.dart';
 import 'package:productive_muslim/features/onboarding/data/models/user_profile_model.dart';
 import 'package:productive_muslim/features/onboarding/domain/entities/user_profile.dart';
 import 'package:productive_muslim/features/prayer/data/models/cached_prayer_day_model.dart';
+import 'package:productive_muslim/features/prayer/domain/entities/prayer_times.dart';
+import 'package:productive_muslim/features/ramadan/data/models/ramadan_profile_model.dart';
+import 'package:productive_muslim/features/ramadan/domain/entities/ramadan_entities.dart';
+import 'package:productive_muslim/features/timeline/data/models/daily_timeline_model.dart';
+import 'package:productive_muslim/features/timeline/data/models/time_block_model.dart';
+import 'package:productive_muslim/features/timeline/data/repositories/timeline_repository_impl.dart';
+import 'package:productive_muslim/features/timeline/domain/entities/time_block.dart';
 import 'package:productive_muslim/features/settings/data/services/settings_service.dart';
 import 'package:productive_muslim/features/settings/domain/entities/app_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -111,6 +120,8 @@ void main() {
   late _InMemoryBackups remote;
   late CreateBackup createBackup;
   late RestoreBackup restoreBackup;
+  late CheckAccount check;
+  late PrefsBackupLog log;
 
   setUpAll(() => Isar.initializeIsarCore(
       libraries: {Abi.current(): isarTestLibraryPath()}));
@@ -124,15 +135,20 @@ void main() {
         HabitModelSchema,
         StreakRecordModelSchema,
         CachedPrayerDayModelSchema,
+        DailyTimelineModelSchema,
+        TimeBlockModelSchema,
+        RamadanProfileModelSchema,
       ],
       directory: dir.path,
       name: 'backup_test',
     );
     settings = SettingsService();
     remote = _InMemoryBackups();
+    log = PrefsBackupLog(await SharedPreferences.getInstance());
     final local = IsarLocalDataStore(isar: isar, settings: settings);
-    createBackup = CreateBackup(remote, local);
-    restoreBackup = RestoreBackup(remote, local);
+    createBackup = CreateBackup(remote, local, log);
+    restoreBackup = RestoreBackup(remote, local, log);
+    check = CheckAccount(remote, local, log);
   });
 
   tearDown(() async {
@@ -252,5 +268,105 @@ void main() {
 
     expect(result.isLeft(), isTrue);
     expect(remote.saved, isEmpty);
+  });
+
+  // ── After a reinstall ─────────────────────────────────────────────────────
+
+  Future<void> reinstall() async {
+    await isar.writeTxn(() => isar.clear());
+    await (await SharedPreferences.getInstance()).clear();
+  }
+
+  test('signing in after a reinstall brings back hours, days and Ramadan',
+      () async {
+    await seed();
+    final today = DateTime.now();
+    final day = DateTime(today.year, today.month, today.day);
+    final days = TimelineRepositoryImpl(isar: isar);
+    await days.saveTimeline(DailyTimeline(
+      date: day,
+      dayType: DayType.values.first,
+      generatedAt: day,
+      morningIntention: 'Be patient',
+      blocks: [
+        TimeBlock(
+          id: 'fajr',
+          type: TimeBlockType.prayer,
+          startTime: day.add(const Duration(hours: 5)),
+          endTime: day.add(const Duration(hours: 5, minutes: 20)),
+          title: 'Fajr',
+          priority: BlockPriority.values.first,
+          isCompleted: true,
+          linkedPrayer: PrayerName.fajr,
+          completedAt: day.add(const Duration(hours: 5)),
+        ),
+      ],
+    ));
+    await isar.writeTxn(() => isar.ramadanProfileModels.put(
+        RamadanProfileModel.fromEntity(RamadanProfile(
+            id: 0,
+            ramadanQuranPagesGoal: 33,
+            createdAt: day,
+            updatedAt: day))));
+    await createBackup(const CreateBackupParams(userId: 'u1'));
+    // What Firestore keeps has to hold everything too.
+    final content = BackupCodec.unpack(
+        BackupCodec.pack(remote.saved.values.single));
+    expect((content['timelines'] as List).single['morningIntention'],
+        'Be patient');
+
+    await reinstall();
+    final account = (await check(const ListBackupsParams(userId: 'u1')))
+        .getOrElse(() => throw 'failed');
+    expect(account.hasLocalData, isFalse);
+    await restoreBackup(RestoreBackupParams(backupId: account.latest!.id));
+
+    final profile =
+        (await isar.userProfileModels.where().findFirst())!.toEntity();
+    expect(profile.isOnboardingComplete, isTrue);
+    expect((profile.workStartHour, profile.workStartMinute), (9, 30));
+    expect(profile.workDays, const [0, 1, 2, 3, 6]);
+    final back = (await days.getTimeline(day)).getOrElse(() => null)!;
+    expect(back.morningIntention, 'Be patient');
+    expect(back.blocks.single.isCompleted, isTrue);
+    expect(back.blocks.single.linkedPrayer, PrayerName.fajr);
+    expect(
+        (await isar.ramadanProfileModels.where().findFirst())!
+            .ramadanQuranPagesGoal,
+        33);
+    // And the phone goes on saving to this account.
+    expect(log.isLinked('u1'), isTrue);
+  });
+
+  test('a phone with its own data is not linked to an account that has some',
+      () async {
+    await seed();
+    await createBackup(const CreateBackupParams(userId: 'u1'));
+    await reinstall();
+    await seed();
+
+    final account = (await check(const ListBackupsParams(userId: 'u1')))
+        .getOrElse(() => throw 'failed');
+
+    expect(account.linked, isFalse);
+    expect(account.hasLocalData, isTrue);
+    expect(account.latest, isNotNull);
+  });
+
+  test('only a change makes another backup', () async {
+    await seed();
+    const params = CreateBackupParams(userId: 'u1', onlyIfChanged: true);
+    expect((await createBackup(params)).getOrElse(() => false), isTrue);
+    expect((await createBackup(params)).getOrElse(() => true), isFalse);
+
+    await settings.save(const AppSettings(themeMode: 'light'));
+    expect((await createBackup(params)).getOrElse(() => false), isTrue);
+  });
+
+  test('a change to the data is noticed', () async {
+    final changed =
+        IsarLocalDataStore(isar: isar, settings: settings).changes.first;
+    await seed();
+    await changed.timeout(const Duration(seconds: 5));
   });
 }

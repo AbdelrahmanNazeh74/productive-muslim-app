@@ -93,6 +93,8 @@ class _BackupPageState extends State<BackupPage> {
             if (!busy && last != null)
               Text(context.dateAndTime(last),
                   style: context.text.headlineMedium),
+            const SizedBox(height: 16),
+            Text(l.bkAuto, style: context.text.bodyMedium),
             if (backups.isNotEmpty)
               RowGroup(
                 title: l.bkRecent,

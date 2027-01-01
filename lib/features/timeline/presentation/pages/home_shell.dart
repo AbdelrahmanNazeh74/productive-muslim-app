@@ -8,6 +8,7 @@ import '../../../../shared/l10n/labels.dart';
 import '../../../../shared/theme/app_theme.dart';
 import '../../../analytics/presentation/bloc/analytics_bloc.dart';
 import '../../../analytics/presentation/pages/analytics_dashboard_page.dart';
+import '../../../backup/presentation/bloc/backup_bloc.dart';
 import '../../../habits/presentation/bloc/habits_bloc.dart';
 import '../../../habits/presentation/pages/habits_page.dart';
 import '../../../onboarding/domain/entities/user_profile.dart';
@@ -62,6 +63,56 @@ class _HomeShellState extends State<HomeShell> {
     final saved = (await AppDependencies.getUserProfile(const NoParams()))
         .fold((_) => null, (p) => p);
     if (mounted && saved != null) setState(() => _profile = saved);
+  }
+
+  /// Counts restores. Each one builds the tabs again from the new data.
+  int _restores = 0;
+  bool _asking = false;
+
+  Future<void> _onBackup(BuildContext context, BackupState state) async {
+    if (state is RestoreSuccess) {
+      await _reloadProfile();
+      if (!context.mounted) return;
+      final profile = _profile;
+      if (profile != null) {
+        context.read<RamadanBloc>().add(RamadanInitialised(profile));
+      }
+      setState(() {
+        _restores++;
+        _visited.removeWhere((tab) => tab != _Tab.you);
+        _visited.add(_current);
+      });
+    }
+    if (state is BackupChoice && !_asking) {
+      _asking = true;
+      final bloc = context.read<BackupBloc>();
+      final l = context.l10n;
+      final useAccount = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialog) => AlertDialog(
+          title: Text(l.bkChoiceTitle),
+          content: Text(
+              l.bkChoiceBody(dialog.dateAndTime(state.latest.createdAt))),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: Text(l.bkChoicePhone),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: Text(l.bkChoiceAccount),
+            ),
+          ],
+        ),
+      );
+      _asking = false;
+      // Going back without an answer asks again next time.
+      if (useAccount == null) return;
+      bloc.add(useAccount
+          ? RestoreRequested(state.latest.id)
+          : const BackupKeepPhoneRequested());
+    }
   }
 
   /// Tabs are built on their first visit and then kept.
@@ -124,15 +175,24 @@ class _HomeShellState extends State<HomeShell> {
           // Animations in hidden tabs stop.
           TickerMode(
             enabled: tab == _current,
-            child: _visited.contains(tab) ? _page(tab) : const SizedBox(),
+            // You keeps its place: restoring starts from a page inside it.
+            child: KeyedSubtree(
+              key: ValueKey((tab, tab == _Tab.you ? 0 : _restores)),
+              child: _visited.contains(tab) ? _page(tab) : const SizedBox(),
+            ),
           ),
       ],
     );
 
-    final body = BlocListener<RamadanBloc, RamadanState>(
-      listenWhen: (before, after) =>
-          before.isRamadanMode != after.isRamadanMode,
-      listener: _saveRamadanMode,
+    final body = MultiBlocListener(
+      listeners: [
+        BlocListener<RamadanBloc, RamadanState>(
+          listenWhen: (before, after) =>
+              before.isRamadanMode != after.isRamadanMode,
+          listener: _saveRamadanMode,
+        ),
+        BlocListener<BackupBloc, BackupState>(listener: _onBackup),
+      ],
       child: pages,
     );
 

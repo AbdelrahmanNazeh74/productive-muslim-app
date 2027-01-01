@@ -7,8 +7,8 @@ import '../../features/auth/domain/repositories/auth_repository.dart';
 import 'environment_config.dart';
 import '../../features/auth/domain/usecases/auth_usecases.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
-import '../../features/backup/data/repositories/mock_backup_repository_impl.dart';
 import '../../features/backup/data/services/isar_local_data_store.dart';
+import '../../features/backup/data/services/prefs_backup_log.dart';
 import '../../features/backup/domain/repositories/backup_repository.dart';
 import '../../features/backup/domain/usecases/backup_usecases.dart';
 import '../../features/backup/presentation/bloc/backup_bloc.dart';
@@ -69,7 +69,10 @@ class AppDependencies {
 
   // ── Backup ────────────────────────────────────────────────────────────────────
   static late BackupRepository backupRepository;
-  static late BackupThrottle backupThrottle;
+  static late BackupLog backupLog;
+  static late IsarLocalDataStore localData;
+  static late CheckAccount checkAccount;
+  static late LinkAccount linkAccount;
   static late CreateBackup createBackup;
   static late RestoreBackup restoreBackup;
   static late ListBackups listBackups;
@@ -145,14 +148,16 @@ class AppDependencies {
 
     // Backup — EnvironmentConfig.backupRepository() returns MockBackupRepositoryImpl
     // by default; returns FirebaseBackupRepositoryImpl when useFirebase = true.
-    backupThrottle = BackupThrottleImpl(prefs);
-    backupRepository = EnvironmentConfig.backupRepository();
+    backupLog = PrefsBackupLog(prefs);
+    backupRepository = EnvironmentConfig.backupRepository(prefs);
     final settingsService = SettingsService();
-    final localDataStore =
+    localData =
         IsarLocalDataStore(isar: _isar, settings: settingsService);
-    createBackup = CreateBackup(backupRepository, localDataStore);
-    restoreBackup = RestoreBackup(backupRepository, localDataStore);
+    createBackup = CreateBackup(backupRepository, localData, backupLog);
+    restoreBackup = RestoreBackup(backupRepository, localData, backupLog);
     listBackups = ListBackups(backupRepository);
+    checkAccount = CheckAccount(backupRepository, localData, backupLog);
+    linkAccount = LinkAccount(backupLog);
     deleteAccount = DeleteAccount(authRepository, backupRepository);
 
     // Prayer cache — must be created before PrayerTimeService so the service
@@ -334,7 +339,9 @@ class AppDependencies {
         restoreBackup: restoreBackup,
         listBackups: listBackups,
         getCurrentUser: getCurrentAuthUser,
-        throttle: backupThrottle,
+        checkAccount: checkAccount,
+        linkAccount: linkAccount,
+        log: backupLog,
       );
 
   static OnboardingBloc createOnboardingBloc() => OnboardingBloc(

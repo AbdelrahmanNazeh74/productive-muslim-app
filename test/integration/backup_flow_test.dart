@@ -163,7 +163,7 @@ void main() {
 
       await tester.pumpWidget(buildPage());
       await tester.pump();
-      expect(find.textContaining('restored'), findsOneWidget);
+      expect(find.text('Your data is back.'), findsOneWidget);
     });
   });
 

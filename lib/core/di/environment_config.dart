@@ -7,6 +7,7 @@ import '../../features/auth/data/repositories/mock_auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/backup/data/repositories/firebase_backup_repository_impl.dart';
 import '../../features/backup/data/repositories/mock_backup_repository_impl.dart';
+import '../../features/backup/data/services/prefs_backup_log.dart';
 import '../../features/backup/domain/repositories/backup_repository.dart';
 import '../../firebase_options.dart';
 
@@ -34,8 +35,11 @@ class EnvironmentConfig {
     return MockAuthRepositoryImpl(prefs, allowDemoAccount: !kReleaseMode);
   }
 
-  static BackupRepository backupRepository() {
-    if (_firebaseAvailable) return FirebaseBackupRepositoryImpl();
+  static BackupRepository backupRepository(SharedPreferences prefs) {
+    if (_firebaseAvailable) {
+      return FirebaseBackupRepositoryImpl(
+          (day) => PrefsBackupLog.nameOf(prefs, day));
+    }
     return MockBackupRepositoryImpl();
   }
 }

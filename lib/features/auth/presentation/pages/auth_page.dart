@@ -12,6 +12,7 @@ import '../../../../shared/sky/sky_painter.dart';
 import '../../../../shared/theme/app_theme.dart';
 import '../../../ramadan/domain/usecases/hijri_converter.dart';
 import '../../../settings/presentation/bloc/settings_bloc.dart';
+import '../../domain/entities/auth_user.dart';
 import '../bloc/auth_bloc.dart';
 import '../widgets/auth_widgets.dart';
 
@@ -19,14 +20,14 @@ import '../widgets/auth_widgets.dart';
 class AuthPage extends StatelessWidget {
   const AuthPage({super.key});
 
-  Future<void> _enter(BuildContext context) async {
+  Future<void> _enter(BuildContext context, AuthUser user) async {
     final result = await AppDependencies.getUserProfile(const NoParams());
     if (!context.mounted) return;
     final profile = result.fold((_) => null, (p) => p);
     if (profile?.isOnboardingComplete == true) {
       context.go(AppRouter.home, extra: profile);
     } else {
-      context.go(AppRouter.onboarding);
+      context.go(user.isAnonymous ? AppRouter.onboarding : AppRouter.restore);
     }
   }
 
@@ -44,7 +45,7 @@ class AuthPage extends StatelessWidget {
           : SystemUiOverlayStyle.light,
       child: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
-          if (state is AuthAuthenticated) _enter(context);
+          if (state is AuthAuthenticated) _enter(context, state.user);
         },
         builder: (context, state) {
           final busy = state is AuthLoading;

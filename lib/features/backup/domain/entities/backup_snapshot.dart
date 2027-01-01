@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:equatable/equatable.dart';
 
 // Lightweight record used for listing available backups.
@@ -30,6 +32,11 @@ class BackupSnapshot extends Equatable {
   final List<Map<String, dynamic>> streakRecords;
   final Map<String, dynamic> settings;
 
+  /// The days that were planned, with what was marked done and the notes.
+  /// Empty in backups made before these were kept.
+  final List<Map<String, dynamic>> timelines;
+  final Map<String, dynamic>? ramadan;
+
   const BackupSnapshot({
     required this.userId,
     required this.createdAt,
@@ -38,10 +45,33 @@ class BackupSnapshot extends Equatable {
     required this.habits,
     required this.streakRecords,
     required this.settings,
+    this.timelines = const [],
+    this.ramadan,
   });
 
   /// True when there is no profile, which every set-up device has.
   bool get isEmpty => userProfile.isEmpty;
+
+  /// The person's data, without who and when.
+  Map<String, dynamic> get content => {
+        'userProfile': userProfile,
+        'habits': habits,
+        'streakRecords': streakRecords,
+        'settings': settings,
+        'timelines': timelines,
+        'ramadan': ramadan,
+      };
+
+  /// Two snapshots with the same data have the same signature.
+  String get signature {
+    // FNV-1a: String.hashCode may differ from one run to the next.
+    var hash = 0x811c9dc5;
+    final text = jsonEncode(content);
+    for (final unit in text.codeUnits) {
+      hash = ((hash ^ unit) * 0x01000193) & 0xffffffff;
+    }
+    return '${text.length}-${hash.toRadixString(16)}';
+  }
 
   String get id => '${userId}_${createdAt.millisecondsSinceEpoch}';
 
