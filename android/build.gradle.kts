@@ -34,7 +34,7 @@ subprojects {
     plugins.withId("com.android.library") {
         val lib = extensions.findByType(com.android.build.gradle.LibraryExtension::class.java)
         if (lib != null && lib.namespace == null) {
-            val mf = lib.sourceSets.getByName("main").manifest.srcFile
+            val mf = file("src/main/AndroidManifest.xml")
             if (mf.exists()) {
                 Regex("""package\s*=\s*"([^"]+)"""")
                     .find(mf.readText())?.groupValues?.get(1)
