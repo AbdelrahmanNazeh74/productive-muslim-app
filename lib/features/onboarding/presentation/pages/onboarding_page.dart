@@ -9,6 +9,7 @@ import '../../../../shared/l10n/labels.dart';
 import '../../../../shared/theme/app_theme.dart';
 import '../../../../shared/widgets/form_rows.dart';
 import '../../../../shared/widgets/page_frame.dart';
+import '../../../habits/domain/usecases/habit_usecases.dart';
 import '../bloc/onboarding_bloc.dart';
 import '../widgets/onboarding_widgets.dart';
 import 'steps/step_0_welcome.dart';
@@ -49,8 +50,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   Future<void> _finish() async {
     final result = await AppDependencies.getUserProfile(const NoParams());
+    final profile = result.fold((_) => null, (p) => p);
+    if (profile != null) {
+      // So that the first visit to Habits is not empty.
+      await AppDependencies.seedDefaultHabits(
+          SeedDefaultHabitsParams.of(profile));
+    }
     if (!mounted) return;
-    context.go(AppRouter.home, extra: result.fold((_) => null, (p) => p));
+    context.go(AppRouter.home, extra: profile);
   }
 
   String? _problem(BuildContext context, OnboardingState state) {

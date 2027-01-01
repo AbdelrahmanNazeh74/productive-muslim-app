@@ -55,14 +55,7 @@ void main() async {
 
   if (existingProfile != null && existingProfile.isOnboardingComplete) {
     await AppDependencies.seedDefaultHabits(
-      SeedDefaultHabitsParams(
-        gender: existingProfile.gender,
-        hasFitness: existingProfile.fitnessActivityIds.isNotEmpty &&
-            !existingProfile.fitnessActivityIds.contains('none'),
-        quranPagesGoal: existingProfile.dailyQuranPagesGoal,
-        cycleAware: existingProfile.cycleAwareStreaks,
-        gymDays: existingProfile.gymDays,
-      ),
+      SeedDefaultHabitsParams.of(existingProfile),
     );
   }
 

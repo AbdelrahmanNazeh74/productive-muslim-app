@@ -7,6 +7,7 @@ import '../entities/habit.dart';
 import '../../../prayer/domain/usecases/prayer_link.dart';
 import '../repositories/habits_repository.dart';
 import 'streak_calculator.dart';
+import '../../../onboarding/domain/entities/user_profile.dart';
 
 // ─── GET ALL HABITS ───────────────────────────────────────────────────────────
 class GetAllHabits implements UseCase<List<Habit>, NoParams> {
@@ -236,6 +237,16 @@ class SeedDefaultHabitsParams extends Equatable {
     required this.cycleAware,
     required this.gymDays,
   });
+
+  SeedDefaultHabitsParams.of(UserProfile profile)
+      : this(
+          gender: profile.gender,
+          hasFitness: profile.fitnessActivityIds.isNotEmpty &&
+              !profile.fitnessActivityIds.contains('none'),
+          quranPagesGoal: profile.dailyQuranPagesGoal,
+          cycleAware: profile.cycleAwareStreaks,
+          gymDays: profile.gymDays,
+        );
 
   @override
   List<Object?> get props =>
