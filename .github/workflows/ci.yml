@@ -31,7 +31,8 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          # The Android Gradle Plugin's lint needs Java 21 to run. The app still targets 17.
+          java-version: 21
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.50.4
