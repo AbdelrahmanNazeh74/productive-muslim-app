@@ -48,14 +48,13 @@ void main() {
         await AppDependencies.pageFonts.load(page, ink);
       }
     }
-    if (_shots != null) {
-      for (final (family, file) in [
-        (hafsFont, 'assets/mushaf_fonts/UthmanicHafs.ttf'),
-        ('Alexandria', 'assets/fonts/Alexandria.ttf'),
-        ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
-      ]) {
-        await (FontLoader(family)..addFont(rootBundle.load(file))).load();
-      }
+    // With the real fonts, lines are as long as on a phone.
+    for (final (family, file) in [
+      (hafsFont, 'assets/mushaf_fonts/UthmanicHafs.ttf'),
+      ('Alexandria', 'assets/fonts/Alexandria.ttf'),
+      ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
+    ]) {
+      await (FontLoader(family)..addFont(rootBundle.load(file))).load();
     }
   });
 
