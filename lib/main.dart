@@ -118,6 +118,8 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
     with WidgetsBindingObserver {
   late final AuthBloc _authBloc;
   late final BackupBloc _backupBloc;
+  /// For a note that has to outlive the splash screen.
+  final _notes = GlobalKey<ScaffoldMessengerState>();
   Timer? _notificationTimer;
   Timer? _backupTimer;
   late final StreamSubscription<void> _dataChanges;
@@ -138,6 +140,15 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
     _backupBloc = AppDependencies.createBackupBloc();
     _dataChanges =
         AppDependencies.localData.changes.listen((_) => _backUpSoon());
+  }
+
+  void _tellSessionEnded() {
+    final notes = _notes.currentState;
+    if (notes == null) return;
+    notes.showSnackBar(SnackBar(
+      content: Text(notes.context.l10n.sessionEnded),
+      duration: const Duration(seconds: 10),
+    ));
   }
 
   /// Waits for a burst of changes to settle. Guests are skipped later on.
@@ -219,6 +230,10 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
               _backUpSoon();
             },
           ),
+          BlocListener<AuthBloc, AuthState>(
+            listenWhen: (_, curr) => curr is AuthSessionEnded,
+            listener: (_, __) => _tellSessionEnded(),
+          ),
           BlocListener<BackupBloc, BackupState>(
             listenWhen: (_, curr) => curr is BackupRefused,
             listener: (_, __) =>
@@ -254,6 +269,7 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
                 ? settingsState.settings
                 : widget.initialSettings;
             return MaterialApp.router(
+              scaffoldMessengerKey: _notes,
               builder: (context, child) => DisplayPrefs(
                 use24Hour: shown.show24HourTime,
                 showHijri: shown.showHijriDate,

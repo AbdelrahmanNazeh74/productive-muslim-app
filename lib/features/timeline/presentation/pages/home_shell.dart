@@ -6,7 +6,6 @@ import '../../../../core/usecases/usecase.dart';
 import '../../../../core/utils/responsive.dart';
 import '../../../../shared/l10n/labels.dart';
 import '../../../../shared/theme/app_theme.dart';
-import '../../../../shared/widgets/form_rows.dart';
 import '../../../analytics/presentation/bloc/analytics_bloc.dart';
 import '../../../analytics/presentation/pages/analytics_dashboard_page.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -227,11 +226,6 @@ class _HomeShellState extends State<HomeShell> {
           listener: _saveRamadanMode,
         ),
         BlocListener<BackupBloc, BackupState>(listener: _onBackup),
-        BlocListener<AuthBloc, AuthState>(
-          listenWhen: (_, state) => state is AuthSessionEnded,
-          listener: (context, _) =>
-              showNote(context, context.l10n.sessionEnded),
-        ),
       ],
       child: pages,
     );
