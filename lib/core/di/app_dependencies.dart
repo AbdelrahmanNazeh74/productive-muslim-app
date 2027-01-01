@@ -59,6 +59,7 @@ class AppDependencies {
   static late SignInWithGoogle signInWithGoogle;
   static late SignInAsGuest signInAsGuest;
   static late SignOut signOut;
+  static late DeleteAccount deleteAccount;
   static late GetCurrentUser getCurrentAuthUser;
   static late WatchAuthState watchAuthState;
 
@@ -148,6 +149,7 @@ class AppDependencies {
     createBackup = CreateBackup(backupRepository, localDataStore);
     restoreBackup = RestoreBackup(backupRepository, localDataStore);
     listBackups = ListBackups(backupRepository);
+    deleteAccount = DeleteAccount(authRepository, backupRepository);
 
     // Prayer cache — must be created before PrayerTimeService so the service
     // can receive the cache reference for getPrayerTimesAsync.
@@ -346,9 +348,16 @@ class AppDependencies {
 
   // Clears Isar + SharedPreferences — used by DataPage full reset
   static Future<void> resetAllData() async {
+    await signOut(const NoParams());
     await _isar.writeTxn(() => _isar.clear());
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
+    try {
+      await PrayerNotificationService.initialize();
+      await PrayerNotificationService.cancelAllPrayerNotifications();
+    } catch (_) {
+      // No notifications on this platform, so nothing is left to cancel.
+    }
   }
 }
 

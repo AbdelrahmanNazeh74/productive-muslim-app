@@ -443,5 +443,12 @@
   "notifChannelReminders": "التذكيرات",
   "bkFailed": "لم ينجح ذلك. تحقق من الاتصال وحاول مرة أخرى.",
   "bkTapToRestore": "اضغط على نسخة لاستعادتها.",
-  "buttonDismiss": "إغلاق"
+  "buttonDismiss": "إغلاق",
+  "signOut": "تسجيل الخروج",
+  "signOutSub": "تبقى بياناتك على هذا الجهاز",
+  "signOutDone": "تم تسجيل الخروج.",
+  "deleteAccount": "حذف الحساب",
+  "deleteAccountSub": "يحذف حسابك وكل النسخ السحابية",
+  "deleteAccountBody": "يُحذف حسابك وكل النسخ السحابية نهائيًا، ويبقى ما على هذا الجهاز. سيطلب Google تسجيل الدخول مرة أخرى أولًا.",
+  "deleteAccountDone": "تم حذف حسابك."
 }

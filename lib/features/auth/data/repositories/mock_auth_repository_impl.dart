@@ -19,7 +19,11 @@ class MockAuthRepositoryImpl implements AuthRepository {
   final SharedPreferences _prefs;
   final _controller = StreamController<AuthUser?>.broadcast();
 
-  MockAuthRepositoryImpl(this._prefs) {
+  /// Off in release builds: when Firebase is missing there, signing in must
+  /// fail openly and not pretend.
+  final bool allowDemoAccount;
+
+  MockAuthRepositoryImpl(this._prefs, {this.allowDemoAccount = true}) {
     // Replay current state into the stream on first subscription.
     _controller.onListen = () async {
       final current = await getCurrentUser();
@@ -29,6 +33,9 @@ class MockAuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Either<Failure, AuthUser>> signInWithGoogle() async {
+    if (!allowDemoAccount) {
+      return const Left(AuthFailure('Sign-in is not available.'));
+    }
     log('MOCK: Google Sign-In — replace with real implementation',
         name: 'MockAuthRepository');
     const user = AuthUser(
@@ -60,6 +67,19 @@ class MockAuthRepositoryImpl implements AuthRepository {
     await _prefs.remove(_kAuthUserKey);
     _controller.add(null);
     return const Right(unit);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> deleteAccount(
+      Future<bool> Function(String userId) eraseCloudData) async {
+    final user = (await getCurrentUser()).fold((_) => null, (u) => u);
+    if (user == null || user.isAnonymous) {
+      return const Left(AuthFailure('No account to delete.'));
+    }
+    if (!await eraseCloudData(user.id)) {
+      return const Left(AuthFailure('Cloud data could not be erased.'));
+    }
+    return signOut();
   }
 
   @override

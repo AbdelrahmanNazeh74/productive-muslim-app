@@ -1559,4 +1559,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buttonDismiss => 'Close';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get signOutSub => 'Your data stays on this device';
+
+  @override
+  String get signOutDone => 'You are signed out.';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountSub => 'Removes your account and every cloud backup';
+
+  @override
+  String get deleteAccountBody =>
+      'Your account and all cloud backups are deleted for good. What is on this device stays. Google asks you to sign in once more first.';
+
+  @override
+  String get deleteAccountDone => 'Your account is deleted.';
 }

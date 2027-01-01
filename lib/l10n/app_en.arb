@@ -1473,5 +1473,19 @@
   "bkTapToRestore": "Tap a backup to restore it.",
   "@bkTapToRestore": {},
   "buttonDismiss": "Close",
-  "@buttonDismiss": {}
+  "@buttonDismiss": {},
+  "signOut": "Sign out",
+  "@signOut": {},
+  "signOutSub": "Your data stays on this device",
+  "@signOutSub": {},
+  "signOutDone": "You are signed out.",
+  "@signOutDone": {},
+  "deleteAccount": "Delete account",
+  "@deleteAccount": {},
+  "deleteAccountSub": "Removes your account and every cloud backup",
+  "@deleteAccountSub": {},
+  "deleteAccountBody": "Your account and all cloud backups are deleted for good. What is on this device stays. Google asks you to sign in once more first.",
+  "@deleteAccountBody": {},
+  "deleteAccountDone": "Your account is deleted.",
+  "@deleteAccountDone": {}
 }

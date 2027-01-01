@@ -25,6 +25,10 @@ import '../../helpers/isar_test_library.dart';
 
 /// Stands in for Firestore.
 class _InMemoryBackups implements BackupRepository {
+  @override
+  Future<Either<Failure, Unit>> deleteAllBackups(String userId) async =>
+      const Right(unit);
+
   final saved = <String, BackupSnapshot>{};
 
   @override

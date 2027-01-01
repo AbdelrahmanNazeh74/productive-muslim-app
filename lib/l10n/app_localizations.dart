@@ -2710,6 +2710,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get buttonDismiss;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @signOutSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays on this device'**
+  String get signOutSub;
+
+  /// No description provided for @signOutDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed out.'**
+  String get signOutDone;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes your account and every cloud backup'**
+  String get deleteAccountSub;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and all cloud backups are deleted for good. What is on this device stays. Google asks you to sign in once more first.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is deleted.'**
+  String get deleteAccountDone;
 }
 
 class _AppLocalizationsDelegate

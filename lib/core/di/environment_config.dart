@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/auth/data/repositories/firebase_auth_repository_impl.dart';
@@ -29,8 +30,8 @@ class EnvironmentConfig {
   }
 
   static AuthRepository authRepository(SharedPreferences prefs) {
-    if (_firebaseAvailable) return FirebaseAuthRepositoryImpl();
-    return MockAuthRepositoryImpl(prefs);
+    if (_firebaseAvailable) return FirebaseAuthRepositoryImpl(prefs);
+    return MockAuthRepositoryImpl(prefs, allowDemoAccount: !kReleaseMode);
   }
 
   static BackupRepository backupRepository() {

@@ -74,9 +74,19 @@ android {
             versionNameSuffix = "-debug"
         }
         release {
-            isMinifyEnabled = false
-            isShrinkResources = false
-            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            // Without the owner's key the build still works, signed for
+            // testing only. The Play Store refuses such a build.
+            signingConfig = signingConfigs.getByName(
+                if (keyPropertiesFile.exists() ||
+                    System.getenv("KEYSTORE_PASSWORD") != null
+                ) "release" else "debug"
+            )
         }
     }
 }
@@ -95,5 +105,4 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     implementation(platform("com.google.firebase:firebase-bom:33.5.1"))
     implementation("com.google.firebase:firebase-crashlytics")
-    implementation("com.google.firebase:firebase-analytics")
 }

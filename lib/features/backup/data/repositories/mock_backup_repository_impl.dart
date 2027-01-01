@@ -97,6 +97,17 @@ class MockBackupRepositoryImpl implements BackupRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, Unit>> deleteAllBackups(String userId) async {
+    try {
+      final dir = await _backupDir();
+      if (dir.existsSync()) await dir.delete(recursive: true);
+      return const Right(unit);
+    } catch (e) {
+      return Left(BackupFailure('Failed to delete backups: $e'));
+    }
+  }
+
   // ── Helpers ──────────────────────────────────────────────────────────────────
 
   Future<Directory> _backupDir() async {

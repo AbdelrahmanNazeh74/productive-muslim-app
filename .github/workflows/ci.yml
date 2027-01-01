@@ -38,9 +38,13 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: flutter build apk --debug --no-pub
+      # Release mode: shrunk and obfuscated, as people would get it. Signed for
+      # testing only, because the store key is not in this repository.
+      - run: >-
+          flutter build apk --release --no-pub --split-per-abi
+          --obfuscate --split-debug-info=build/symbols
       - uses: actions/upload-artifact@v4
         with:
-          name: productive-muslim-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: productive-muslim-test-apk
+          path: build/app/outputs/flutter-apk/app-*-release.apk
           retention-days: 30

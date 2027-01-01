@@ -2,17 +2,29 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Users can read/write their own top-level user document.
-    match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
-
-    // Users can only read/write their own backup documents.
+    // People reach only their own backups. A backup is written once, never
+    // changed, and has to look like one this app made.
     match /users/{userId}/backups/{backupId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId
+            && request.auth.token.firebase.sign_in_provider != 'anonymous';
+      }
+      function isBackup(d) {
+        return d.keys().hasOnly(
+              ['userId', 'createdAt', 'appVersion', 'habitCount', 'data'])
+            && d.keys().hasAll(
+              ['userId', 'createdAt', 'appVersion', 'habitCount', 'data'])
+            && d.userId == userId
+            && d.createdAt is string && d.createdAt.size() < 40
+            && d.appVersion is string && d.appVersion.size() < 20
+            && d.habitCount is int && d.habitCount >= 0
+            && d.data is bytes && d.data.size() <= 1000000;
+      }
+      allow read, delete: if isOwner();
+      allow create: if isOwner() && isBackup(request.resource.data);
     }
 
-    // Deny all other access.
+    // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;
     }

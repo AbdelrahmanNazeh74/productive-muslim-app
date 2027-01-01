@@ -1585,4 +1585,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get buttonDismiss => 'إغلاق';
+
+  @override
+  String get signOut => 'تسجيل الخروج';
+
+  @override
+  String get signOutSub => 'تبقى بياناتك على هذا الجهاز';
+
+  @override
+  String get signOutDone => 'تم تسجيل الخروج.';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountSub => 'يحذف حسابك وكل النسخ السحابية';
+
+  @override
+  String get deleteAccountBody =>
+      'يُحذف حسابك وكل النسخ السحابية نهائيًا، ويبقى ما على هذا الجهاز. سيطلب Google تسجيل الدخول مرة أخرى أولًا.';
+
+  @override
+  String get deleteAccountDone => 'تم حذف حسابك.';
 }

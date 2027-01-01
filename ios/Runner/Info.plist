@@ -44,19 +44,9 @@
 
 	<!-- Location permissions — required for prayer time calculation -->
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Your location is used to calculate accurate prayer times for your city. It is stored only on your device.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Your location is used to calculate accurate prayer times. It is stored only on your device and never shared.</string>
+	<string>Your location is used to calculate accurate prayer times for your city. It leaves your device only inside a backup you choose to make.</string>
 
-	<!-- Notifications — prayer time reminders and habit check-ins -->
-	<key>NSUserNotificationsUsageDescription</key>
-	<string>Productive Muslim sends prayer time reminders and daily habit check-ins to help you stay consistent with your spiritual and personal goals.</string>
 
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>fetch</string>
-		<string>remote-notification</string>
-	</array>
 
 	<key>CFBundleURLTypes</key>
 	<array>

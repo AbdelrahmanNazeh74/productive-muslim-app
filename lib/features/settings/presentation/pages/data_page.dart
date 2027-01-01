@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/app_dependencies.dart';
 import '../../../../core/navigation/app_router.dart';
+import '../../../../core/usecases/usecase.dart';
 import '../../../../shared/l10n/labels.dart';
 import '../../../../shared/theme/app_theme.dart';
 import '../../../../shared/widgets/form_rows.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../backup/presentation/pages/backup_page.dart';
 import '../bloc/settings_bloc.dart';
 
@@ -40,10 +42,38 @@ class DataPage extends StatelessWidget {
     if (context.mounted) context.go(AppRouter.onboarding);
   }
 
+  void _signOut(BuildContext context) {
+    // Carries on as a guest: the data stays, only the account goes.
+    context.read<AuthBloc>()
+      ..add(const AuthSignOutRequested())
+      ..add(const AuthGuestRequested());
+    showNote(context, context.l10n.signOutDone);
+  }
+
+  Future<void> _deleteAccount(BuildContext context) async {
+    final l = context.l10n;
+    final bloc = context.read<AuthBloc>();
+    final confirmed = await confirmAction(
+      context,
+      title: l.deleteAccount,
+      body: l.deleteAccountBody,
+      action: l.deleteAccount,
+      destructive: true,
+    );
+    if (!confirmed) return;
+    final result = await AppDependencies.deleteAccount(const NoParams());
+    if (result.isRight()) bloc.add(const AuthGuestRequested());
+    if (context.mounted) {
+      showNote(context, result.isRight() ? l.deleteAccountDone : l.bkFailed);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final body = context.text.bodyLarge.copyWith(fontSize: 15);
+    final auth = context.watch<AuthBloc>().state;
+    final signedIn = auth is AuthAuthenticated && !auth.user.isAnonymous;
     return RowsPage(
       title: l.setDataTitle,
       children: [
@@ -62,6 +92,19 @@ class DataPage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 24),
+        if (signedIn) ...[
+          LinkRow(
+            title: l.signOut,
+            note: l.signOutSub,
+            onTap: () => _signOut(context),
+          ),
+          LinkRow(
+            title: l.deleteAccount,
+            note: l.deleteAccountSub,
+            destructive: true,
+            onTap: () => _deleteAccount(context),
+          ),
+        ],
         LinkRow(
           title: l.resetSettings,
           note: l.resetSettingsSub,
