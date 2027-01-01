@@ -46,13 +46,12 @@ class TimelineRepositoryImpl implements TimelineRepository {
       });
 
       // Reload and return
-      return getTimeline(timeline.date).then(
-        (result) => result.fold(
-          (f) => Left(f),
-          (t) => t != null
-              ? Right(t)
-              : const Left(DatabaseFailure('Failed to reload saved timeline')),
-        ),
+      final result = await getTimeline(timeline.date);
+      return result.fold<Either<Failure, DailyTimeline>>(
+        (f) => Left(f),
+        (t) => t != null
+            ? Right(t)
+            : const Left(DatabaseFailure('Failed to reload saved timeline')),
       );
     } catch (e) {
       return Left(DatabaseFailure('Failed to save timeline: $e'));
@@ -141,7 +140,7 @@ class TimelineRepositoryImpl implements TimelineRepository {
         await isar.dailyTimelineModels.put(model);
       });
       final result = await getTimeline(date);
-      return result.fold(
+      return result.fold<Either<Failure, DailyTimeline>>(
         (f) => Left(f),
         (t) => t != null ? Right(t) : const Left(DatabaseFailure('Not found')),
       );
@@ -165,7 +164,7 @@ class TimelineRepositoryImpl implements TimelineRepository {
         await isar.dailyTimelineModels.put(model);
       });
       final result = await getTimeline(date);
-      return result.fold(
+      return result.fold<Either<Failure, DailyTimeline>>(
         (f) => Left(f),
         (t) => t != null ? Right(t) : const Left(DatabaseFailure('Not found')),
       );

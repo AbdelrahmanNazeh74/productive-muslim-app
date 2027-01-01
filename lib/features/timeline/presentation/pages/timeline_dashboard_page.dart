@@ -7,8 +7,8 @@ import '../../../../shared/theme/app_theme.dart';
 import '../../../onboarding/domain/entities/user_profile.dart';
 import '../../../ramadan/presentation/bloc/ramadan_bloc.dart';
 import '../../../ramadan/presentation/widgets/ramadan_widgets.dart';
-import '../../../prayer/domain/entities/prayer_times.dart';
 import '../../domain/entities/time_block.dart';
+import '../../domain/usecases/timeline_sections.dart';
 import '../bloc/timeline_bloc.dart';
 import '../widgets/timeline_widgets.dart';
 
@@ -338,53 +338,17 @@ class _TimelineDashboardPageState extends State<TimelineDashboardPage> {
     DailyTimeline timeline,
     double h,
   ) {
-    const sections = <_Section>[
-      _Section('Pre-Dawn',  [TimeBlockType.sleep, TimeBlockType.morningRoutine]),
-      _Section('Fajr & Morning', [
-        TimeBlockType.prayer, TimeBlockType.prayerBuffer,
-        TimeBlockType.goldenHour, TimeBlockType.quran,
-        TimeBlockType.dhikr, TimeBlockType.meal,
-      ], prayerFilter: PrayerName.fajr),
-      _Section('Morning Work', [
-        TimeBlockType.deepWork, TimeBlockType.work, TimeBlockType.break_,
-      ], beforePrayer: PrayerName.dhuhr),
-      _Section('Dhuhr & Midday', [
-        TimeBlockType.prayer, TimeBlockType.prayerBuffer,
-        TimeBlockType.meal, TimeBlockType.qaylula, TimeBlockType.dhikr,
-      ], prayerFilter: PrayerName.dhuhr),
-      _Section('Afternoon Work', [
-        TimeBlockType.deepWork, TimeBlockType.work, TimeBlockType.break_,
-      ], afterPrayer: PrayerName.dhuhr, beforePrayer: PrayerName.asr),
-      _Section('Asr & Evening', [
-        TimeBlockType.prayer, TimeBlockType.prayerBuffer,
-        TimeBlockType.gym, TimeBlockType.dhikr, TimeBlockType.freeTime,
-      ], afterPrayer: PrayerName.asr, beforePrayer: PrayerName.maghrib),
-      _Section('Maghrib & Dinner', [
-        TimeBlockType.prayer, TimeBlockType.prayerBuffer,
-        TimeBlockType.meal, TimeBlockType.eveningRoutine, TimeBlockType.dhikr,
-      ], prayerFilter: PrayerName.maghrib),
-      _Section('Isha & Night', [
-        TimeBlockType.prayer, TimeBlockType.prayerBuffer,
-        TimeBlockType.dhikr, TimeBlockType.freeTime, TimeBlockType.sleep,
-      ], afterPrayer: PrayerName.maghrib),
-    ];
-
     final widgets = <Widget>[];
 
-    for (final section in sections) {
-      final sectionBlocks =
-          _blocksForSection(timeline.blocks, section, state);
-
-      if (sectionBlocks.isEmpty) continue;
-
+    for (final section in splitIntoSections(timeline.blocks)) {
       widgets.add(
         Padding(
           padding: EdgeInsets.symmetric(horizontal: h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TimelineSectionHeader(label: section.name),
-              ...sectionBlocks.map((block) => TimeBlockCard(
+              TimelineSectionHeader(label: section.label),
+              ...section.blocks.map((block) => TimeBlockCard(
                     block: block,
                     isCurrentBlock: state.currentBlock?.id == block.id,
                     onComplete: () => context
@@ -401,37 +365,6 @@ class _TimelineDashboardPageState extends State<TimelineDashboardPage> {
     }
 
     return widgets;
-  }
-
-  List<TimeBlock> _blocksForSection(
-    List<TimeBlock> all,
-    _Section section,
-    TimelineState state,
-  ) {
-    return all.where((b) {
-      if (!section.types.contains(b.type)) return false;
-
-      if (section.prayerFilter != null &&
-          b.linkedPrayer != null &&
-          b.linkedPrayer != section.prayerFilter) {
-        return false;
-      }
-
-      if (state.prayerTimes != null) {
-        if (section.afterPrayer != null) {
-          final after =
-              state.prayerTimes!.byName(section.afterPrayer!).time;
-          if (b.startTime.isBefore(after)) return false;
-        }
-        if (section.beforePrayer != null) {
-          final before =
-              state.prayerTimes!.byName(section.beforePrayer!).time;
-          if (b.startTime.isAfter(before)) return false;
-        }
-      }
-
-      return true;
-    }).toList();
   }
 
   // ─── UTILITIES ───────────────────────────────────────────────────────────────
@@ -601,23 +534,6 @@ class _NavButton extends StatelessWidget {
       ),
     );
   }
-}
-
-// ─── SECTION MODEL ────────────────────────────────────────────────────────────
-class _Section {
-  final String name;
-  final List<TimeBlockType> types;
-  final PrayerName? prayerFilter;
-  final PrayerName? afterPrayer;
-  final PrayerName? beforePrayer;
-
-  const _Section(
-    this.name,
-    this.types, {
-    this.prayerFilter,
-    this.afterPrayer,
-    this.beforePrayer,
-  });
 }
 
 // ─── EVENING REFLECTION CARD ─────────────────────────────────────────────────

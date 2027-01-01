@@ -355,6 +355,40 @@ void main() {
     });
 
     // ── Sleep block ───────────────────────────────────────────────────────────
+    group('meal placement', () {
+      DateTime startOf(DailyTimeline t, String title) =>
+          t.blocks.singleWhere((b) => b.title == title).startTime;
+
+      test('meals stay near their own prayers on a day off', () {
+        final saturday = DateTime(2024, 6, 22);
+        final times = _buildPrayerTimes(saturday);
+        final timeline = generator.generate(
+          date: saturday,
+          profile: profile,
+          prayerTimes: times,
+        );
+        expect(startOf(timeline, 'Breakfast').hour, lessThan(6));
+        expect(
+            startOf(timeline, 'Lunch').isAfter(times.dhuhr.time), isTrue);
+        expect(startOf(timeline, 'Lunch').isBefore(times.asr.time), isTrue);
+        expect(
+            startOf(timeline, 'Dinner').isAfter(times.maghrib.time), isTrue);
+      });
+
+      test('no flexible block lands hours before its time on a workday', () {
+        final timeline = generator.generate(
+          date: testDate,
+          profile: profile,
+          prayerTimes: prayers,
+        );
+        for (final b in timeline.blocks.where(
+            (b) => b.title == 'Lunch' || b.title == 'Dinner')) {
+          expect(b.startTime.hour, greaterThanOrEqualTo(10),
+              reason: '${b.title} at ${b.startTime}');
+        }
+      });
+    });
+
     group('sleep block', () {
       test('sleep block ends at or before Fajr time + offset', () {
         final timeline = generator.generate(

@@ -144,6 +144,7 @@ class WeeklyScoreLineChart extends StatelessWidget {
                   sideTitles: SideTitles(
                     showTitles: true,
                     reservedSize: 24,
+                    interval: 1,
                     getTitlesWidget: (v, _) {
                       final i = v.toInt();
                       if (i < 0 || i >= series.points.length) {

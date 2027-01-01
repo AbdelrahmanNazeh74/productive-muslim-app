@@ -512,7 +512,7 @@ class _TimeBlockCardState extends State<TimeBlockCard>
 
             // Time column
             SizedBox(
-              width: 52,
+              width: 60,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

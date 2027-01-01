@@ -50,12 +50,10 @@ class TimelineGeneratorService {
     }
 
     // ── STEP 2 & 3: Find gaps and slot enrichment blocks ──────────────────────
-    final gaps = _findFreeGaps(date, blocks);
-
     // Morning routine (after sleep end, before work/Fajr)
     _tryInsert(
       blocks: blocks,
-      gaps: gaps,
+      date: date,
       candidate: _morningRoutineBlock(date, prayerTimes, profile),
     );
 
@@ -63,7 +61,7 @@ class TimelineGeneratorService {
     if (profile.dailyQuranPagesGoal > 0) {
       _tryInsert(
         blocks: blocks,
-        gaps: gaps,
+        date: date,
         candidate: _quranBlock(date, prayerTimes, profile),
         preferAfter: prayerTimes.fajr.prayerEnd(),
       );
@@ -95,7 +93,7 @@ class TimelineGeneratorService {
       if (gymBlock != null) {
         _tryInsert(
           blocks: blocks,
-          gaps: gaps,
+          date: date,
           candidate: gymBlock,
         );
       }
@@ -103,13 +101,13 @@ class TimelineGeneratorService {
 
     // Meals — breakfast, lunch, dinner
     for (final meal in _mealBlocks(date, prayerTimes, isWorkDay)) {
-      _tryInsert(blocks: blocks, gaps: gaps, candidate: meal);
+      _tryInsert(blocks: blocks, date: date, candidate: meal);
     }
 
     // Qaylula (midday nap between Dhuhr end and Asr buffer start)
     final qaylula = _qaylulaBlock(date, prayerTimes, profile);
     if (qaylula != null) {
-      _tryInsert(blocks: blocks, gaps: gaps, candidate: qaylula);
+      _tryInsert(blocks: blocks, date: date, candidate: qaylula);
     }
 
     // Deep work pockets — inject into long work gaps (>90 min unbroken)
@@ -124,7 +122,7 @@ class TimelineGeneratorService {
     // Evening routine (after Maghrib prayer, before Isha)
     _tryInsert(
       blocks: blocks,
-      gaps: gaps,
+      date: date,
       candidate: _eveningRoutineBlock(date, prayerTimes),
     );
 
@@ -541,13 +539,16 @@ class TimelineGeneratorService {
           type: TimeBlockType.deepWork,
           endTime: deepEnd,
           title: 'Deep Work',
-          subtitle: '🎯 No interruptions · ${work.subtitle}',
+          subtitle: '🎯 No interruptions · ${_fmtDuration(90)}',
         ));
         // Remaining work
         if (work.endTime.isAfter(deepEnd)) {
           blocks.add(work.copyWith(
+            // Its own id, so completing one half does not complete the other.
+            id: _uuid.v4(),
             startTime: deepEnd,
             title: 'Work Session',
+            subtitle: _fmtDuration(work.endTime.difference(deepEnd).inMinutes),
           ));
         }
         break; // Only inject once per day
@@ -609,45 +610,44 @@ class TimelineGeneratorService {
 
   // ─── INSERT HELPERS ─────────────────────────────────────────────────────────
 
-  /// Try to insert [candidate] into the first fitting gap.
-  /// If [preferAfter] is specified, skip gaps before that time.
+  /// How far a block may move from the time it was meant for. Past this it is
+  /// left out: dinner at 7 AM is worse than no dinner.
+  static const _maxShift = Duration(hours: 3);
+
+  /// Inserts [candidate] in the free gap that keeps it closest to its own start
+  /// time, and never before [preferAfter].
   bool _tryInsert({
     required List<TimeBlock> blocks,
-    required List<DateTimeRange> gaps,
+    required DateTime date,
     required TimeBlock candidate,
     DateTime? preferAfter,
   }) {
-    // First try to find a gap at or after the preferred time
-    final candidateDur = candidate.durationMinutes;
+    final duration = Duration(minutes: candidate.durationMinutes);
+    DateTime? best;
+    var bestShift = _maxShift;
 
-    final sortedGaps = List<DateTimeRange>.from(gaps)
-      ..sort((a, b) => a.start.compareTo(b.start));
+    for (final gap in _findFreeGaps(date, blocks)) {
+      final earliest = preferAfter != null && gap.start.isBefore(preferAfter)
+          ? preferAfter
+          : gap.start;
+      final latest = gap.end.subtract(duration);
+      if (latest.isBefore(earliest)) continue;
 
-    for (final gap in sortedGaps) {
-      if (preferAfter != null && gap.end.isBefore(preferAfter)) continue;
-      if (gap.durationMinutes >= candidateDur) {
-        final start = preferAfter != null && gap.start.isBefore(preferAfter)
-            ? preferAfter
-            : gap.start;
-        final end = start.add(Duration(minutes: candidateDur));
-        if (end.isBefore(gap.end) || end.isAtSameMomentAs(gap.end)) {
-          final adjusted = candidate.copyWith(startTime: start, endTime: end);
-          if (!_hasOverlap(blocks, adjusted)) {
-            blocks.add(adjusted);
-            // Shrink or split gap
-            gaps.remove(gap);
-            if (start.isAfter(gap.start)) {
-              gaps.add(DateTimeRange(start: gap.start, end: start));
-            }
-            if (end.isBefore(gap.end)) {
-              gaps.add(DateTimeRange(start: end, end: gap.end));
-            }
-            return true;
-          }
-        }
+      var start = candidate.startTime;
+      if (start.isBefore(earliest)) start = earliest;
+      if (start.isAfter(latest)) start = latest;
+
+      final shift = start.difference(candidate.startTime).abs();
+      if (shift <= bestShift && (best == null || shift < bestShift)) {
+        best = start;
+        bestShift = shift;
       }
     }
-    return false;
+
+    if (best == null) return false;
+    blocks.add(
+        candidate.copyWith(startTime: best, endTime: best.add(duration)));
+    return true;
   }
 
   /// Try to insert [block] exactly as-is (no time shifting).
