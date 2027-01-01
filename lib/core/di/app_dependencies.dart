@@ -28,7 +28,9 @@ import '../../features/prayer/domain/usecases/prayer_link.dart';
 import '../../features/prayer/domain/repositories/prayer_cache_repository.dart';
 import '../../features/ramadan/domain/usecases/hijri_converter.dart';
 import '../usecases/usecase.dart';
+import '../services/adhan_choice.dart';
 import '../services/adhan_voice.dart';
+import '../services/own_adhan.dart';
 import '../services/prayer_cache_service.dart';
 import '../services/push_service.dart';
 import '../services/prayer_notification_planner.dart';
@@ -273,7 +275,7 @@ class AppDependencies {
         ),
         bufferMinutes: profile.prayerBufferMinutes,
         language: settings.language,
-        voice: AdhanVoice.byId(settings.adhanVoice),
+        adhan: await adhanChoice(settings),
       );
     } catch (e, stack) {
       // Scheduling must never stop the app, e.g. on a desktop platform that
@@ -281,6 +283,19 @@ class AppDependencies {
       log('Could not schedule prayer notifications',
           name: 'AppDependencies', error: e, stackTrace: stack);
     }
+  }
+
+  static Future<OwnAdhanStore> ownAdhanStore() async =>
+      OwnAdhanStore(await SharedPreferences.getInstance());
+
+  /// The saved voice and the files that are still on the phone.
+  static Future<AdhanChoice> adhanChoice(AppSettings settings) async {
+    final own = await ownAdhanStore();
+    return AdhanChoice(
+      AdhanVoice.byId(settings.adhanVoice),
+      ownDaily: await own.playable(OwnAdhanSlot.daily),
+      ownFajr: await own.playable(OwnAdhanSlot.fajr),
+    );
   }
 
   static PushService? _push;
@@ -380,6 +395,11 @@ class AppDependencies {
         ?.apply(enabled: false, language: AppSettings.defaults.language)
         .timeout(const Duration(seconds: 5), onTimeout: () {});
     final prefs = await SharedPreferences.getInstance();
+    final own = OwnAdhanStore(prefs);
+    for (final slot in OwnAdhanSlot.values) {
+      final file = own.saved(slot);
+      if (file != null) await OwnAdhanStore.forget(file);
+    }
     await prefs.clear();
     try {
       await PrayerNotificationService.initialize();

@@ -2828,7 +2828,7 @@ abstract class AppLocalizations {
   /// No description provided for @adhanFajrSub.
   ///
   /// In en, this message translates to:
-  /// **'Fajr has its own adhan, with “prayer is better than sleep”. It stays the same whichever voice you choose.'**
+  /// **'Fajr has its own adhan, with “prayer is better than sleep”, whichever voice you choose above.'**
   String get adhanFajrSub;
 
   /// No description provided for @adhanPlay.
@@ -2866,6 +2866,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fajr adhan'**
   String get notifChannelFajr;
+
+  /// No description provided for @adhanOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'A file on your phone'**
+  String get adhanOwn;
+
+  /// No description provided for @adhanOwnSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Use any adhan you have as an audio file'**
+  String get adhanOwnSub;
+
+  /// No description provided for @adhanOwnPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file'**
+  String get adhanOwnPick;
+
+  /// No description provided for @adhanOwnChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another file'**
+  String get adhanOwnChange;
+
+  /// No description provided for @adhanOwnNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your file stays on this phone. The app doesn\'t upload it or include it in backups.'**
+  String get adhanOwnNote;
+
+  /// No description provided for @adhanOwnError.
+  ///
+  /// In en, this message translates to:
+  /// **'This file can\'t be used. Choose an audio file of up to 10 minutes.'**
+  String get adhanOwnError;
+
+  /// No description provided for @adhanFajrBuiltIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ahmed Khalaf, Fajr'**
+  String get adhanFajrBuiltIn;
+
+  /// No description provided for @adhanFajrOwnSub.
+  ///
+  /// In en, this message translates to:
+  /// **'It should have “prayer is better than sleep”'**
+  String get adhanFajrOwnSub;
 }
 
 class _AppLocalizationsDelegate

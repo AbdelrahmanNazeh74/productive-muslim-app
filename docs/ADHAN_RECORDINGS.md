@@ -24,3 +24,12 @@ sleep". Do the same for any new recording.
 
 Android plays them as notification sounds. iPhone limits a notification sound
 to 30 seconds, so it uses the phone's own sound.
+
+## A person's own file
+
+Known voices such as Mahmoud Khalil Al-Husary or Yasser Al-Dosari are not
+bundled: no recording of theirs was found with a licence for it. Old Egyptian
+recordings may be free in Egypt after 50 years, but not in every country the
+stores serve. Instead a person can pick an audio file of their own on Android 10
+and later. It is copied to the phone's notification sounds and never leaves the
+phone: it is not uploaded, backed up or part of a build.

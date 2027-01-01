@@ -1,5 +1,3 @@
-import '../../features/prayer/domain/entities/prayer_times.dart';
-
 /// Who calls the adhan when a prayer comes in.
 ///
 /// The recordings are in android/app/src/main/res/raw, each under a licence
@@ -9,6 +7,9 @@ enum AdhanVoice {
   khalafTwo('khalaf_2', 'adhan_khalaf_2'),
   aaqib('aaqib', 'adhan_aaqib'),
   asim('asim', 'adhan_asim'),
+
+  /// A file the person picked; see own_adhan.dart.
+  own('own', null),
 
   /// The phone's own notification sound.
   phone('phone', null);
@@ -36,10 +37,4 @@ enum AdhanVoice {
 
   static AdhanVoice byId(String? id) =>
       values.firstWhere((v) => v.id == id, orElse: () => khalafOne);
-
-  String? soundFor(PrayerName prayer) => this == phone
-      ? null
-      : prayer == PrayerName.fajr
-          ? fajrSound
-          : sound;
 }

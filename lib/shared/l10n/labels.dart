@@ -188,6 +188,7 @@ extension LabelContext on BuildContext {
         AdhanVoice.khalafTwo => l10n.adhanKhalafTwo,
         AdhanVoice.aaqib => l10n.adhanAaqib,
         AdhanVoice.asim => l10n.adhanAsim,
+        AdhanVoice.own => l10n.adhanOwn,
         AdhanVoice.phone => l10n.adhanPhone,
       };
 

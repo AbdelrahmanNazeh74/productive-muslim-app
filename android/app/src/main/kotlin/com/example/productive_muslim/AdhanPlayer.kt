@@ -5,11 +5,12 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.net.Uri
 import android.os.Build
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
-/** Plays one adhan from res/raw at a time, for the page where a voice is chosen. */
+/** Plays one adhan at a time, from res/raw or the person's own file, for the page where a voice is chosen. */
 class AdhanPlayer(private val context: Context, messenger: BinaryMessenger) {
 
     private val channel = MethodChannel(messenger, "productive_muslim/adhan_player")
@@ -43,12 +44,17 @@ class AdhanPlayer(private val context: Context, messenger: BinaryMessenger) {
 
     private fun play(name: String?): Boolean {
         release()
-        if (name == null || !name.startsWith("adhan_")) return false
-        val id = context.resources.getIdentifier(name, "raw", context.packageName)
-        if (id == 0) return false
-        val next = MediaPlayer.create(
-            context, id, attributes, audio.generateAudioSessionId()
-        ) ?: return false
+        val session = audio.generateAudioSessionId()
+        val next = when {
+            name == null -> null
+            name.startsWith("content://media/") ->
+                MediaPlayer.create(context, Uri.parse(name), null, attributes, session)
+            name.startsWith("adhan_") -> {
+                val id = context.resources.getIdentifier(name, "raw", context.packageName)
+                if (id == 0) null else MediaPlayer.create(context, id, attributes, session)
+            }
+            else -> null
+        } ?: return false
         requestFocus()
         next.setOnCompletionListener { stop() }
         next.start()

@@ -1,18 +1,29 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:productive_muslim/core/services/adhan_choice.dart';
 import 'package:productive_muslim/core/services/adhan_voice.dart';
 import 'package:productive_muslim/core/services/notification_channels.dart';
+import 'package:productive_muslim/core/services/own_adhan.dart';
 import 'package:productive_muslim/features/prayer/domain/entities/prayer_times.dart';
 
 void main() {
-  final sounds = {
-    for (final v in AdhanVoice.values)
-      for (final p in PrayerName.values)
-        if (v.soundFor(p) != null) v.soundFor(p)!,
-  };
+  const mine = OwnAdhan(
+      uri: 'content://media/external_primary/audio/media/41',
+      name: 'Cairo',
+      seconds: 180);
+  const mineFajr = OwnAdhan(
+      uri: 'content://media/external_primary/audio/media/42',
+      name: 'Cairo Fajr',
+      seconds: 200);
+  final builtIn = AdhanVoice.values
+      .where((v) => v != AdhanVoice.phone && v != AdhanVoice.own);
 
-  test('every sound is a file in the Android app, and has a length', () {
+  test('every recording is a file in the Android app, and has a length', () {
+    final sounds = {
+      AdhanVoice.fajrSound,
+      for (final v in builtIn) v.sound!,
+    };
     for (final sound in sounds) {
       expect(File('android/app/src/main/res/raw/$sound.ogg').existsSync(),
           isTrue,
@@ -23,18 +34,41 @@ void main() {
   });
 
   test('Fajr has its own adhan and no other prayer uses it', () {
-    for (final v in AdhanVoice.values.where((v) => v != AdhanVoice.phone)) {
+    for (final v in builtIn) {
       for (final p in PrayerName.values) {
-        expect(v.soundFor(p) == AdhanVoice.fajrSound, p == PrayerName.fajr,
+        expect(AdhanChoice(v).soundFor(p) == AdhanVoice.fajrSound,
+            p == PrayerName.fajr,
             reason: '$v $p');
       }
     }
   });
 
-  test('the phone sound plays no adhan, Fajr included', () {
+  test('the phone sound plays no adhan, whatever files there are', () {
+    const choice =
+        AdhanChoice(AdhanVoice.phone, ownDaily: mine, ownFajr: mineFajr);
     for (final p in PrayerName.values) {
-      expect(AdhanVoice.phone.soundFor(p), isNull);
+      expect(choice.soundFor(p), isNull);
     }
+  });
+
+  test("a person's file calls every prayer but Fajr", () {
+    const choice = AdhanChoice(AdhanVoice.own, ownDaily: mine);
+    for (final p in PrayerName.values) {
+      expect(choice.soundFor(p),
+          p == PrayerName.fajr ? AdhanVoice.fajrSound : mine.uri);
+    }
+  });
+
+  test("a person's Fajr file goes with any voice", () {
+    const choice = AdhanChoice(AdhanVoice.aaqib, ownFajr: mineFajr);
+    expect(choice.soundFor(PrayerName.fajr), mineFajr.uri);
+    expect(choice.soundFor(PrayerName.asr), AdhanVoice.aaqib.sound);
+  });
+
+  test('without its file, the choice falls back to a recording', () {
+    const choice = AdhanChoice(AdhanVoice.own);
+    expect(choice.voice, AdhanVoice.khalafOne);
+    expect(choice.soundFor(PrayerName.isha), AdhanVoice.khalafOne.sound);
   });
 
   test('ids are unique, and an unknown one falls back to a voice', () {
@@ -46,16 +80,23 @@ void main() {
     expect(AdhanVoice.byId('gone'), AdhanVoice.khalafOne);
   });
 
-  test('only the channels of the chosen voice are kept', () {
-    for (final v in AdhanVoice.values) {
-      final removed = NotificationChannels.unusedAdhan(v);
-      for (final p in PrayerName.values) {
-        expect(removed,
-            isNot(contains(NotificationChannels.forAdhan(v.soundFor(p)))));
-      }
-    }
-    expect(NotificationChannels.unusedAdhan(AdhanVoice.phone), sounds);
-    expect(NotificationChannels.unusedAdhan(AdhanVoice.aaqib),
-        contains(NotificationChannels.prayerPhoneSound));
+  test('only the prayer channels in use are kept', () {
+    final existing = [
+      'prayer_adhan',
+      'prayer_buffer',
+      'app_updates',
+      'adhan_aaqib',
+      'adhan_fajr_khalaf',
+      'adhan_own_40',
+      'adhan_own_41',
+    ];
+    expect(
+        NotificationChannels.unusedAdhan(
+            existing, const AdhanChoice(AdhanVoice.own, ownDaily: mine)),
+        {'prayer_adhan', 'adhan_aaqib', 'adhan_own_40'});
+    expect(
+        NotificationChannels.unusedAdhan(
+            existing, const AdhanChoice(AdhanVoice.phone)),
+        {'adhan_aaqib', 'adhan_fajr_khalaf', 'adhan_own_40', 'adhan_own_41'});
   });
 }

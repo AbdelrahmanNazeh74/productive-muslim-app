@@ -1647,7 +1647,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adhanFajrSub =>
-      'للفجر أذانه الخاص وفيه «الصلاة خير من النوم»، ولا يتغيّر مهما اخترت من الأصوات.';
+      'للفجر أذانه الخاص وفيه «الصلاة خير من النوم»، مهما كان الصوت الذي اخترته أعلاه.';
 
   @override
   String get adhanPlay => 'استمع';
@@ -1667,4 +1667,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifChannelFajr => 'أذان الفجر';
+
+  @override
+  String get adhanOwn => 'ملف من هاتفك';
+
+  @override
+  String get adhanOwnSub => 'استخدم أي أذان عندك كملف صوتي';
+
+  @override
+  String get adhanOwnPick => 'اختر ملفًا';
+
+  @override
+  String get adhanOwnChange => 'اختر ملفًا آخر';
+
+  @override
+  String get adhanOwnNote =>
+      'يبقى الملف على هذا الهاتف، ولا يرفعه التطبيق ولا يضيفه إلى النسخ الاحتياطي.';
+
+  @override
+  String get adhanOwnError =>
+      'لا يمكن استخدام هذا الملف. اختر ملفًا صوتيًا لا يزيد على 10 دقائق.';
+
+  @override
+  String get adhanFajrBuiltIn => 'أحمد خلف، أذان الفجر';
+
+  @override
+  String get adhanFajrOwnSub => 'ينبغي أن يكون فيه «الصلاة خير من النوم»';
 }

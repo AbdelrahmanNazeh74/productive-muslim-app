@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/localized_app.dart';
 
 const _channel = MethodChannel('productive_muslim/adhan_player');
+const _files = MethodChannel('productive_muslim/own_adhan');
 
 void main() {
   late List<MethodCall> calls;
@@ -109,6 +110,92 @@ void main() {
             label: 'Adhan voice\nAhmed Khalaf', isButton: true,
             hasTapAction: true));
     handle.dispose();
+  });
+
+  group("the person's own file", () {
+    late List<MethodCall> fileCalls;
+    late Object? picked;
+
+    setUp(() {
+      fileCalls = [];
+      picked = {
+        'uri': 'content://media/external_primary/audio/media/41',
+        'name': 'أذان القاهرة',
+        'seconds': 185,
+      };
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_files, (call) async {
+        fileCalls.add(call);
+        return switch (call.method) {
+          'isSupported' || 'exists' => true,
+          'pick' => picked ?? (throw PlatformException(code: 'unusable')),
+          _ => null,
+        };
+      });
+    });
+    tearDown(() => TestDefaultBinaryMessengerBinding
+        .instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_files, null));
+
+    testWidgets('is chosen once picked, and can be heard', (tester) async {
+      await open(tester, const AdhanVoicePage(), text: 1.3);
+      await tester.tap(find.text('A file on your phone').first);
+      await tester.pumpAndSettle();
+      expect((await service.load()).adhanVoice, 'own');
+      expect(find.textContaining('3:05'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Listen: أذان القاهرة'));
+      await tester.pumpAndSettle();
+      expect(calls.last.arguments,
+          'content://media/external_primary/audio/media/41');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('replacing it deletes the old copy', (tester) async {
+      await open(tester, const AdhanVoicePage());
+      await tester.tap(find.text('A file on your phone').first);
+      await tester.pumpAndSettle();
+      picked = {
+        'uri': 'content://media/external_primary/audio/media/42',
+        'name': 'Two',
+        'seconds': 60,
+      };
+      await tester.tap(find.text('Choose another file'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Two'), findsOneWidget);
+      expect(
+          fileCalls.where((c) => c.method == 'delete').map((c) => c.arguments),
+          ['content://media/external_primary/audio/media/41']);
+    });
+
+    testWidgets('an unusable one changes nothing', (tester) async {
+      picked = null;
+      await open(tester, const AdhanVoicePage());
+      await tester.tap(find.text('A file on your phone').first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining("can't be used"), findsOneWidget);
+      expect((await service.load()).adhanVoice, 'khalaf_1');
+    });
+
+    testWidgets('for Fajr leaves the other prayers alone', (tester) async {
+      await open(tester, const AdhanVoicePage());
+      final row = find.text('A file on your phone').last;
+      await tester.scrollUntilVisible(row, 100);
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('A file on your phone').last);
+      await tester.pumpAndSettle();
+      expect((await service.load()).adhanVoice, 'khalaf_1');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('own_adhan_fajr'), contains('media/41'));
+      expect(prefs.getString('own_adhan_daily'), isNull);
+
+      await tester.ensureVisible(find.text('Ahmed Khalaf, Fajr'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ahmed Khalaf, Fajr'));
+      await tester.pumpAndSettle();
+      expect(prefs.getString('own_adhan_fajr'), isNull);
+    });
   });
 
   testWidgets('it fits in Arabic with large text', (tester) async {

@@ -26,7 +26,8 @@ Fajr, the sun crosses each prayer, and the moon shows the day of the Hijri month
   time, with a switch per prayer and quiet hours. Optional daily reminders for
   Quran and habits.
 - **A real adhan.** Three callers, with a recording of its own for Fajr. Each can
-  be heard before it is chosen. Every recording is openly licensed; see
+  be heard before it is chosen, or a person can use an audio file from their
+  phone. The recordings are openly licensed; see
   [the sources](docs/ADHAN_RECORDINGS.md).
 - **Arabic and English.** Arabic by default, English one tap away on the first
   page. Every screen in both, in light and dark.

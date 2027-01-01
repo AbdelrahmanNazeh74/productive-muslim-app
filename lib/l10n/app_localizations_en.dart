@@ -1621,7 +1621,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adhanFajrSub =>
-      'Fajr has its own adhan, with “prayer is better than sleep”. It stays the same whichever voice you choose.';
+      'Fajr has its own adhan, with “prayer is better than sleep”, whichever voice you choose above.';
 
   @override
   String get adhanPlay => 'Listen';
@@ -1641,4 +1641,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifChannelFajr => 'Fajr adhan';
+
+  @override
+  String get adhanOwn => 'A file on your phone';
+
+  @override
+  String get adhanOwnSub => 'Use any adhan you have as an audio file';
+
+  @override
+  String get adhanOwnPick => 'Choose a file';
+
+  @override
+  String get adhanOwnChange => 'Choose another file';
+
+  @override
+  String get adhanOwnNote =>
+      'Your file stays on this phone. The app doesn\'t upload it or include it in backups.';
+
+  @override
+  String get adhanOwnError =>
+      'This file can\'t be used. Choose an audio file of up to 10 minutes.';
+
+  @override
+  String get adhanFajrBuiltIn => 'Ahmed Khalaf, Fajr';
+
+  @override
+  String get adhanFajrOwnSub => 'It should have “prayer is better than sleep”';
 }

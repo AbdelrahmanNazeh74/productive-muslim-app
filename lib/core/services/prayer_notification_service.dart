@@ -7,6 +7,7 @@ import 'package:timezone/data/latest.dart' as tz;
 import '../../features/prayer/domain/entities/prayer_times.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/l10n/labels.dart';
+import 'adhan_choice.dart';
 import 'adhan_voice.dart';
 import 'notification_channels.dart';
 import 'prayer_notification_planner.dart';
@@ -62,7 +63,7 @@ class PrayerNotificationService {
     required int bufferMinutes,
     List<PlannedReminder> reminders = const [],
     String language = 'en',
-    AdhanVoice voice = AdhanVoice.khalafOne,
+    AdhanChoice adhan = const AdhanChoice(AdhanVoice.khalafOne),
   }) async {
     await initialize();
     await cancelAllPrayerNotifications();
@@ -73,7 +74,7 @@ class PrayerNotificationService {
         AndroidFlutterLocalNotificationsPlugin>();
     // Android 13+ asks the user; older versions return at once.
     await android?.requestNotificationsPermission();
-    await _removeUnusedVoices(android, voice);
+    await _removeUnusedVoices(android, adhan);
     // Android 14+ withholds exact alarms unless the user grants them, and
     // scheduling one without the grant throws.
     final exact = await android?.canScheduleExactNotifications() ?? true;
@@ -96,7 +97,7 @@ class PrayerNotificationService {
             scheduleMode: mode,
           );
         case PlannedNotificationKind.adhan:
-          final sound = voice.soundFor(n.prayer);
+          final sound = adhan.soundFor(n.prayer);
           await _scheduleNotification(
             id: _prayerBaseId + slot,
             title: prayer,
@@ -137,8 +138,10 @@ class PrayerNotificationService {
   /// Only the chosen one stays in the phone's settings.
   static Future<void> _removeUnusedVoices(
       AndroidFlutterLocalNotificationsPlugin? android,
-      AdhanVoice chosen) async {
-    for (final id in NotificationChannels.unusedAdhan(chosen)) {
+      AdhanChoice chosen) async {
+    final existing = await android?.getNotificationChannels() ?? const [];
+    for (final id in NotificationChannels.unusedAdhan(
+        existing.map((c) => c.id), chosen)) {
       await android?.deleteNotificationChannel(id);
     }
   }
@@ -163,8 +166,11 @@ class PrayerNotificationService {
       importance: importance,
       priority: Priority.high,
       playSound: true,
-      sound:
-          sound == null ? null : RawResourceAndroidNotificationSound(sound),
+      sound: sound == null
+          ? null
+          : sound.startsWith('content:')
+              ? UriAndroidNotificationSound(sound)
+              : RawResourceAndroidNotificationSound(sound),
       enableLights: true,
       enableVibration: importance == Importance.max,
       styleInformation: const BigTextStyleInformation(''),
