@@ -100,7 +100,7 @@ if PART=='alarms':
     now=int(sh('date','+%s000')); print('CHECK alarm times',len(at),sorted(at)[:4],now)
     a=sh('dumpsys','alarm'); i=a.find(APP+'/'); print('CHECK raw',a[max(0,i-500):i+900].replace('\n','|'))
     # jump to just before tomorrow's Dhuhr with the app closed
-    d=sh('date','-d','@'+str(now//1000+86400),'+%m%d').strip(); sh('date',d+'0945'+'2027.00'); sh('am','broadcast','-a','android.intent.action.TIME_SET'); print('CHECK clock',sh('date').strip(),sh('getprop','persist.sys.timezone').strip())
+    d=sh('date','-d','@'+str(now//1000+86400),'+%m%d').strip(); sh('date',d+'0954'+'2027.00'); sh('am','broadcast','-a','android.intent.action.TIME_SET'); print('CHECK clock',sh('date').strip(),sh('getprop','persist.sys.timezone').strip())
     for k in range(18):
         time.sleep(30)
         x=[l.strip()[:120] for l in notes().splitlines() if 'android.title' in l]; 
