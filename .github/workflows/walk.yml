@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [off]
+        part: [shots_ar, shots_en]
     name: e2e-${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4

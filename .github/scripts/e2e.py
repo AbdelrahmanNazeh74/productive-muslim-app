@@ -150,6 +150,20 @@ if PART.startswith('shots'):
     tap(w('اختر مدينة','choose a city'),wait=3); tap(w('^ ?القاهرة','^ ?Cairo'),wait=3)
     tap(w('متابعة','Continue')); tap(w('تخطي|متابعة','Skip|Continue')); tap(w('ابنِ يومي','Build my day'),wait=8); allow(); time.sleep(12)
     texts('today'); full('today_'+L)
+    import math
+    def emu(*a): return subprocess.run(['adb','emu',*a],capture_output=True,text=True).stdout.strip()
+    def point(h,k=1):
+        m=math.radians(h-5.0); v=(-30.7*math.sin(m)*k,30.7*math.cos(m)*k,-32.0*k)
+        print('EMU',emu('sensor','set','acceleration','0:9.81:0'.replace('0:9.81:0','0:0:9.81')),emu('sensor','set','magnetic-field','%.2f:%.2f:%.2f'%v),emu('sensor','get','magnetic-field'),flush=True)
+    sh('pm','grant',APP,'android.permission.ACCESS_COARSE_LOCATION'); print('GEO',emu('geo','fix','31.2357','30.0444')); point(100); time.sleep(3)
+    print('SENS',[l.strip()[:120] for l in sh('dumpsys','sensorservice').splitlines() if re.search('agnet|otation',l)][:12])
+    tap(w('^ *القبلة','^ *Qibla'),wait=25); full('qibla100_'+L); texts('qibla 100')
+    point(136); time.sleep(25); full('qibla136_'+L); texts('qibla 136')
+    point(136,2.2); time.sleep(15); shot('magnet'); texts('magnet')
+    point(300); time.sleep(40); shot('q300'); texts('qibla 300')
+    swipe_up(); shot('qdown'); sh('input','keyevent','4'); time.sleep(2)
+    print('SENS off',[l.strip()[:140] for l in sh('dumpsys','sensorservice').splitlines() if APP in l][:4])
+    print('GEO',emu('geo','fix','-0.1278','51.5074')); time.sleep(5); tap(w('^ *القبلة','^ *Qibla'),wait=20); shot('london'); texts('london'); crash(); sys.exit()
     tap(w('^ *العادات','^ *Habits'),wait=4); 
     for p in (['الفجر','الظهر','العصر'] if ar else ['Fajr','Dhuhr','Asr']): tap('^ *'+p,wait=1)
     texts('habits'); full('habits_'+L)
