@@ -1263,6 +1263,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupRowSub => 'احفظ نسخة واستعدها';
 
   @override
+  String get privacyFull => 'سياسة الخصوصية';
+
+  @override
+  String get privacyFullSub => 'تفتح في المتصفح';
+
+  @override
+  String get linkFailed => 'تعذّر فتح الصفحة. تأكد من الإنترنت وحاول مرة أخرى.';
+
+  @override
   String get privacy => 'الخصوصية';
 
   @override

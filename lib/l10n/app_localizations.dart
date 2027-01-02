@@ -2129,6 +2129,24 @@ abstract class AppLocalizations {
   /// **'Save a copy and bring it back'**
   String get backupRowSub;
 
+  /// No description provided for @privacyFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyFull;
+
+  /// No description provided for @privacyFullSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens in the browser'**
+  String get privacyFullSub;
+
+  /// No description provided for @linkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The page could not be opened. Check the internet and try again.'**
+  String get linkFailed;
+
   /// No description provided for @privacy.
   ///
   /// In en, this message translates to:

@@ -4,6 +4,11 @@ class AppConstants {
   /// Keep in step with `version` in pubspec.yaml.
   static const String appVersion = '1.0.0';
 
+  /// The same text that the store listing links to. Its source is
+  /// web/between-prayers/privacy.html in the portfolio repository.
+  static const String privacyPage =
+      'https://abdelrahmannazeh74.github.io/Portfolio/between-prayers/privacy.html';
+
   /// Where a new version is found. Becomes the store pages once it is there.
   static const String downloadPage =
       'https://github.com/AbdelrahmanNazeh74/productive-muslim-app';

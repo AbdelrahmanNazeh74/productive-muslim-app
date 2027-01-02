@@ -1233,6 +1233,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupRowSub => 'Save a copy and bring it back';
 
   @override
+  String get privacyFull => 'Privacy policy';
+
+  @override
+  String get privacyFullSub => 'Opens in the browser';
+
+  @override
+  String get linkFailed =>
+      'The page could not be opened. Check the internet and try again.';
+
+  @override
   String get privacy => 'Privacy';
 
   @override
