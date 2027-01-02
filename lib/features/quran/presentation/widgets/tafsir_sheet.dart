@@ -245,6 +245,11 @@ class _BookButton extends StatelessWidget {
                 ),
               ),
           ],
+          // Once chosen, the name is enough.
+          selectedItemBuilder: (context) => [
+            for (final one in TafsirBook.values)
+              Text(context.bookName(one), overflow: TextOverflow.ellipsis),
+          ],
           onChanged: (one) {
             if (one != null) onChanged(one);
           },
