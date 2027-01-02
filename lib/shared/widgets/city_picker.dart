@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../features/quran/domain/search_form.dart';
 import '../l10n/labels.dart';
 import '../theme/app_theme.dart';
 import 'form_rows.dart';
@@ -34,11 +35,11 @@ class _CityPickerState extends State<_CityPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final query = _query.trim().toLowerCase();
+    final query = searchForm(_query.toLowerCase());
     final found = [
       for (final city in CityConstants.cities)
         if ((city['label'] as String).toLowerCase().contains(query) ||
-            (city['ar'] as String).contains(query))
+            searchForm(city['ar'] as String).contains(query))
           city,
     ];
     return FractionallySizedBox(

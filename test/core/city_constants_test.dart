@@ -11,7 +11,7 @@ void main() {
   });
 
   test('far from every city it falls back to the Muslim World League', () {
-    expect(CityConstants.usualMethod(-33.87, 151.21), 'MuslimWorldLeague');
+    expect(CityConstants.usualMethod(-77.85, 166.67), 'MuslimWorldLeague');
   });
 
   test('every suggested method is one the app offers', () {
