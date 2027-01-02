@@ -1,8 +1,10 @@
 import 'dart:io' show Platform;
 import 'dart:ui' show Locale;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
 
@@ -94,8 +96,7 @@ class PrayerNotificationService {
     final android = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     if (planned.isNotEmpty || reminders.isNotEmpty) {
-      // Android 13+ asks the user; older versions return at once.
-      await android?.requestNotificationsPermission();
+      await askOnce(() async => android?.requestNotificationsPermission());
     }
     await _removeUnusedVoices(android, adhan);
     // Android 14+ withholds exact alarms unless the user grants them, and
@@ -136,6 +137,32 @@ class PrayerNotificationService {
     }
     await _markAlarms();
   }
+
+  static const _kAsked = 'notifications_asked';
+
+  /// Android's question closes the app for a moment, and coming back plans the
+  /// notifications again. Asked every time, someone who refused would be asked
+  /// without end. After the first time the notifications page shows the way.
+  @visibleForTesting
+  static Future<void> askOnce(Future<void> Function() ask) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_kAsked) ?? false) return;
+    await prefs.setBool(_kAsked, true);
+    await ask();
+  }
+
+  /// Whether the phone lets this app show notifications.
+  static Future<bool> allowed() async {
+    if (kIsWeb || !Platform.isAndroid) return true;
+    return await _plugin
+            .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin>()
+            ?.areNotificationsEnabled() ??
+        true;
+  }
+
+  static Future<void> openPhoneSettings() =>
+      _alarms.invokeMethod<void>('openSettings');
 
   /// Whether the alarms from last time are still with Android.
   static Future<bool> _alarmsIntact() async {

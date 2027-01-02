@@ -1,140 +1,58 @@
-# Android Release Signing
+# Signing the Android app
 
-Step-by-step guide to sign the Between Prayers app for Play Store submission.
+Three keys are involved:
 
----
+| Key | Who holds it | For |
+|---|---|---|
+| Test key | The repository's secret `TEST_KEYSTORE_BASE64` | Builds from CI that install over each other |
+| Upload key | The owner only | Proves to Google that an upload comes from the owner |
+| Play signing key | Google | Signs what people install |
 
-## 1 — Generate the keystore (run once, keep forever)
+Losing the upload key is not the end: the owner can ask Google for a new one.
 
-Run this command from the **project root**:
+## Make the upload key
 
-```bash
-keytool -genkey -v \
-  -keystore android/keystore/productive_muslim.jks \
-  -keyalg RSA \
-  -keysize 2048 \
-  -validity 10000 \
-  -alias productive_muslim
-```
-
-You will be prompted for:
-- **Keystore password** — choose a strong password, store it in a password manager
-- **Key password** — can be the same as keystore password
-- **Distinguished Name** fields (name, org, city, country) — enter your real info; these appear in the app certificate
-
-The `.jks` file is written to `android/keystore/productive_muslim.jks`.
-
-> **CRITICAL:** Never commit the `.jks` file or `key.properties` to source control. Both are excluded by `android/.gitignore`. Back the `.jks` file up securely (e.g. encrypted cloud storage). If you lose it you cannot update the app on the Play Store.
-
----
-
-## 2 — Place the keystore file
-
-```
-productive_muslim/
-  android/
-    keystore/
-      productive_muslim.jks   ← put it here
-    key.properties            ← create this next
-```
-
----
-
-## 3 — Create `android/key.properties`
-
-Create the file at `android/key.properties` (not inside `android/app/`):
-
-```properties
-storeFile=keystore/productive_muslim.jks
-storePassword=YOUR_KEYSTORE_PASSWORD
-keyAlias=productive_muslim
-keyPassword=YOUR_KEY_PASSWORD
-```
-
-Replace `YOUR_KEYSTORE_PASSWORD` and `YOUR_KEY_PASSWORD` with the values you chose in Step 1.
-
-The path in `storeFile` is relative to the `android/` directory (i.e. where `build.gradle.kts` resolves `file(storeFilePath)` from the app module).
-
----
-
-## 4 — Verify `build.gradle.kts`
-
-The `android/app/build.gradle.kts` already loads `key.properties` and wires up the release signing config:
-
-```kotlin
-val keyPropertiesFile = rootProject.file("key.properties")
-val keyProperties = Properties().apply {
-    if (keyPropertiesFile.exists()) {
-        load(keyPropertiesFile.inputStream())
-    }
-}
-// ...
-signingConfigs {
-    create("release") {
-        storeFile = file(keyProperties.getProperty("storeFile"))
-        storePassword = keyProperties.getProperty("storePassword") ?: ""
-        keyAlias = keyProperties.getProperty("keyAlias") ?: "productive_muslim"
-        keyPassword = keyProperties.getProperty("keyPassword") ?: ""
-    }
-}
-```
-
-No further changes needed.
-
----
-
-## 5 — Build the release App Bundle (AAB)
+No Java needed on your computer. Open
+[Google Cloud Shell](https://shell.cloud.google.com), a terminal in the browser,
+signed in with your own account, and paste:
 
 ```bash
-flutter build appbundle --release
+keytool -genkeypair -v -keystore upload.jks -alias upload \
+  -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Between Prayers"
 ```
 
-Output file:
-```
-build/app/outputs/bundle/release/app-release.aab
-```
-
-This is the file you upload to the Google Play Console.
-
----
-
-## 6 — Verify the signing (optional)
+It asks for a password twice and shows nothing while you type. Choose a long one
+and save it in a password manager. Then:
 
 ```bash
-bundletool build-apks \
-  --bundle=build/app/outputs/bundle/release/app-release.aab \
-  --output=verify.apks \
-  --ks=android/keystore/productive_muslim.jks \
-  --ks-key-alias=productive_muslim
+base64 -w0 upload.jks > upload.txt && cloudshell download upload.jks && cloudshell download upload.txt
 ```
 
-Or simply check the certificate embedded in the AAB:
+On GitHub: Settings, Secrets and variables, Actions, New repository secret.
 
-```bash
-unzip -p build/app/outputs/bundle/release/app-release.aab META-INF/*.RSA \
-  | keytool -printcert
-```
-
----
-
-## CI / CD — Environment variable fallback
-
-If you use a CI pipeline (GitHub Actions, Bitrise, etc.) and do not want to store the `.jks` file in the repo, the `build.gradle.kts` will fall back to environment variables:
-
-| Variable | Value |
+| Name | Value |
 |---|---|
-| `KEYSTORE_PASSWORD` | keystore password |
-| `KEY_ALIAS` | `productive_muslim` |
-| `KEY_PASSWORD` | key password |
+| `UPLOAD_KEYSTORE_BASE64` | Everything in `upload.txt` |
+| `UPLOAD_KEYSTORE_PASSWORD` | The password |
 
-Decode a base64-encoded `.jks` in CI and write it to `android/keystore/productive_muslim.jks`, then set `storeFile` in a temporary `key.properties` — or just rely on the env var fallback in `build.gradle.kts`.
+Keep `upload.jks` somewhere safe, such as a private drive. Then delete
+`upload.txt` from the computer, and both files from Cloud Shell:
+`rm upload.jks upload.txt`. Never put the key or its password in the repository,
+a chat or an email.
 
----
+## Tell Firebase about Google's key
 
-## Checklist before submitting to Play Store
+After the first upload: Play Console, Test and release, App integrity, App
+signing. Copy the SHA-1 under "App signing key certificate". It is public.
 
-- [ ] `android/keystore/productive_muslim.jks` exists locally (never committed)
-- [ ] `android/key.properties` exists locally (never committed)
-- [ ] `flutter build appbundle --release` succeeds with exit code 0
-- [ ] AAB file exists at `build/app/outputs/bundle/release/app-release.aab`
-- [ ] `versionCode` in `pubspec.yaml` is incremented for each upload
+1. Firebase, Project settings, Between Prayers Android, Add fingerprint.
+2. Google Cloud, APIs and services, Credentials, the Android key: add
+   `com.abdelrahmannazeh.betweenprayers` with the same SHA-1.
+
+Without both, Google sign-in and backup fail in the app from Play.
+
+## Build on your own computer
+
+Put `storeFile`, `storePassword`, `keyAlias=upload` and `keyPassword` in
+`android/key.properties`, which Git ignores, then run
+`flutter build appbundle --release`.

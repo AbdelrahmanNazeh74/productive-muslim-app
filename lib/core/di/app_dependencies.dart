@@ -355,8 +355,7 @@ class AppDependencies {
         .apply(enabled: settings.appUpdates, language: settings.language);
   }
 
-  /// Prayer alerts first: both may ask for permission, and Android refuses
-  /// two requests at once.
+  /// Prayer alerts first: they ask for the permission that both need.
   static Future<void> refreshNotifications() async {
     await refreshPrayerNotifications();
     await refreshPush();

@@ -2129,6 +2129,36 @@ abstract class AppLocalizations {
   /// **'Save a copy and bring it back'**
   String get backupRowSub;
 
+  /// No description provided for @notifRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off on this phone'**
+  String get notifRefused;
+
+  /// No description provided for @notifRefusedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'No adhan or reminder can reach you. Tap to allow them.'**
+  String get notifRefusedSub;
+
+  /// No description provided for @privacyFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyFull;
+
+  /// No description provided for @privacyFullSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens in the browser'**
+  String get privacyFullSub;
+
+  /// No description provided for @linkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The page could not be opened. Check the internet and try again.'**
+  String get linkFailed;
+
   /// No description provided for @privacy.
   ///
   /// In en, this message translates to:

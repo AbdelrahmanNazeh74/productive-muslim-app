@@ -58,7 +58,7 @@ class PrayerHabitArches extends StatelessWidget {
         onTap: canTap ? () => onTap(habit) : null,
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.all(4),
           child: Column(
             children: [
               PrayerArch(done: done, width: 46, outline: c.ink),

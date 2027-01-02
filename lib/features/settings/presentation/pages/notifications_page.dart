@@ -10,6 +10,7 @@ import '../../../prayer/domain/entities/prayer_times.dart';
 import '../../domain/entities/app_settings.dart';
 import '../bloc/settings_bloc.dart';
 import '../widgets/loaded_settings.dart';
+import '../widgets/phone_refuses_note.dart';
 import 'adhan_voice_page.dart';
 
 class NotificationsPage extends StatelessWidget {
@@ -22,6 +23,7 @@ class NotificationsPage extends StatelessWidget {
     return LoadedSettings(
       title: l.notificationsTitle,
       builder: (context, s) => [
+        const PhoneRefusesNote(),
         RowGroup(
           title: l.notifPrayers,
           note: l.notifPrayersSub,

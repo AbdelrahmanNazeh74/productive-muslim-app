@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/di/app_dependencies.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../../../shared/l10n/labels.dart';
@@ -112,6 +114,19 @@ class DataPage extends StatelessWidget {
     _tell(notes, result.isRight() ? l.deleteAccountDone : l.bkFailed);
   }
 
+  Future<void> _openPolicy(BuildContext context) async {
+    final notes = ScaffoldMessenger.of(context);
+    final failed = context.l10n.linkFailed;
+    var opened = false;
+    try {
+      opened = await launchUrl(Uri.parse(AppConstants.privacyPage),
+          mode: LaunchMode.externalApplication);
+    } catch (_) {
+      // Said below.
+    }
+    if (!opened) _tell(notes, failed);
+  }
+
   /// This page may be gone by the time there is something to say.
   void _tell(ScaffoldMessengerState notes, String text) => notes
     ..hideCurrentSnackBar()
@@ -139,6 +154,11 @@ class DataPage extends StatelessWidget {
             const SizedBox(height: 12),
             Text(l.privacyBody2, style: body),
           ],
+        ),
+        LinkRow(
+          title: l.privacyFull,
+          note: l.privacyFullSub,
+          onTap: () => _openPolicy(context),
         ),
         const SizedBox(height: 24),
         if (signedIn) ...[

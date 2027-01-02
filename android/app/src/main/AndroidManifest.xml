@@ -95,5 +95,10 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Shows whether Android dropped the adhan alarms, see AlarmMark. -->
+        <service
+            android:name="com.example.productive_muslim.AlarmMarkJob"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
     </application>
 </manifest>
