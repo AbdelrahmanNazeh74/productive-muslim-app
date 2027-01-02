@@ -60,9 +60,9 @@ class _QuranPageState extends State<QuranPage> {
     return TintedPage(
       tint: c.sunTint,
       eyebrow: l.quranTitle,
-      headline: mushaf == null || page == null
-          ? l.quranOpen
-          : context.surahName(mushaf.surahOfPage(page)),
+      headline: mushaf == null
+          ? l.navQuran
+          : context.surahName(mushaf.surahOfPage(page ?? 1)),
       trailing: IconButton(
         tooltip: l.quranSearch,
         onPressed: mushaf == null
