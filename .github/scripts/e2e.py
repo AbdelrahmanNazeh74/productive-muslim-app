@@ -107,6 +107,24 @@ if PART=='alarms':
         if k%4==0: print('TEXT',sh('date').strip(),x,flush=True)
         if any('(الظهر)' in y for y in x): audio('adhan'); break
     check('adhan notice with the app closed',any('(الظهر)' in y for y in x),x[-3:]); shot('adhan'); crash()
+def titles(): return [l.strip()[:120] for l in notes().splitlines() if 'android.title' in l]
+if PART=='off':
+    # the phone is off from two days ago until now
+    subprocess.run(['adb','root']); time.sleep(4); sh('settings','put','global','auto_time','0')
+    real=int(sh('date','+%s')); sh('date','@'+str(real-2*86400)); sh('am','broadcast','-a','android.intent.action.TIME_SET'); print('CHECK set back',sh('date').strip())
+    install(); onboard(allow); time.sleep(10); n=alarms(); print('CHECK alarms',n,titles())
+    subprocess.run(['adb','reboot']); subprocess.run(['adb','wait-for-device'])
+    while sh('getprop','sys.boot_completed').strip()!='1': time.sleep(3)
+    time.sleep(60); print('CHECK clock after',sh('date').strip()); t=titles()
+    prayers=[x for x in t if re.search('الفجر|الظهر|العصر|المغرب|العشاء',x)]
+    check('no missed adhan after start',not prayers,t); m=alarms(); check('the rest are set',200<m<n,(n,m))
+    subprocess.run(['adb','root']); time.sleep(4); sh('settings','put','global','auto_time','0')
+    d=sh('date','-d','@'+str(real+86400),'+%m%d').strip(); sh('date',d+'0958'+'2027.30'); sh('am','broadcast','-a','android.intent.action.TIME_SET')
+    for k in range(40):
+        time.sleep(5); a=sh('dumpsys','audio')
+        live=[l.strip()[:200] for l in a.splitlines() if 'state:started' in l]
+        if live or k%8==0: print('AUDIO',sh('date').strip(),live[:3],flush=True)
+    check('dhuhr adhan',any('(الظهر)' in y for y in titles())); shot('adhan'); crash()
 def clock(d,tz=None):
     if tz: sh('service','call','alarm','3','s16',tz)
     sh('date',d); sh('am','broadcast','-a','android.intent.action.TIME_SET'); time.sleep(2)
