@@ -46,8 +46,7 @@ class PrayerNotificationService {
 
     tz.initializeTimeZones();
 
-    const androidSettings =
-        AndroidInitializationSettings('ic_notification');
+    const androidSettings = AndroidInitializationSettings('ic_notification');
     const iosSettings = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
@@ -108,7 +107,7 @@ class PrayerNotificationService {
 
     final wanted = <_Scheduled>[
       for (final n in planned) _prayer(n, l, adhan, bufferMinutes, mode),
-      for (final r in reminders) _reminder(r, l),
+      for (final r in reminders) _reminder(r, l, mode),
     ]..sort((a, b) => a.time.compareTo(b.time));
 
     // Most of a month stays as it is from one day to the next, and writing it
@@ -208,7 +207,8 @@ class PrayerNotificationService {
     }
   }
 
-  static _Scheduled _reminder(PlannedReminder r, AppLocalizations l) {
+  static _Scheduled _reminder(
+      PlannedReminder r, AppLocalizations l, AndroidScheduleMode mode) {
     final quran = r.kind == ReminderKind.quran;
     return _Scheduled(
       id: _reminderBaseId + r.kind.index + r.daySlot * 10,
@@ -222,7 +222,9 @@ class PrayerNotificationService {
       importance: Importance.defaultImportance,
       iosThread: quran ? 'quran' : 'habit',
       // A nudge can come a few minutes late; it need not wake the phone.
-      mode: AndroidScheduleMode.inexactAllowWhileIdle,
+      // Android hands an inexact alarm over together with the next exact one,
+      // the adhan, and its sound would cut the adhan off.
+      mode: mode,
     );
   }
 
@@ -304,8 +306,7 @@ class PrayerNotificationService {
   /// Cancels what earlier versions and this one scheduled.
   static Future<void> cancelAllPrayerNotifications() {
     _latest++;
-    return _queue =
-        _queue.catchError((_) {}).then((_) => _plugin.cancelAll());
+    return _queue = _queue.catchError((_) {}).then((_) => _plugin.cancelAll());
   }
 }
 

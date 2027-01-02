@@ -11,6 +11,7 @@ Widget localizedApp({
   ThemeMode themeMode = ThemeMode.light,
 }) =>
     MaterialApp(
+      debugShowCheckedModeBanner: false,
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -27,6 +28,7 @@ Widget localizedRouterApp({
   Locale locale = const Locale('en'),
 }) =>
     MaterialApp.router(
+      debugShowCheckedModeBanner: false,
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
