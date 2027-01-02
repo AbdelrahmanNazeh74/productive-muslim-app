@@ -4,7 +4,7 @@ APP='com.abdelrahmannazeh.betweenprayers'
 def sh(*a): return subprocess.run(['adb','shell',*a],capture_output=True,text=True).stdout
 def dump():
     for _ in range(4):
-        sh('uiautomator','dump','/sdcard/u.xml'); x=sh('cat','/sdcard/u.xml')
+        sh('rm','-f','/sdcard/u.xml'); sh('uiautomator','dump','/sdcard/u.xml'); x=sh('cat','/sdcard/u.xml')
         if '<node' in x: return x
         time.sleep(1)
     return ''
@@ -72,7 +72,7 @@ def onboard(perm):
     tap('متابعة'); tap('تخطي|متابعة')
     tap('ابنِ يومي',wait=8); perm(); time.sleep(12)
 def tabs():
-    for t in ['القرآن','العادات','الإحصاءات|التحليلات|الرؤى','حسابي','اليوم']:
+    for t in ['القرآن','العادات','التقدّم','حسابي','اليوم']:
         if tap(r'^\s*('+t+r')(\s|$)',wait=4,opt=True): shot(t.split('|')[0]); texts(t)
 def crash(): 
     c=sh('logcat','-d','-b','crash'); check('no crash',APP not in c,c[-1500:])
@@ -105,8 +105,45 @@ if PART=='alarms':
         time.sleep(30)
         x=[l.strip()[:120] for l in notes().splitlines() if 'android.title' in l]; 
         if k%4==0: print('TEXT',sh('date').strip(),x,flush=True)
-        if any('الظهر' in y for y in x): audio('adhan'); break
-    check('adhan notice with the app closed',any('الظهر' in y for y in x),x); shot('adhan'); crash()
+        if any('(الظهر)' in y for y in x): audio('adhan'); break
+    check('adhan notice with the app closed',any('(الظهر)' in y for y in x),x[-3:]); shot('adhan'); crash()
+def clock(d,tz=None):
+    if tz: sh('service','call','alarm','3','s16',tz)
+    sh('date',d); sh('am','broadcast','-a','android.intent.action.TIME_SET'); time.sleep(2)
+def full(name):
+    sh('am','broadcast','-a','com.android.systemui.demo','-e','command','enter')
+    for c in (['battery','-e','level','100','-e','plugged','false'],['network','-e','wifi','show','-e','level','4'],['notifications','-e','visible','false']): sh('am','broadcast','-a','com.android.systemui.demo','-e','command',*c)
+    time.sleep(1); p=subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout
+    im=Image.open(io.BytesIO(p)).convert('RGB'); f=io.BytesIO(); im.save(f,'JPEG',quality=93); b=base64.b64encode(f.getvalue()).decode()
+    for k in range(0,len(b),60000): print('BIG',name,k//60000,b[k:k+60000],flush=True)
+    shot(name)
+if PART.startswith('shots'):
+    L=PART[-2:]; ar=L=='ar'
+    subprocess.run(['adb','root']); time.sleep(4); sh('settings','put','global','auto_time','0'); sh('settings','put','global','sysui_demo_allowed','1')
+    sh('wm','size','1080x2160'); sh('wm','density','440'); clock('011016202027.00','Africa/Cairo'); print('CHECK clock',sh('date'))
+    install()
+    if not ar: tap('^ ?English',wait=3)
+    def w(a,e): return a if ar else e
+    tap(w('المتابعة كضيف','Continue as guest'),wait=8); texts('1')
+    tap('',cls='EditText'); sh('input','text',w('Omar','Omar')); time.sleep(1); sh('input','keyevent','111'); time.sleep(1)
+    tap(w('متابعة','Continue')); tap(w('مهندس برمجيات','Software')); tap(w('متابعة','Continue')); tap(w('متابعة','Continue'))
+    tap(w('اختر مدينة','choose a city'),wait=3); tap(w('^ ?القاهرة','^ ?Cairo'),wait=3)
+    tap(w('متابعة','Continue')); tap(w('تخطي|متابعة','Skip|Continue')); tap(w('ابنِ يومي','Build my day'),wait=8); allow(); time.sleep(12)
+    texts('today'); full('today_'+L)
+    tap(w('^ *العادات','^ *Habits'),wait=4); 
+    for p in (['الفجر','الظهر','العصر'] if ar else ['Fajr','Dhuhr','Asr']): tap('^ *'+p,wait=1)
+    texts('habits'); full('habits_'+L)
+    tap(w('^ *القرآن *$','^ *Quran *$'),wait=5); full('quran_'+L); tap(w('افتح المصحف','Open the mushaf'),wait=6)
+    W,H=1080,2160
+    for _ in range(2): sh('input','swipe','216','1000','918','1000','220'); time.sleep(1.5)
+    time.sleep(3); full('mushaf_'+L); texts('mushaf')
+    ns=[n for n in nodes() if re.search('[\u064b-\u0652]',n[0]) and n[2][3]-n[2][1]>30]
+    if ns:
+        b=ns[len(ns)//2][2]; x,y=str((b[0]+b[2])//2),str((b[1]+b[3])//2); sh('input','swipe',x,y,x,y,'900'); time.sleep(2); full('select_'+L); texts('select')
+        tap(w('التفسير','Tafsir'),wait=5); full('tafsir_'+L)
+    sh('input','keyevent','4'); time.sleep(1); sh('input','keyevent','4'); time.sleep(1); sh('input','keyevent','4'); time.sleep(2)
+    sh('am','force-stop',APP); clock('021916002027.00'); front(); time.sleep(15); shot('feb'); texts('feb')
+    tap(w('^ *حسابي','^ *You'),wait=3); texts('you'); tap(w('إعدادات رمضان','Ramadan settings'),wait=3); texts('ram'); shot('ramset'); crash()
 if PART=='small':
     sh('wm','size','720x1280'); sh('wm','density','320'); sh('settings','put','system','font_scale','1.5'); time.sleep(3)
     install(); shot('auth'); onboard(allow); shot('today'); tabs()
