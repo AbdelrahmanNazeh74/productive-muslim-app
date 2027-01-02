@@ -29,7 +29,7 @@ def tap(t,cls=None,wait=2,opt=False):
     for _ in range(3):
         ns=nodes()
         for txt,c,b in ns:
-            if (cls and c.endswith(cls)) or (not cls and re.search(t,txt)):
+            if (cls and c.endswith(cls)) or (not cls and re.search(t,txt,re.I)):
                 sh('input','tap',str((b[0]+b[2])//2),str((b[1]+b[3])//2)); time.sleep(wait); alive(t); return True
         if opt: return False
         time.sleep(1.5)
