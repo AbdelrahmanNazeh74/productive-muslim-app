@@ -166,8 +166,8 @@ void main() {
     testWidgets('splash screen shown on first pump', (tester) async {
       await tester.pumpWidget(buildApp());
       await tester.pump();
-      // Splash renders "Productive Muslim" before routing away
-      expect(find.text('Productive Muslim'), findsOneWidget);
+      // Splash renders "Between Prayers" before routing away
+      expect(find.text('Between Prayers'), findsOneWidget);
     });
 
     testWidgets('AuthPage appears after splash completes ', (tester) async {
@@ -200,7 +200,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
       // OnboardingPage step 0 is the welcome screen
-      expect(find.text('Productive Muslim'), findsNothing); // splash gone
+      expect(find.text('Between Prayers'), findsNothing); // splash gone
       expect(find.text('Assalamu alaikum'), findsOneWidget);
     });
   });

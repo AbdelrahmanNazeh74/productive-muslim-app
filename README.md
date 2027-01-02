@@ -1,4 +1,4 @@
-# Productive Muslim
+# Between Prayers
 
 [![CI](https://github.com/AbdelrahmanNazeh74/productive-muslim-app/actions/workflows/ci.yml/badge.svg)](https://github.com/AbdelrahmanNazeh74/productive-muslim-app/actions/workflows/ci.yml)
 

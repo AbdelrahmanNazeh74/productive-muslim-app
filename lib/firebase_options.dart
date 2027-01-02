@@ -27,7 +27,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyAzlunofNVcR4HB63EWZlLp3COczdj4OA0',
-    appId: '1:533062204398:android:2a465e0e8e1f90e1d06cff',
+    appId: '1:533062204398:android:58414d6c6958c82fd06cff',
     messagingSenderId: '533062204398',
     projectId: 'productive-muslim-app',
     storageBucket: 'productive-muslim-app.firebasestorage.app',

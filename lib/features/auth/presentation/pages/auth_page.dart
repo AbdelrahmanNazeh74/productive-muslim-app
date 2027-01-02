@@ -123,7 +123,7 @@ class AuthPage extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(height: 8),
-                                    Text('Productive Muslim',
+                                    Text('Between Prayers',
                                         style: text.displayMedium
                                             .copyWith(color: look.ink)),
                                     const SizedBox(height: 8),

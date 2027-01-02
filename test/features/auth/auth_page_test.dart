@@ -43,10 +43,10 @@ void main() {
       expect(find.text('Your day, built around your prayers.'), findsOneWidget);
     });
 
-    testWidgets('renders app name "Productive Muslim"', (tester) async {
+    testWidgets('renders app name "Between Prayers"', (tester) async {
       await tester.pumpWidget(_buildPage(authBloc));
       await tester.pump();
-      expect(find.text('Productive Muslim'), findsOneWidget);
+      expect(find.text('Between Prayers'), findsOneWidget);
     });
 
     testWidgets('renders GoogleSignInButton', (tester) async {

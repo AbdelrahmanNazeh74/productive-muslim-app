@@ -108,7 +108,7 @@ class OwnAdhan(private val activity: Activity, messenger: BinaryMessenger) {
                 "adhan-${System.currentTimeMillis()}.$extension")
             put(MediaStore.Audio.Media.MIME_TYPE, mime)
             put(MediaStore.Audio.Media.RELATIVE_PATH,
-                "${Environment.DIRECTORY_NOTIFICATIONS}/Productive Muslim")
+                "${Environment.DIRECTORY_NOTIFICATIONS}/Between Prayers")
             put(MediaStore.Audio.Media.IS_NOTIFICATION, 1)
             put(MediaStore.Audio.Media.IS_PENDING, 1)
         }

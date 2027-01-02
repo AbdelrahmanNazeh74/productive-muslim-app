@@ -101,11 +101,11 @@ class _AppSplashScreenState extends State<AppSplashScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Productive Muslim',
+                    Text('Between Prayers',
                         style: text.displayMedium.copyWith(color: ink)),
                     const SizedBox(height: 4),
                     Text(
-                      'المسلم المنتج',
+                      'بين الصلوات',
                       textDirection: TextDirection.rtl,
                       style: text.headlineMedium.copyWith(color: ink),
                     ),

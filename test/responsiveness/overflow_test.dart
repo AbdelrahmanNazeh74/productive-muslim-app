@@ -118,7 +118,7 @@ void main() {
         ));
         await tester.pump();
         expect(tester.takeException(), isNull);
-        expect(find.text('Productive Muslim'), findsOneWidget);
+        expect(find.text('Between Prayers'), findsOneWidget);
       });
     }
   });
@@ -216,7 +216,7 @@ void main() {
         ));
         await tester.pump();
         expect(tester.takeException(), isNull);
-        expect(find.text('Productive Muslim'), findsOneWidget);
+        expect(find.text('Between Prayers'), findsOneWidget);
       });
     }
   });

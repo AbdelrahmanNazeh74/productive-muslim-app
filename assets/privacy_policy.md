@@ -1,4 +1,4 @@
-# Privacy policy: Productive Muslim
+# Privacy policy: Between Prayers
 
 Last updated: 1 January 2027
 

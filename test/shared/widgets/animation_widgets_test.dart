@@ -106,7 +106,7 @@ void main() {
       await tester.pumpWidget(
           localizedRouterApp(routerConfig: _splashRouter()));
       await tester.pump();
-      expect(find.text('Productive Muslim'), findsOneWidget);
+      expect(find.text('Between Prayers'), findsOneWidget);
     });
 
     testWidgets('renders tagline', (tester) async {
@@ -130,14 +130,14 @@ void main() {
       await tester.pump(const Duration(milliseconds: 850));
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
-      expect(find.text('Productive Muslim'), findsNothing);
+      expect(find.text('Between Prayers'), findsNothing);
     });
 
-    testWidgets('renders Arabic subtitle "المسلم المنتج"', (tester) async {
+    testWidgets('renders Arabic subtitle "بين الصلوات"', (tester) async {
       await tester.pumpWidget(
           localizedRouterApp(routerConfig: _splashRouter()));
       await tester.pump();
-      expect(find.text('المسلم المنتج'), findsOneWidget);
+      expect(find.text('بين الصلوات'), findsOneWidget);
     });
 
     testWidgets('tablet layout — renders without overflow at 800×1024',
@@ -148,7 +148,7 @@ void main() {
       await tester.pumpWidget(
           localizedRouterApp(routerConfig: _splashRouter()));
       await tester.pump();
-      expect(find.text('Productive Muslim'), findsOneWidget);
+      expect(find.text('Between Prayers'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

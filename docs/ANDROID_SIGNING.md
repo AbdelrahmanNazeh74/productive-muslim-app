@@ -1,6 +1,6 @@
 # Android Release Signing
 
-Step-by-step guide to sign the Productive Muslim app for Play Store submission.
+Step-by-step guide to sign the Between Prayers app for Play Store submission.
 
 ---
 

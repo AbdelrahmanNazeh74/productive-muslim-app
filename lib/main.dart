@@ -264,7 +264,9 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
                   prev.settings.language != curr.settings.language ||
                   prev.settings.show24HourTime !=
                       curr.settings.show24HourTime ||
-                  prev.settings.showHijriDate != curr.settings.showHijriDate;
+                  prev.settings.showHijriDate != curr.settings.showHijriDate ||
+                  prev.settings.hijriAdjustment !=
+                      curr.settings.hijriAdjustment;
             }
             return curr is SettingsLoaded;
           },
@@ -277,6 +279,7 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
               builder: (context, child) => DisplayPrefs(
                 use24Hour: shown.show24HourTime,
                 showHijri: shown.showHijriDate,
+                hijriAdjustment: shown.hijriAdjustment,
                 // The system pickers follow the same choice.
                 child: MediaQuery(
                   data: MediaQuery.of(context).copyWith(
@@ -286,7 +289,7 @@ class _ProductiveMuslimAppState extends State<ProductiveMuslimApp>
                       : UpdateRequired(closed: closed, child: child!),
                 ),
               ),
-              title: 'Productive Muslim',
+              title: 'Between Prayers',
               debugShowCheckedModeBanner: false,
               theme: AppTheme.light,
               darkTheme: AppTheme.dark,

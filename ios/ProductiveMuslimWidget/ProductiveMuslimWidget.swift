@@ -67,7 +67,7 @@ struct ProductiveMuslimWidgetView: View {
 
             VStack(alignment: .leading, spacing: 4) {
 
-                Text("Productive Muslim")
+                Text("Between Prayers")
                     .font(.system(size: 10, weight: .medium))
                     .foregroundColor(.white.opacity(0.7))
 
@@ -113,7 +113,7 @@ struct ProductiveMuslimWidget: Widget {
         StaticConfiguration(kind: kind, provider: ProductiveMuslimProvider()) { entry in
             ProductiveMuslimWidgetView(entry: entry)
         }
-        .configurationDisplayName("Productive Muslim")
+        .configurationDisplayName("Between Prayers")
         .description("Next prayer time and current schedule block.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
