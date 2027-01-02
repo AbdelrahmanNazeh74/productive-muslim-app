@@ -8,6 +8,7 @@ class MainActivity : FlutterActivity() {
 
     private var adhanPlayer: AdhanPlayer? = null
     private var ownAdhan: OwnAdhan? = null
+    private var compass: Compass? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -15,6 +16,7 @@ class MainActivity : FlutterActivity() {
         adhanPlayer = AdhanPlayer(applicationContext, messenger)
         ownAdhan = OwnAdhan(this, messenger)
         AlarmMark(applicationContext, messenger)
+        compass = Compass(this, messenger)
     }
 
     @Deprecated("Deprecated in Java")
@@ -28,5 +30,10 @@ class MainActivity : FlutterActivity() {
     override fun onStop() {
         adhanPlayer?.stop()
         super.onStop()
+    }
+
+    override fun onDestroy() {
+        compass?.stop()
+        super.onDestroy()
     }
 }

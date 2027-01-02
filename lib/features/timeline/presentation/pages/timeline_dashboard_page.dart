@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../shared/l10n/labels.dart';
 import '../../../../shared/theme/app_theme.dart';
 import '../../../onboarding/domain/entities/user_profile.dart';
+import '../../../qibla/presentation/pages/qibla_page.dart';
 import '../../../ramadan/presentation/bloc/ramadan_bloc.dart';
 import '../../../ramadan/presentation/widgets/ramadan_widgets.dart';
 import '../../domain/entities/time_block.dart';
@@ -165,6 +166,8 @@ class _TimelineDashboardPageState extends State<TimelineDashboardPage> {
                       _goTo(DateTime(_date.year, _date.month, _date.day + 1)),
                   onPickDay: _pickDay,
                   onToday: () => _goTo(DateTime.now()),
+                  onQibla: () => QiblaPage.open(context, _profile,
+                      skyTimesOf(timesMatch ? times : null, _date)),
                 ),
               ),
               SliverPadding(
