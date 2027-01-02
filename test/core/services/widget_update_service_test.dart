@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:productive_muslim/core/services/widget_update_service.dart';
 import 'package:productive_muslim/features/prayer/domain/entities/prayer_times.dart';
@@ -17,6 +19,8 @@ TimeBlock _makePrayerBlock({
     id: 'prayer-$title',
     type: TimeBlockType.prayer,
     title: title,
+    linkedPrayer: PrayerName.values.firstWhere((p) => p.label == title,
+        orElse: () => PrayerName.dhuhr),
     startTime: startTime,
     endTime: startTime.add(const Duration(minutes: 15)),
     priority: BlockPriority.fixed,
@@ -73,6 +77,22 @@ DailyPrayerTimes _makePrayerTimes({DateTime? dhuhrOverride}) {
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 void main() {
+  test('the widget gets every prayer of the days ahead, in the app language',
+      () {
+    final data = jsonDecode(WidgetUpdateService.upcomingData(
+      [_makePrayerTimes(), _makePrayerTimes()],
+      language: 'ar',
+      use24Hour: true,
+    )) as Map<String, dynamic>;
+    final prayers = data['prayers'] as List;
+    expect(prayers, hasLength(10));
+    expect(prayers.first, {
+      'name': 'الفجر',
+      'at': DateTime(2024, 6, 1, 4, 30).millisecondsSinceEpoch,
+    });
+    expect((data['language'], data['use24Hour']), ('ar', true));
+  });
+
   group('WidgetUpdateService.buildData', () {
     // ── Null / empty inputs ─────────────────────────────────────────────────
     test('all nulls → every field is em-dash', () {

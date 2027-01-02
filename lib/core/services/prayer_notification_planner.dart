@@ -10,14 +10,14 @@ class PlannedNotification {
   final PrayerName prayer;
   final DateTime time;
 
-  /// Position of the day in the plan, 0 being the first day.
-  final int dayIndex;
+  /// See [PrayerNotificationPlanner.slotOf].
+  final int daySlot;
 
   const PlannedNotification({
     required this.kind,
     required this.prayer,
     required this.time,
-    required this.dayIndex,
+    required this.daySlot,
   });
 }
 
@@ -27,12 +27,12 @@ enum ReminderKind { quran, habits }
 class PlannedReminder {
   final ReminderKind kind;
   final DateTime time;
-  final int dayIndex;
+  final int daySlot;
 
   const PlannedReminder({
     required this.kind,
     required this.time,
-    required this.dayIndex,
+    required this.daySlot,
   });
 }
 
@@ -43,7 +43,21 @@ class PrayerNotificationPlanner {
   /// iOS keeps at most 64 pending notifications per app. Five days of five
   /// prayers with two notifications each is 50, and two reminders a day make
   /// it 60.
-  static const int daysAhead = 5;
+  static const int daysOnApple = 5;
+
+  /// Android keeps 500. The adhan must not stop for someone who doesn't open
+  /// the app for weeks.
+  static const int daysOnAndroid = 30;
+
+  /// Nudges stop after this many days without opening the app.
+  static const int reminderDays = 5;
+
+  /// A number from 0 to 29 that a day keeps, whenever the plan is made, so
+  /// that its notifications keep their ids.
+  static int slotOf(DateTime day) =>
+      DateTime.utc(day.year, day.month, day.day).millisecondsSinceEpoch ~/
+      Duration.millisecondsPerDay %
+      daysOnAndroid;
 
   static const int habitReminderHour = 21;
   static const Duration quranAfterFajr = Duration(minutes: 30);
@@ -55,20 +69,22 @@ class PrayerNotificationPlanner {
     required DateTime now,
   }) {
     final planned = <PlannedReminder>[];
-    void add(ReminderKind kind, DateTime time, int dayIndex) {
+    void add(ReminderKind kind, DateTime time, int daySlot) {
       if (!time.isAfter(now) || _isQuiet(time, settings)) return;
       planned
-          .add(PlannedReminder(kind: kind, time: time, dayIndex: dayIndex));
+          .add(PlannedReminder(kind: kind, time: time, daySlot: daySlot));
     }
 
-    for (var i = 0; i < days.length && i < daysAhead; i++) {
+    for (var i = 0; i < days.length && i < reminderDays; i++) {
+      final slot = slotOf(days[i].date);
       if (settings.quranReminder && profile.dailyQuranPagesGoal > 0) {
-        add(ReminderKind.quran, days[i].fajr.time.add(quranAfterFajr), i);
+        add(ReminderKind.quran, days[i].fajr.time.add(quranAfterFajr),
+            slot);
       }
       if (settings.habitReminders) {
         final day = days[i].date;
         add(ReminderKind.habits,
-            DateTime(day.year, day.month, day.day, habitReminderHour), i);
+            DateTime(day.year, day.month, day.day, habitReminderHour), slot);
       }
     }
     return planned;
@@ -83,24 +99,25 @@ class PrayerNotificationPlanner {
     final planned = <PlannedNotification>[];
 
     void add(PlannedNotificationKind kind, PrayerTime prayer, DateTime time,
-        int dayIndex) {
+        int daySlot) {
       if (!time.isAfter(now) || _isQuiet(time, settings)) return;
       planned.add(PlannedNotification(
         kind: kind,
         prayer: prayer.name,
         time: time,
-        dayIndex: dayIndex,
+        daySlot: daySlot,
       ));
     }
 
-    for (var i = 0; i < days.length && i < daysAhead; i++) {
+    for (var i = 0; i < days.length; i++) {
+      final slot = slotOf(days[i].date);
       for (final prayer in days[i].ordered) {
         if (!settings.prayerNotificationEnabled(prayer.name.name)) continue;
         if (profile.prayerBufferMinutes > 0) {
           add(PlannedNotificationKind.buffer, prayer,
-              prayer.bufferStart(profile.prayerBufferMinutes), i);
+              prayer.bufferStart(profile.prayerBufferMinutes), slot);
         }
-        add(PlannedNotificationKind.adhan, prayer, prayer.time, i);
+        add(PlannedNotificationKind.adhan, prayer, prayer.time, slot);
       }
     }
     return planned;

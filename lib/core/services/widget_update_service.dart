@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ui' show Locale;
 
 import 'package:home_widget/home_widget.dart';
@@ -21,6 +22,48 @@ class WidgetUpdateService {
   static const String _androidName = 'ProductiveMuslimWidgetProvider';
   static const String _iOSName = 'ProductiveMuslimWidget';
 
+  /// Gives the Android widget the prayers of the days ahead. It picks the next
+  /// one itself, so it stays right while the app is closed.
+  static Future<void> saveUpcoming(
+    List<DailyPrayerTimes> days, {
+    required String language,
+    required bool use24Hour,
+  }) async {
+    try {
+      await HomeWidget.saveWidgetData<String>('upcoming',
+          upcomingData(days, language: language, use24Hour: use24Hour));
+      await _redraw();
+    } catch (_) {
+      // No widget on this platform.
+    }
+  }
+
+  static String upcomingData(
+    List<DailyPrayerTimes> days, {
+    required String language,
+    required bool use24Hour,
+  }) {
+    final l = lookupAppLocalizations(Locale(language));
+    return jsonEncode({
+      'language': language,
+      'use24Hour': use24Hour,
+      'prayers': [
+        for (final day in days)
+          for (final prayer in day.ordered)
+            {
+              'name': prayerNameIn(l, prayer.name),
+              'at': prayer.time.millisecondsSinceEpoch,
+            },
+      ],
+    });
+  }
+
+  static Future<void> _redraw() => HomeWidget.updateWidget(
+        androidName: _androidName,
+        iOSName: _iOSName,
+        qualifiedAndroidName: 'com.example.productive_muslim.$_androidName',
+      );
+
   static Future<void> update({
     required DailyTimeline? timeline,
     required DailyPrayerTimes? prayerTimes,
@@ -39,12 +82,7 @@ class WidgetUpdateService {
         HomeWidget.saveWidgetData<String>('currentBlockTitle', d.currentBlockTitle),
       ]);
 
-      await HomeWidget.updateWidget(
-        androidName: _androidName,
-        iOSName: _iOSName,
-        qualifiedAndroidName:
-            'com.example.productive_muslim.$_androidName',
-      );
+      await _redraw();
     } catch (_) {
       // Platform channel unavailable in unit tests or when widget is not
       // installed — silently ignore so app behaviour is unaffected.

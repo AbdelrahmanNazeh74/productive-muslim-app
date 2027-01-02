@@ -14,6 +14,7 @@ class MainActivity : FlutterActivity() {
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         adhanPlayer = AdhanPlayer(applicationContext, messenger)
         ownAdhan = OwnAdhan(this, messenger)
+        AlarmMark(applicationContext, messenger)
     }
 
     @Deprecated("Deprecated in Java")

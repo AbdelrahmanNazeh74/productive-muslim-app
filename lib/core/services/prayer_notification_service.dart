@@ -1,5 +1,7 @@
+import 'dart:io' show Platform;
 import 'dart:ui' show Locale;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
@@ -22,14 +24,19 @@ class PrayerNotificationService {
 
   static bool _initialized = false;
 
-  // ID ranges — 0-based dayIndex keeps ranges non-overlapping for 30 days.
-  // Buffer : 100 + prayer(0–4) + dayIndex(0–29)*10  →  [100, 394]
-  // Adhan  : 500 + prayer(0–4) + dayIndex(0–29)*10  →  [500, 894]
+  // ID ranges. A day's slot is 0–29, see PrayerNotificationPlanner.slotOf.
+  // Buffer : 100 + prayer(0–4) + slot*10  →  [100, 394]
+  // Adhan  : 500 + prayer(0–4) + slot*10  →  [500, 894]
   static const _bufferBaseId = 100;
   static const _prayerBaseId = 500;
 
-  // Reminders: 900 + kind(0–1) + dayIndex*10
+  // Reminders: 900 + kind(0–1) + slot*10
   static const _reminderBaseId = 900;
+
+  static const _alarms = MethodChannel('productive_muslim/alarms');
+
+  static int _latest = 0;
+  static Future<void> _queue = Future.value();
 
   /// Must be called once at app startup (before any scheduling).
   static Future<void> initialize() async {
@@ -57,23 +64,39 @@ class PrayerNotificationService {
     _initialized = true;
   }
 
-  /// Replaces everything that is scheduled, in the app's own language.
+  /// Makes what is scheduled equal to the plan, in the app's own language.
+  ///
+  /// Runs one at a time, and a newer plan ends the one before it: two that
+  /// overlap could leave some days with the old times.
   static Future<void> schedule(
     List<PlannedNotification> planned, {
     required int bufferMinutes,
     List<PlannedReminder> reminders = const [],
     String language = 'en',
     AdhanChoice adhan = const AdhanChoice(AdhanVoice.khalafOne),
-  }) async {
-    await initialize();
-    await cancelAllPrayerNotifications();
-    if (planned.isEmpty && reminders.isEmpty) return;
+  }) {
+    final run = ++_latest;
+    return _queue = _queue.catchError((_) {}).then((_) => run != _latest
+        ? null
+        : _schedule(run, planned, bufferMinutes, reminders, language, adhan));
+  }
 
+  static Future<void> _schedule(
+    int run,
+    List<PlannedNotification> planned,
+    int bufferMinutes,
+    List<PlannedReminder> reminders,
+    String language,
+    AdhanChoice adhan,
+  ) async {
+    await initialize();
     final l = lookupAppLocalizations(Locale(language));
     final android = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
-    // Android 13+ asks the user; older versions return at once.
-    await android?.requestNotificationsPermission();
+    if (planned.isNotEmpty || reminders.isNotEmpty) {
+      // Android 13+ asks the user; older versions return at once.
+      await android?.requestNotificationsPermission();
+    }
     await _removeUnusedVoices(android, adhan);
     // Android 14+ withholds exact alarms unless the user grants them, and
     // scheduling one without the grant throws.
@@ -82,56 +105,98 @@ class PrayerNotificationService {
         ? AndroidScheduleMode.exactAllowWhileIdle
         : AndroidScheduleMode.inexactAllowWhileIdle;
 
-    for (final n in planned) {
-      final slot = n.prayer.index + n.dayIndex * 10;
-      final prayer = prayerNameIn(l, n.prayer);
-      switch (n.kind) {
-        case PlannedNotificationKind.buffer:
-          await _scheduleNotification(
-            id: _bufferBaseId + slot,
-            title: l.notifPrepareTitle(prayer),
-            body: l.notifPrepareBody(prayer, l.minutesOf(bufferMinutes)),
-            scheduledTime: n.time,
-            channelId: NotificationChannels.prayerBuffer,
-            channelName: l.notifChannelPrepare,
-            scheduleMode: mode,
-          );
-        case PlannedNotificationKind.adhan:
-          final sound = adhan.soundFor(n.prayer);
-          await _scheduleNotification(
-            id: _prayerBaseId + slot,
-            title: prayer,
-            body: l.notifPrayBody(prayer),
-            scheduledTime: n.time,
-            channelId: NotificationChannels.forAdhan(sound),
-            channelName: n.prayer == PrayerName.fajr && sound != null
-                ? l.notifChannelFajr
-                : l.notifChannelPrayer,
-            importance: Importance.max,
-            sound: sound,
-            iosThread: 'prayer_adhan',
-            scheduleMode: mode,
-          );
+    final wanted = <_Scheduled>[
+      for (final n in planned) _prayer(n, l, adhan, bufferMinutes, mode),
+      for (final r in reminders) _reminder(r, l),
+    ]..sort((a, b) => a.time.compareTo(b.time));
+
+    // Most of a month stays as it is from one day to the next, and writing it
+    // again keeps the phone busy for seconds. But when Android has dropped the
+    // app's alarms, as a forced stop does, the plugin still lists them.
+    final kept = <int, String>{};
+    final intact = await _alarmsIntact();
+    final ids = {for (final n in wanted) n.id};
+    for (final p in await _plugin.pendingNotificationRequests()) {
+      if (!ids.contains(p.id)) {
+        await _plugin.cancel(p.id);
+      } else if (intact) {
+        kept[p.id] = '${p.payload}\n${p.title}\n${p.body}';
       }
     }
 
-    for (final r in reminders) {
-      final quran = r.kind == ReminderKind.quran;
-      await _scheduleNotification(
-        id: _reminderBaseId + r.kind.index + r.dayIndex * 10,
-        title: quran ? l.notifQuranTitle : l.notifHabitTitle,
-        body: quran ? l.notifQuranBody : l.notifHabitBody,
-        scheduledTime: r.time,
-        channelId: quran
-            ? NotificationChannels.quranReminder
-            : NotificationChannels.habitReminder,
-        channelName: l.notifChannelReminders,
-        importance: Importance.defaultImportance,
-        iosThread: quran ? 'quran' : 'habit',
-        // A nudge can come a few minutes late; it need not wake the phone.
-        scheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      );
+    final soon = DateTime.now().add(const Duration(days: 2));
+    for (final n in wanted) {
+      if (run != _latest) return;
+      if (kept[n.id] == '${n.key}\n${n.title}\n${n.body}') continue;
+      await _scheduleNotification(n);
+      // The far days can wait for the screen to draw.
+      if (n.time.isAfter(soon)) {
+        await Future<void>.delayed(const Duration(milliseconds: 16));
+      }
     }
+    await _markAlarms();
+  }
+
+  /// Whether the alarms from last time are still with Android.
+  static Future<bool> _alarmsIntact() async {
+    if (!Platform.isAndroid) return false;
+    return await _alarms.invokeMethod<bool>('intact') ?? false;
+  }
+
+  static Future<void> _markAlarms() async {
+    if (Platform.isAndroid) await _alarms.invokeMethod<void>('mark');
+  }
+
+  static _Scheduled _prayer(PlannedNotification n, AppLocalizations l,
+      AdhanChoice adhan, int bufferMinutes, AndroidScheduleMode mode) {
+    final slot = n.prayer.index + n.daySlot * 10;
+    final prayer = prayerNameIn(l, n.prayer);
+    switch (n.kind) {
+      case PlannedNotificationKind.buffer:
+        return _Scheduled(
+          id: _bufferBaseId + slot,
+          title: l.notifPrepareTitle(prayer),
+          body: l.notifPrepareBody(prayer, l.minutesOf(bufferMinutes)),
+          time: n.time,
+          channelId: NotificationChannels.prayerBuffer,
+          channelName: l.notifChannelPrepare,
+          mode: mode,
+        );
+      case PlannedNotificationKind.adhan:
+        final sound = adhan.soundFor(n.prayer);
+        return _Scheduled(
+          id: _prayerBaseId + slot,
+          title: prayer,
+          body: l.notifPrayBody(prayer),
+          time: n.time,
+          channelId: NotificationChannels.forAdhan(sound),
+          channelName: n.prayer == PrayerName.fajr && sound != null
+              ? l.notifChannelFajr
+              : l.notifChannelPrayer,
+          importance: Importance.max,
+          sound: sound,
+          iosThread: 'prayer_adhan',
+          mode: mode,
+        );
+    }
+  }
+
+  static _Scheduled _reminder(PlannedReminder r, AppLocalizations l) {
+    final quran = r.kind == ReminderKind.quran;
+    return _Scheduled(
+      id: _reminderBaseId + r.kind.index + r.daySlot * 10,
+      title: quran ? l.notifQuranTitle : l.notifHabitTitle,
+      body: quran ? l.notifQuranBody : l.notifHabitBody,
+      time: r.time,
+      channelId: quran
+          ? NotificationChannels.quranReminder
+          : NotificationChannels.habitReminder,
+      channelName: l.notifChannelReminders,
+      importance: Importance.defaultImportance,
+      iosThread: quran ? 'quran' : 'habit',
+      // A nudge can come a few minutes late; it need not wake the phone.
+      mode: AndroidScheduleMode.inexactAllowWhileIdle,
+    );
   }
 
   /// A channel keeps the sound it was created with, so each voice has its own.
@@ -146,24 +211,12 @@ class PrayerNotificationService {
     }
   }
 
-  static Future<void> _scheduleNotification({
-    required int id,
-    required String title,
-    required String body,
-    required DateTime scheduledTime,
-    required String channelId,
-    required String channelName,
-    required AndroidScheduleMode scheduleMode,
-    Importance importance = Importance.high,
-    String? sound,
-    String iosThread = 'general',
-  }) async {
-    final tzTime = tz.TZDateTime.from(scheduledTime, tz.local);
-
+  static Future<void> _scheduleNotification(_Scheduled n) async {
+    final sound = n.sound;
     final androidDetails = AndroidNotificationDetails(
-      channelId,
-      channelName,
-      importance: importance,
+      n.channelId,
+      n.channelName,
+      importance: n.importance,
       priority: Priority.high,
       playSound: true,
       sound: sound == null
@@ -172,7 +225,7 @@ class PrayerNotificationService {
               ? UriAndroidNotificationSound(sound)
               : RawResourceAndroidNotificationSound(sound),
       enableLights: true,
-      enableVibration: importance == Importance.max,
+      enableVibration: n.importance == Importance.max,
       styleInformation: const BigTextStyleInformation(''),
     );
 
@@ -180,16 +233,17 @@ class PrayerNotificationService {
       presentAlert: true,
       presentBadge: true,
       presentSound: true,
-      threadIdentifier: iosThread,
+      threadIdentifier: n.iosThread,
     );
 
     await _plugin.zonedSchedule(
-      id,
-      title,
-      body,
-      tzTime,
+      n.id,
+      n.title,
+      n.body,
+      tz.TZDateTime.from(n.time, tz.local),
       NotificationDetails(android: androidDetails, iOS: iosDetails),
-      androidScheduleMode: scheduleMode,
+      androidScheduleMode: n.mode,
+      payload: n.key,
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
     );
@@ -221,9 +275,39 @@ class PrayerNotificationService {
   }
 
   /// Cancels what earlier versions and this one scheduled.
-  static Future<void> cancelAllPrayerNotifications() async {
-    for (final pending in await _plugin.pendingNotificationRequests()) {
-      await _plugin.cancel(pending.id);
-    }
+  static Future<void> cancelAllPrayerNotifications() {
+    _latest++;
+    return _queue =
+        _queue.catchError((_) {}).then((_) => _plugin.cancelAll());
   }
+}
+
+/// A notification as it is handed to the phone.
+class _Scheduled {
+  final int id;
+  final String title;
+  final String body;
+  final DateTime time;
+  final String channelId;
+  final String channelName;
+  final Importance importance;
+  final String? sound;
+  final String iosThread;
+  final AndroidScheduleMode mode;
+
+  const _Scheduled({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.time,
+    required this.channelId,
+    required this.channelName,
+    required this.mode,
+    this.importance = Importance.high,
+    this.sound,
+    this.iosThread = 'general',
+  });
+
+  /// Saved with the notification, to tell later whether it is still right.
+  String get key => '${time.millisecondsSinceEpoch}|$channelId|${mode.name}';
 }

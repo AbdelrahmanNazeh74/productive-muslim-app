@@ -121,7 +121,27 @@ void main() {
   });
 
   test('stays under the iOS limit of 64 pending notifications', () {
-    expect(_plan(days: 30).length, lessThanOrEqualTo(64));
+    expect(_plan(days: PrayerNotificationPlanner.daysOnApple).length,
+        lessThanOrEqualTo(64));
+  });
+
+  test('thirty days on Android stay under its limit of 500', () {
+    const days = PrayerNotificationPlanner.daysOnAndroid;
+    final plan = _plan(days: days);
+    expect(plan, hasLength(days * 10));
+    expect(plan.length, lessThan(500));
+    // No two notifications may share an id.
+    expect({for (final n in plan) (n.daySlot, n.prayer, n.kind)},
+        hasLength(plan.length));
+  });
+
+  test('a day keeps its slot when the plan is made again the next day', () {
+    final first = _plan(days: 10);
+    final later = _plan(days: 10, now: DateTime(2026, 7, 2));
+    int slot(List<PlannedNotification> plan) => plan
+        .firstWhere((n) => n.time == DateTime(2026, 7, 5, 4, 20))
+        .daySlot;
+    expect(slot(later), slot(first));
   });
 
   group('reminders', () {
@@ -165,8 +185,13 @@ void main() {
     });
 
     test('with the prayers they stay under the 64 that iOS keeps', () {
-      expect(_plan(days: 9).length + remind(days: 9).length,
+      const days = PrayerNotificationPlanner.daysOnApple;
+      expect(_plan(days: days).length + remind(days: days).length,
           lessThanOrEqualTo(60));
+    });
+
+    test('they stop after five days without opening the app', () {
+      expect(remind(days: 30), hasLength(10));
     });
   });
 }
