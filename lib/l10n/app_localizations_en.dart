@@ -1977,4 +1977,134 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hijriAhead2 => '2 days ahead';
+
+  @override
+  String get qibla => 'Qibla';
+
+  @override
+  String qiblaTurnRight(String degrees) {
+    return 'Turn right $degrees°';
+  }
+
+  @override
+  String qiblaTurnLeft(String degrees) {
+    return 'Turn left $degrees°';
+  }
+
+  @override
+  String get qiblaFacing => 'You face the qibla';
+
+  @override
+  String qiblaFromNorth(String degrees) {
+    return '$degrees° from north';
+  }
+
+  @override
+  String get qiblaNorth => 'N';
+
+  @override
+  String get qiblaEast => 'E';
+
+  @override
+  String get qiblaSouth => 'S';
+
+  @override
+  String get qiblaWest => 'W';
+
+  @override
+  String get qiblaDirection => 'Direction';
+
+  @override
+  String qiblaDirectionValue(String degrees) {
+    return '$degrees° clockwise from true north';
+  }
+
+  @override
+  String get qiblaDistance => 'Distance to the Kaaba';
+
+  @override
+  String qiblaKilometres(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get qiblaPlace => 'Worked out from';
+
+  @override
+  String get qiblaHere => 'Where you are now';
+
+  @override
+  String get qiblaLocating => 'Looking for where you are';
+
+  @override
+  String get qiblaUseHere => 'Use where I am now';
+
+  @override
+  String qiblaUseHereSub(String city) {
+    return 'If you are outside $city, the direction is different. Your place is not saved.';
+  }
+
+  @override
+  String get qiblaPlaceOff =>
+      'Location is off on this phone. Turn it on and try again.';
+
+  @override
+  String qiblaPlaceRefused(String city) {
+    return 'Location was not allowed, so the direction is for $city.';
+  }
+
+  @override
+  String get qiblaPlaceBlocked =>
+      'Location is blocked for this app. Tap to allow it in the phone\'s settings.';
+
+  @override
+  String get qiblaPlaceNotFound =>
+      'Your place could not be found. Try again near a window.';
+
+  @override
+  String get qiblaCalibrate => 'The compass needs adjusting';
+
+  @override
+  String get qiblaCalibrateSub =>
+      'Move the phone in a figure of eight a few times, until this message goes.';
+
+  @override
+  String get qiblaMagnet => 'Something magnetic is near';
+
+  @override
+  String get qiblaMagnetSub =>
+      'Move away from metal, speakers or a magnetic case. The direction is not right until this message goes.';
+
+  @override
+  String get qiblaSunTitle => 'Check it against the sun';
+
+  @override
+  String get qiblaSunSub =>
+      'The sun on the circle is where the real sun is now. If they don\'t match, the compass needs adjusting.';
+
+  @override
+  String get qiblaNoCompass => 'This phone has no compass';
+
+  @override
+  String get qiblaNoCompassSun =>
+      'Point the top of the phone towards the sun, without looking at it: your shadow falls straight behind you. The arch then shows the qibla.';
+
+  @override
+  String get qiblaNoCompassNorth =>
+      'Point the top of the phone to true north. The arch then shows the qibla.';
+
+  @override
+  String get qiblaToSun => 'Point the top at the sun';
+
+  @override
+  String get qiblaClose => 'You are near the Kaaba';
+
+  @override
+  String get qiblaCloseSub =>
+      'This close, follow the direction of the mosque around you. The phone doesn\'t know your place exactly enough.';
+
+  @override
+  String qiblaDial(String degrees) {
+    return 'The qibla is $degrees° from north';
+  }
 }

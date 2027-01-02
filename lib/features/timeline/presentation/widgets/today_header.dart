@@ -35,6 +35,7 @@ class TodayHeader extends SliverPersistentHeaderDelegate {
   final VoidCallback onNext;
   final VoidCallback onPickDay;
   final VoidCallback onToday;
+  final VoidCallback onQibla;
 
   const TodayHeader({
     required this.date,
@@ -47,6 +48,7 @@ class TodayHeader extends SliverPersistentHeaderDelegate {
     required this.onNext,
     required this.onPickDay,
     required this.onToday,
+    required this.onQibla,
   });
 
   static const _bar = 56.0;
@@ -273,9 +275,28 @@ class _Headline extends StatelessWidget {
                 ),
               ),
             ),
-            if (line != null)
-              Text(line,
-                  style: text.bodyLarge.copyWith(color: ink, fontSize: 18)),
+            if (now != null)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(line ?? '',
+                        style:
+                            text.bodyLarge.copyWith(color: ink, fontSize: 18)),
+                  ),
+                  TextButton.icon(
+                    onPressed: header.onQibla,
+                    style: TextButton.styleFrom(
+                      foregroundColor: ink,
+                      minimumSize: const Size(48, 48),
+                      padding: const EdgeInsetsDirectional.only(start: 12),
+                      textStyle: text.titleMedium,
+                    ),
+                    icon: const Icon(Icons.explore_outlined, size: 22),
+                    label: Text(context.l10n.qibla),
+                  ),
+                ],
+              ),
             if (now == null)
               TextButton(
                 onPressed: header.onToday,

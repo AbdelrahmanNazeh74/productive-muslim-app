@@ -3448,6 +3448,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'2 days ahead'**
   String get hijriAhead2;
+
+  /// No description provided for @qibla.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla'**
+  String get qibla;
+
+  /// No description provided for @qiblaTurnRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn right {degrees}°'**
+  String qiblaTurnRight(String degrees);
+
+  /// No description provided for @qiblaTurnLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn left {degrees}°'**
+  String qiblaTurnLeft(String degrees);
+
+  /// No description provided for @qiblaFacing.
+  ///
+  /// In en, this message translates to:
+  /// **'You face the qibla'**
+  String get qiblaFacing;
+
+  /// No description provided for @qiblaFromNorth.
+  ///
+  /// In en, this message translates to:
+  /// **'{degrees}° from north'**
+  String qiblaFromNorth(String degrees);
+
+  /// No description provided for @qiblaNorth.
+  ///
+  /// In en, this message translates to:
+  /// **'N'**
+  String get qiblaNorth;
+
+  /// No description provided for @qiblaEast.
+  ///
+  /// In en, this message translates to:
+  /// **'E'**
+  String get qiblaEast;
+
+  /// No description provided for @qiblaSouth.
+  ///
+  /// In en, this message translates to:
+  /// **'S'**
+  String get qiblaSouth;
+
+  /// No description provided for @qiblaWest.
+  ///
+  /// In en, this message translates to:
+  /// **'W'**
+  String get qiblaWest;
+
+  /// No description provided for @qiblaDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get qiblaDirection;
+
+  /// No description provided for @qiblaDirectionValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{degrees}° clockwise from true north'**
+  String qiblaDirectionValue(String degrees);
+
+  /// No description provided for @qiblaDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance to the Kaaba'**
+  String get qiblaDistance;
+
+  /// No description provided for @qiblaKilometres.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String qiblaKilometres(String km);
+
+  /// No description provided for @qiblaPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out from'**
+  String get qiblaPlace;
+
+  /// No description provided for @qiblaHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you are now'**
+  String get qiblaHere;
+
+  /// No description provided for @qiblaLocating.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for where you are'**
+  String get qiblaLocating;
+
+  /// No description provided for @qiblaUseHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Use where I am now'**
+  String get qiblaUseHere;
+
+  /// No description provided for @qiblaUseHereSub.
+  ///
+  /// In en, this message translates to:
+  /// **'If you are outside {city}, the direction is different. Your place is not saved.'**
+  String qiblaUseHereSub(String city);
+
+  /// No description provided for @qiblaPlaceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off on this phone. Turn it on and try again.'**
+  String get qiblaPlaceOff;
+
+  /// No description provided for @qiblaPlaceRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Location was not allowed, so the direction is for {city}.'**
+  String qiblaPlaceRefused(String city);
+
+  /// No description provided for @qiblaPlaceBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is blocked for this app. Tap to allow it in the phone\'s settings.'**
+  String get qiblaPlaceBlocked;
+
+  /// No description provided for @qiblaPlaceNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place could not be found. Try again near a window.'**
+  String get qiblaPlaceNotFound;
+
+  /// No description provided for @qiblaCalibrate.
+  ///
+  /// In en, this message translates to:
+  /// **'The compass needs adjusting'**
+  String get qiblaCalibrate;
+
+  /// No description provided for @qiblaCalibrateSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the phone in a figure of eight a few times, until this message goes.'**
+  String get qiblaCalibrateSub;
+
+  /// No description provided for @qiblaMagnet.
+  ///
+  /// In en, this message translates to:
+  /// **'Something magnetic is near'**
+  String get qiblaMagnet;
+
+  /// No description provided for @qiblaMagnetSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Move away from metal, speakers or a magnetic case. The direction is not right until this message goes.'**
+  String get qiblaMagnetSub;
+
+  /// No description provided for @qiblaSunTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check it against the sun'**
+  String get qiblaSunTitle;
+
+  /// No description provided for @qiblaSunSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The sun on the circle is where the real sun is now. If they don\'t match, the compass needs adjusting.'**
+  String get qiblaSunSub;
+
+  /// No description provided for @qiblaNoCompass.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no compass'**
+  String get qiblaNoCompass;
+
+  /// No description provided for @qiblaNoCompassSun.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the top of the phone towards the sun, without looking at it: your shadow falls straight behind you. The arch then shows the qibla.'**
+  String get qiblaNoCompassSun;
+
+  /// No description provided for @qiblaNoCompassNorth.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the top of the phone to true north. The arch then shows the qibla.'**
+  String get qiblaNoCompassNorth;
+
+  /// No description provided for @qiblaToSun.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the top at the sun'**
+  String get qiblaToSun;
+
+  /// No description provided for @qiblaClose.
+  ///
+  /// In en, this message translates to:
+  /// **'You are near the Kaaba'**
+  String get qiblaClose;
+
+  /// No description provided for @qiblaCloseSub.
+  ///
+  /// In en, this message translates to:
+  /// **'This close, follow the direction of the mosque around you. The phone doesn\'t know your place exactly enough.'**
+  String get qiblaCloseSub;
+
+  /// No description provided for @qiblaDial.
+  ///
+  /// In en, this message translates to:
+  /// **'The qibla is {degrees}° from north'**
+  String qiblaDial(String degrees);
 }
 
 class _AppLocalizationsDelegate

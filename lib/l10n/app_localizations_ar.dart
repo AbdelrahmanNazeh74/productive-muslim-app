@@ -2003,4 +2003,134 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hijriAhead2 => 'بعد بيومين';
+
+  @override
+  String get qibla => 'القبلة';
+
+  @override
+  String qiblaTurnRight(String degrees) {
+    return 'استدر يمينًا $degrees°';
+  }
+
+  @override
+  String qiblaTurnLeft(String degrees) {
+    return 'استدر يسارًا $degrees°';
+  }
+
+  @override
+  String get qiblaFacing => 'أنت باتجاه القبلة';
+
+  @override
+  String qiblaFromNorth(String degrees) {
+    return '$degrees° من الشمال';
+  }
+
+  @override
+  String get qiblaNorth => 'ش';
+
+  @override
+  String get qiblaEast => 'ق';
+
+  @override
+  String get qiblaSouth => 'ج';
+
+  @override
+  String get qiblaWest => 'غ';
+
+  @override
+  String get qiblaDirection => 'الاتجاه';
+
+  @override
+  String qiblaDirectionValue(String degrees) {
+    return '$degrees° من الشمال الحقيقي مع عقارب الساعة';
+  }
+
+  @override
+  String get qiblaDistance => 'المسافة إلى الكعبة';
+
+  @override
+  String qiblaKilometres(String km) {
+    return '$km كم';
+  }
+
+  @override
+  String get qiblaPlace => 'محسوب من';
+
+  @override
+  String get qiblaHere => 'مكانك الآن';
+
+  @override
+  String get qiblaLocating => 'جارٍ تحديد مكانك';
+
+  @override
+  String get qiblaUseHere => 'استخدم مكاني الآن';
+
+  @override
+  String qiblaUseHereSub(String city) {
+    return 'إن كنت خارج $city فالاتجاه يختلف. لا نحفظ مكانك.';
+  }
+
+  @override
+  String get qiblaPlaceOff =>
+      'الموقع مغلق على هذا الهاتف. افتحه ثم حاول مرة أخرى.';
+
+  @override
+  String qiblaPlaceRefused(String city) {
+    return 'لم يُسمح بالموقع، لذلك الاتجاه محسوب من $city.';
+  }
+
+  @override
+  String get qiblaPlaceBlocked =>
+      'الموقع ممنوع لهذا التطبيق. اضغط للسماح به من إعدادات الهاتف.';
+
+  @override
+  String get qiblaPlaceNotFound =>
+      'لم نستطع تحديد مكانك. حاول مرة أخرى قرب نافذة.';
+
+  @override
+  String get qiblaCalibrate => 'البوصلة تحتاج ضبطًا';
+
+  @override
+  String get qiblaCalibrateSub =>
+      'حرّك الهاتف في الهواء على شكل 8 عدة مرات حتى تختفي هذه الرسالة.';
+
+  @override
+  String get qiblaMagnet => 'يوجد مغناطيس قريب';
+
+  @override
+  String get qiblaMagnetSub =>
+      'ابتعد عن المعادن والسماعات والجراب المغناطيسي. الاتجاه غير دقيق حتى تختفي هذه الرسالة.';
+
+  @override
+  String get qiblaSunTitle => 'تأكد بالشمس';
+
+  @override
+  String get qiblaSunSub =>
+      'الشمس على الدائرة في مكانها الحقيقي الآن. إن لم تطابق الشمس في السماء، فالبوصلة تحتاج ضبطًا.';
+
+  @override
+  String get qiblaNoCompass => 'هذا الهاتف ليس فيه بوصلة';
+
+  @override
+  String get qiblaNoCompassSun =>
+      'وجّه أعلى الهاتف نحو الشمس دون أن تنظر إليها: يقع ظلك خلفك تمامًا. عندها يشير المحراب إلى القبلة.';
+
+  @override
+  String get qiblaNoCompassNorth =>
+      'وجّه أعلى الهاتف إلى الشمال الحقيقي. عندها يشير المحراب إلى القبلة.';
+
+  @override
+  String get qiblaToSun => 'وجّه أعلى الهاتف للشمس';
+
+  @override
+  String get qiblaClose => 'أنت قريب من الكعبة';
+
+  @override
+  String get qiblaCloseSub =>
+      'على هذا القرب اتبع اتجاه المسجد من حولك. الهاتف لا يعرف مكانك بالدقة الكافية.';
+
+  @override
+  String qiblaDial(String degrees) {
+    return 'القبلة على $degrees° من الشمال';
+  }
 }
