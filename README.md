@@ -6,9 +6,9 @@ A Flutter app that plans your day around the five daily prayers. It works out
 prayer times on the device, then fits work, sleep, meals, Quran and exercise
 into the time between them.
 
-| Afternoon | Sunset | Night, in Arabic | Habits | Insights |
-|---|---|---|---|---|
-| <img src="docs/screenshots/today.png" width="160" alt="Today in the afternoon: the sun on its path between the prayers, and the day's schedule"> | <img src="docs/screenshots/sunset.png" width="160" alt="Today just after Maghrib, with the prayers marked"> | <img src="docs/screenshots/night.png" width="160" alt="Today at night in Arabic, dark theme"> | <img src="docs/screenshots/habits.png" width="160" alt="Prayers and habits with their last two weeks"> | <img src="docs/screenshots/insights.png" width="160" alt="The week's prayers, and the one that needs care"> |
+| Afternoon | Qibla | Mushaf | Night, in Arabic | Habits | Insights |
+|---|---|---|---|---|---|
+| <img src="docs/screenshots/today.png" width="160" alt="Today in the afternoon: the sun on its path between the prayers, and the day's schedule"> | <img src="docs/screenshots/qibla.png" width="160" alt="The qibla dial: turn right 36 degrees, with the sun at its real place"> | <img src="docs/screenshots/mushaf.png" width="160" alt="A page of the mushaf with two ayahs selected to copy"> | <img src="docs/screenshots/night.png" width="160" alt="Today at night in Arabic, dark theme"> | <img src="docs/screenshots/habits.png" width="160" alt="Prayers and habits with their last two weeks"> | <img src="docs/screenshots/insights.png" width="160" alt="The week's prayers, and the one that needs care"> |
 
 The sky on Today follows the real prayer times where you are: it brightens after
 Fajr, the sun crosses each prayer, and the moon shows the day of the Hijri month.
