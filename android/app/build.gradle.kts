@@ -25,7 +25,7 @@ val keyProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.productivemuslim.app"
+    namespace = "com.abdelrahmannazeh.betweenprayers"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -51,7 +51,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.productivemuslim.app"
+        applicationId = "com.abdelrahmannazeh.betweenprayers"
         minSdk = flutter.minSdkVersion
         targetSdk = 36
         // ── Google Sign-In / Firebase ─────────────────────────────────────────
@@ -71,7 +71,7 @@ android {
         // lib/firebase_options.dart also holds.
         if (!file("google-services.json").exists()) {
             mapOf(
-                "google_app_id" to "1:533062204398:android:2a465e0e8e1f90e1d06cff",
+                "google_app_id" to "1:533062204398:android:58414d6c6958c82fd06cff",
                 "google_api_key" to "AIzaSyAzlunofNVcR4HB63EWZlLp3COczdj4OA0",
                 "gcm_defaultSenderId" to "533062204398",
                 "project_id" to "productive-muslim-app",
@@ -90,9 +90,6 @@ android {
 
     buildTypes {
         debug {
-            // applicationIdSuffix removed: google-services.json only registers
-            // com.productivemuslim.app; adding a suffix breaks processGoogleServices.
-            // Register com.productivemuslim.app.debug in Firebase Console to restore it.
             versionNameSuffix = "-debug"
         }
         release {

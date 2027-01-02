@@ -2,7 +2,7 @@
 # Installs the APK on the running emulator, opens the app twice and fails if it
 # closes by itself. Usage: launch_check.sh path/to/app.apk
 set -uo pipefail
-app=com.productivemuslim.app
+app=com.abdelrahmannazeh.betweenprayers
 out=launch-check
 mkdir -p "$out"
 

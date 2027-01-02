@@ -83,9 +83,14 @@ jobs:
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
           verify --print-certs
           build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+      - name: Check that every library suits 16 KB memory pages
+        run: |
+          for apk in build/app/outputs/flutter-apk/app-{arm64-v8a,x86_64}-release.apk; do
+            python3 .github/scripts/check_page_size.py "$apk"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: productive-muslim-test-apk
+          name: between-prayers-test-apk
           path: build/app/outputs/flutter-apk/app-*-release.apk
           retention-days: 30
 
@@ -103,7 +108,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: productive-muslim-test-apk
+          name: between-prayers-test-apk
           path: apk
       - name: Let the emulator use hardware acceleration
         run: |
