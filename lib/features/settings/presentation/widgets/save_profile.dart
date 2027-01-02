@@ -19,6 +19,7 @@ Future<bool> saveProfileAndClose(
     if (context.mounted) showNote(context, context.l10n.saveFailed);
     return false;
   }
+  await AppDependencies.forgetDaysAhead();
   unawaited(AppDependencies.refreshPrayerNotifications());
   if (context.mounted) {
     context.read<TimelineBloc>().add(

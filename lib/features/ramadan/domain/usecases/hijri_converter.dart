@@ -11,16 +11,21 @@ import '../entities/ramadan_entities.dart';
 class HijriConverter {
   const HijriConverter();
 
+  /// Days to add, -2 to 2: the month starts with a sighting of the moon, so a
+  /// country can be a day or two away from the calculation. Kept in step with
+  /// the saved settings by SettingsService.
+  static int adjustment = 0;
+
   /// Convert a Gregorian [DateTime] to a [HijriDate].
   HijriDate toHijri(DateTime gregorian) {
     final jd = _gregorianToJulian(gregorian.year, gregorian.month, gregorian.day);
-    return _julianToHijri(jd);
+    return _julianToHijri(jd + adjustment);
   }
 
   /// Convert a [HijriDate] to a Gregorian [DateTime].
   DateTime toGregorian(HijriDate hijri) {
     final jd = _hijriToJulian(hijri.year, hijri.month, hijri.day);
-    return _julianToGregorian(jd);
+    return _julianToGregorian(jd - adjustment);
   }
 
   /// Returns true if the given Gregorian date falls within Ramadan.
@@ -77,10 +82,10 @@ class HijriConverter {
     final l = jd - 1948440 + 10632;
     final n = ((l - 1) / 10631).floor();
     final l2 = l - 10631 * n + 354;
-    final j = (((10985 - l2) / 5316).floor() * ((50 * l2) / 17719).floor()) -
+    final j = (((10985 - l2) / 5316).floor() * ((50 * l2) / 17719).floor()) +
         (((l2) / 5670).floor() * ((43 * l2) / 15238).floor());
     final l3 = l2 -
-        (((30 - j) / 15).floor() * ((17719 * j) / 50).floor()) +
+        (((30 - j) / 15).floor() * ((17719 * j) / 50).floor()) -
         (((j) / 16).floor() * ((15238 * j) / 43).floor()) +
         29;
     final month = (24 * l3 / 709).floor();

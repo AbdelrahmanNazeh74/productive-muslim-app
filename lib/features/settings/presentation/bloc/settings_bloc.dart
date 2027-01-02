@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/usecases/usecase.dart';
+import '../../../ramadan/domain/usecases/hijri_converter.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/usecases/settings_usecases.dart';
 
@@ -31,6 +32,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     on<SettingsQuietHoursChanged>(_onQuietHoursChanged);
     on<SettingsThemeModeChanged>(_onThemeChanged);
     on<SettingsHijriDisplayToggled>(_onHijriToggled);
+    on<SettingsHijriAdjusted>(_onHijriAdjusted);
     on<Settings24HourToggled>(_on24HourToggled);
     on<SettingsLanguageChanged>(_onLanguageChanged);
     on<SettingsResetRequested>(_onReset);
@@ -152,6 +154,15 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     final c = _current;
     if (c == null) return;
     await _applyAndSave(c.copyWith(showHijriDate: event.enabled), emit);
+  }
+
+  Future<void> _onHijriAdjusted(
+      SettingsHijriAdjusted event, Emitter<SettingsState> emit) async {
+    final c = _current;
+    if (c == null) return;
+    // Before the state, so that the dates drawn for it are the new ones.
+    HijriConverter.adjustment = event.days;
+    await _applyAndSave(c.copyWith(hijriAdjustment: event.days), emit);
   }
 
   Future<void> _on24HourToggled(

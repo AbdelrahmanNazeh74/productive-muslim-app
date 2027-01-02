@@ -50,14 +50,24 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   /// Ramadan mode is part of the profile, so it is still on after a restart.
-  void _saveRamadanMode(BuildContext context, RamadanState state) {
+  Future<void> _saveRamadanMode(
+      BuildContext context, RamadanState state) async {
     final profile = _profile;
     if (profile == null || profile.isRamadanMode == state.isRamadanMode) {
       return;
     }
     final changed = profile.copyWith(isRamadanMode: state.isRamadanMode);
     setState(() => _profile = changed);
-    AppDependencies.updateUserProfile(changed);
+    final timeline = context.read<TimelineBloc>();
+    await AppDependencies.updateUserProfile(changed);
+    await _rebuildDays(timeline, changed);
+  }
+
+  /// Suhoor and iftar take the place of the usual meals, or give it back.
+  Future<void> _rebuildDays(TimelineBloc timeline, UserProfile profile) async {
+    await AppDependencies.forgetDaysAhead();
+    timeline.add(
+        TimelineGenerateRequested(profile: profile, date: DateTime.now()));
   }
 
   /// Work hours, city or sleep may have been edited in You.
@@ -225,6 +235,15 @@ class _HomeShellState extends State<HomeShell> {
           listenWhen: (before, after) =>
               before.isRamadanMode != after.isRamadanMode,
           listener: _saveRamadanMode,
+        ),
+        // New Ramadan settings: other hours for suhoor, work or tarawih.
+        BlocListener<RamadanBloc, RamadanState>(
+          listenWhen: (before, after) =>
+              after.isRamadanMode &&
+              before.ramadanProfile != null &&
+              before.ramadanProfile != after.ramadanProfile,
+          listener: (context, _) =>
+              _rebuildDays(context.read<TimelineBloc>(), _profile!),
         ),
         BlocListener<BackupBloc, BackupState>(listener: _onBackup),
       ],

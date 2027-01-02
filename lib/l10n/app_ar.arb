@@ -1,7 +1,7 @@
 {
   "@@locale": "ar",
   "@@last_modified": "2026-07-03",
-  "appTitle": "المسلم المنتج",
+  "appTitle": "بين الصلوات",
   "tabHome": "الرئيسية",
   "tabHabits": "العادات",
   "tabAnalytics": "التحليلات",
@@ -552,5 +552,14 @@
   "quranNoTafsir": "لا يوجد نص مستقل لهذه الآية في هذا الكتاب. انظر الآيات التي حولها.",
   "quranTafsirFailed": "تعذّر التحميل. تأكد من الإنترنت أو اختر التفسير الميسر فهو يعمل بدونه.",
   "quranFailed": "تعذّر فتح الصفحة.",
-  "navQuran": "القرآن"
+  "navQuran": "القرآن",
+  "blockWitr": "الوتر",
+  "blockQiyam": "قيام الليل",
+  "hijriAdjust": "تعديل التاريخ الهجري",
+  "hijriAdjustSub": "لو بدأ الشهر في بلدك قبل الحساب أو بعده. التاريخ الآن: {date}",
+  "hijriBack2": "قبل بيومين",
+  "hijriBack1": "قبل بيوم",
+  "hijriSame": "بدون تعديل",
+  "hijriAhead1": "بعد بيوم",
+  "hijriAhead2": "بعد بيومين"
 }

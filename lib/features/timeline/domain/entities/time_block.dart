@@ -199,8 +199,11 @@ class DailyTimeline extends Equatable {
   });
 
   // ── Computed stats ──────────────────────────────────────────────────────────
-  List<TimeBlock> get prayerBlocks =>
-      blocks.where((b) => b.type == TimeBlockType.prayer).toList();
+  /// The five prayers. Tarawih, Witr and Qiyam are blocks as well, but they
+  /// are not linked to one of the five.
+  List<TimeBlock> get prayerBlocks => blocks
+      .where((b) => b.type == TimeBlockType.prayer && b.linkedPrayer != null)
+      .toList();
 
   List<TimeBlock> get workBlocks =>
       blocks.where((b) =>

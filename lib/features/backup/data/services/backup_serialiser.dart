@@ -169,6 +169,7 @@ class BackupSerialiser {
         'quietHoursEndMinute': s.quietHoursEndMinute,
         'themeMode': s.themeMode,
         'showHijriDate': s.showHijriDate,
+        'hijriAdjustment': s.hijriAdjustment,
         'show24HourTime': s.show24HourTime,
         'language': s.language,
       };
@@ -191,6 +192,7 @@ class BackupSerialiser {
         quietHoursEndMinute: m['quietHoursEndMinute'] as int? ?? 0,
         themeMode: m['themeMode'] as String? ?? 'system',
         showHijriDate: m['showHijriDate'] as bool? ?? true,
+        hijriAdjustment: m['hijriAdjustment'] as int? ?? 0,
         show24HourTime: m['show24HourTime'] as bool? ?? false,
         language: m['language'] as String? ?? 'en',
       );

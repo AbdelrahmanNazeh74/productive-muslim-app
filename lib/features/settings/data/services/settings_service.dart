@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../ramadan/domain/usecases/hijri_converter.dart';
 import '../../domain/entities/app_settings.dart';
 
 class SettingsService {
@@ -18,11 +19,13 @@ class SettingsService {
   static const _kQuietEndM = 'quiet_end_m';
   static const _kThemeMode = 'theme_mode';
   static const _kShowHijri = 'show_hijri';
+  static const _kHijriAdjustment = 'hijri_adjustment';
   static const _kShow24H = 'show_24h';
   static const _kLanguage = 'language';
 
   Future<AppSettings> load() async {
     final p = await SharedPreferences.getInstance();
+    HijriConverter.adjustment = p.getInt(_kHijriAdjustment) ?? 0;
     return AppSettings(
       fajrNotification: p.getBool(_kFajr) ?? true,
       dhuhrNotification: p.getBool(_kDhuhr) ?? true,
@@ -41,6 +44,7 @@ class SettingsService {
       quietHoursEndMinute: p.getInt(_kQuietEndM) ?? 0,
       themeMode: p.getString(_kThemeMode) ?? 'system',
       showHijriDate: p.getBool(_kShowHijri) ?? true,
+      hijriAdjustment: HijriConverter.adjustment,
       show24HourTime: p.getBool(_kShow24H) ?? false,
       language: p.getString(_kLanguage) ?? 'ar',
     );
@@ -48,6 +52,7 @@ class SettingsService {
 
   Future<void> save(AppSettings s) async {
     final p = await SharedPreferences.getInstance();
+    HijriConverter.adjustment = s.hijriAdjustment;
     await Future.wait([
       p.setBool(_kFajr, s.fajrNotification),
       p.setBool(_kDhuhr, s.dhuhrNotification),
@@ -65,6 +70,7 @@ class SettingsService {
       p.setInt(_kQuietEndM, s.quietHoursEndMinute),
       p.setString(_kThemeMode, s.themeMode),
       p.setBool(_kShowHijri, s.showHijriDate),
+      p.setInt(_kHijriAdjustment, s.hijriAdjustment),
       p.setBool(_kShow24H, s.show24HourTime),
       p.setString(_kLanguage, s.language),
     ]);
@@ -72,11 +78,13 @@ class SettingsService {
 
   Future<void> reset() async {
     final p = await SharedPreferences.getInstance();
+    HijriConverter.adjustment = 0;
     for (final key in [
       _kFajr, _kDhuhr, _kAsr, _kMaghrib, _kIsha,
       _kAdhanVoice, _kHabits, _kQuran, _kUpdates, _kQuietEnabled,
       _kQuietStartH, _kQuietStartM, _kQuietEndH, _kQuietEndM,
-      _kThemeMode, _kShowHijri, _kShow24H, _kLanguage,
+      _kThemeMode, _kShowHijri, _kHijriAdjustment, _kShow24H,
+      _kLanguage,
     ]) {
       await p.remove(key);
     }

@@ -28,6 +28,9 @@ class AppSettings extends Equatable {
   // Appearance
   final String themeMode; // 'light' | 'dark' | 'system'
   final bool showHijriDate;
+
+  /// Days between the calculated Hijri date and the local one, -2 to 2.
+  final int hijriAdjustment;
   final bool show24HourTime;
 
   // Localisation
@@ -50,6 +53,7 @@ class AppSettings extends Equatable {
     this.quietHoursEndMinute = 0,
     this.themeMode = 'system',
     this.showHijriDate = true,
+    this.hijriAdjustment = 0,
     this.show24HourTime = false,
     this.language = 'ar',
   });
@@ -103,6 +107,7 @@ class AppSettings extends Equatable {
     int? quietHoursEndMinute,
     String? themeMode,
     bool? showHijriDate,
+    int? hijriAdjustment,
     bool? show24HourTime,
     String? language,
   }) {
@@ -124,6 +129,7 @@ class AppSettings extends Equatable {
       quietHoursEndMinute: quietHoursEndMinute ?? this.quietHoursEndMinute,
       themeMode: themeMode ?? this.themeMode,
       showHijriDate: showHijriDate ?? this.showHijriDate,
+      hijriAdjustment: hijriAdjustment ?? this.hijriAdjustment,
       show24HourTime: show24HourTime ?? this.show24HourTime,
       language: language ?? this.language,
     );
@@ -147,6 +153,7 @@ class AppSettings extends Equatable {
         quietHoursEndMinute,
         themeMode,
         showHijriDate,
+        hijriAdjustment,
         show24HourTime,
         language,
       ];

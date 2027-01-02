@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../shared/l10n/labels.dart';
 import '../../../../shared/widgets/form_rows.dart';
+import '../../../ramadan/domain/usecases/hijri_converter.dart';
 import '../bloc/settings_bloc.dart';
 import '../widgets/loaded_settings.dart';
 
@@ -55,6 +56,22 @@ class AppearancePage extends StatelessWidget {
               note: l.showHijriSub,
               value: s.showHijriDate,
               onChanged: (v) => bloc.add(SettingsHijriDisplayToggled(v)),
+            ),
+            SliderRow(
+              title: l.hijriAdjust,
+              label: (days) => [
+                l.hijriBack2,
+                l.hijriBack1,
+                l.hijriSame,
+                l.hijriAhead1,
+                l.hijriAhead2,
+              ][days + 2],
+              note: l.hijriAdjustSub(context.hijriDate(
+                  const HijriConverter().toHijri(DateTime.now()))),
+              value: s.hijriAdjustment,
+              min: -2,
+              max: 2,
+              onChanged: (v) => bloc.add(SettingsHijriAdjusted(v)),
             ),
             SwitchRow(
               title: l.use24h,

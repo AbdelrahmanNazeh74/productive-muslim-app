@@ -9,6 +9,8 @@ import '../entities/time_block.dart';
 import '../repositories/timeline_repository.dart';
 import 'timeline_generator_service.dart';
 import '../../../prayer/domain/usecases/prayer_link.dart';
+import '../../../ramadan/domain/entities/ramadan_entities.dart';
+import '../../../ramadan/domain/usecases/ramadan_timeline_generator.dart';
 
 // ─── GENERATE TIMELINE ────────────────────────────────────────────────────────
 class GenerateTimelineParams extends Equatable {
@@ -27,10 +29,16 @@ class GenerateAndSaveTimeline
   final PrayerTimeService prayerTimeService;
   final TimelineGeneratorService generatorService;
 
+  /// A day in Ramadan mode has suhoor and iftar in place of the usual meals.
+  final RamadanTimelineGenerator? ramadanGenerator;
+  final Future<RamadanProfile> Function()? ramadanProfile;
+
   GenerateAndSaveTimeline({
     required this.repository,
     required this.prayerTimeService,
     required this.generatorService,
+    this.ramadanGenerator,
+    this.ramadanProfile,
   });
 
   @override
@@ -46,11 +54,20 @@ class GenerateAndSaveTimeline
       (failure) => Left(failure),
       (prayerTimes) async {
         // 2. Run the scheduling algorithm
-        final timeline = generatorService.generate(
-          date: params.date,
-          profile: params.profile,
-          prayerTimes: prayerTimes,
-        );
+        final ramadan = ramadanGenerator, settings = ramadanProfile;
+        final timeline =
+            params.profile.isRamadanMode && ramadan != null && settings != null
+                ? ramadan.generate(
+                    date: params.date,
+                    userProfile: params.profile,
+                    prayerTimes: prayerTimes,
+                    ramadanProfile: await settings(),
+                  )
+                : generatorService.generate(
+                    date: params.date,
+                    profile: params.profile,
+                    prayerTimes: prayerTimes,
+                  );
 
         // 3. Persist to Isar. Building a day again keeps what the person
         // wrote and the prayers they prayed.
@@ -63,6 +80,7 @@ class GenerateAndSaveTimeline
         };
         return repository.saveTimeline(timeline.copyWith(
           morningIntention: before.morningIntention,
+          eveningReflection: before.eveningReflection,
           blocks: [
             for (final b in timeline.blocks)
               b.type == TimeBlockType.prayer && prayed.contains(b.linkedPrayer)
@@ -73,6 +91,16 @@ class GenerateAndSaveTimeline
       },
     );
   }
+}
+
+// ─── FORGET DAYS AHEAD ────────────────────────────────────────────────────────
+/// Drops the days built ahead of time, which follow the old city or hours.
+/// They are built again when they are opened.
+class ForgetDaysAhead {
+  final TimelineRepository repository;
+  ForgetDaysAhead(this.repository);
+
+  Future<void> call() => repository.deleteAfter(DateTime.now());
 }
 
 // ─── GET TIMELINE ─────────────────────────────────────────────────────────────

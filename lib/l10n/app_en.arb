@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "@@last_modified": "2026-07-03",
-  "appTitle": "Productive Muslim",
+  "appTitle": "Between Prayers",
   "@appTitle": {
     "description": "App name shown in the title bar"
   },
@@ -37,7 +37,7 @@
   "@onboardingWelcomeTitle": {
     "description": "First onboarding step title"
   },
-  "onboardingWelcomeSubtitle": "Let's build your productive Muslim life",
+  "onboardingWelcomeSubtitle": "Let's build your day between the prayers",
   "@onboardingWelcomeSubtitle": {
     "description": "First onboarding step subtitle"
   },
@@ -1730,5 +1730,23 @@
   "quranFailed": "The page could not be opened.",
   "@quranFailed": {},
   "navQuran": "Quran",
-  "@navQuran": {}
+  "@navQuran": {},
+  "blockWitr": "Witr",
+  "@blockWitr": {},
+  "blockQiyam": "Night prayer",
+  "@blockQiyam": {},
+  "hijriAdjust": "Adjust the Hijri date",
+  "@hijriAdjust": {},
+  "hijriAdjustSub": "For when the month starts earlier or later where you live. Today shows as {date}",
+  "@hijriAdjustSub": {"placeholders": {"date": {"type": "String"}}},
+  "hijriBack2": "2 days back",
+  "@hijriBack2": {},
+  "hijriBack1": "1 day back",
+  "@hijriBack1": {},
+  "hijriSame": "No change",
+  "@hijriSame": {},
+  "hijriAhead1": "1 day ahead",
+  "@hijriAhead1": {},
+  "hijriAhead2": "2 days ahead",
+  "@hijriAhead2": {}
 }

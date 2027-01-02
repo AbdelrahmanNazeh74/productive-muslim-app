@@ -193,9 +193,11 @@ class RamadanProfile extends Equatable {
 
   @override
   List<Object?> get props => [
-        id, suhoorWakeMinutesBeforeFajr, praysTarawih,
-        tarawihDurationMinutes, hasReducedWorkHours,
-        ramadanQuranPagesGoal, hasLaylatAlQadrMode,
+        id, suhoorWakeMinutesBeforeFajr, suhoorDurationMinutes,
+        hasIftarGathering, iftarDurationMinutes, praysTarawih,
+        tarawihDurationMinutes, praysWitr, hasReducedWorkHours,
+        reducedWorkEndHour, reducedWorkEndMinute, nightSleepHours,
+        daySleepMinutes, ramadanQuranPagesGoal, hasLaylatAlQadrMode,
       ];
 }
 
@@ -207,8 +209,10 @@ class RamadanDayContext extends Equatable {
   final RamadanTimes times;
   final RamadanProfile profile;
   final int ramadanDayNumber;      // 1–30
-  final bool isLastTenNights;      // Day 21–30
-  final bool isOddNight;           // 21, 23, 25, 27, 29 — peak Laylat al-Qadr candidates
+  /// About the night that follows this day's Maghrib: 21 to 30, and the odd
+  /// ones among them, when Laylat al-Qadr is sought.
+  final bool isLastTenNights;
+  final bool isOddNight;
   final bool isJumuah;             // Friday
 
   const RamadanDayContext({

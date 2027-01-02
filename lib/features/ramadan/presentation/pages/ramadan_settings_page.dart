@@ -30,13 +30,9 @@ class _RamadanSettingsPageState extends State<RamadanSettingsPage> {
   void _set(RamadanProfile next) => setState(() => _draft = next);
 
   void _save() {
-    final bloc = context.read<RamadanBloc>();
-    bloc.add(RamadanProfileUpdated(
-        _draft!.copyWith(updatedAt: DateTime.now())));
-    if (bloc.state.isRamadanMode) {
-      bloc.add(RamadanTimelineRequested(
-          date: DateTime.now(), userProfile: widget.profile));
-    }
+    context.read<RamadanBloc>().add(RamadanProfileUpdated(
+        _draft!.copyWith(updatedAt: DateTime.now()),
+        userProfile: widget.profile));
     Navigator.pop(context);
   }
 

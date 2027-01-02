@@ -4,6 +4,7 @@ import 'package:dartz/dartz.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../onboarding/domain/entities/user_profile.dart';
 import '../../domain/entities/prayer_times.dart' as domain;
+import '../../../ramadan/domain/usecases/hijri_converter.dart';
 import '../../domain/repositories/prayer_cache_repository.dart';
 
 /// Wraps the `adhan` package and returns clean domain [DailyPrayerTimes].
@@ -55,6 +56,12 @@ class PrayerTimeService {
         profile.calculationMethod,
         profile.madhab,
       );
+      // Umm al-Qura calls Isha two hours after Maghrib in Ramadan, and an hour
+      // and a half in other months.
+      if (profile.calculationMethod == 'UmmAlQura' &&
+          const HijriConverter().isRamadan(date)) {
+        params.adjustments.isha += 30;
+      }
 
       final dateComponents = adhan.DateComponents(
         date.year,

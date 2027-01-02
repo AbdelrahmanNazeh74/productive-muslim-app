@@ -98,7 +98,7 @@ abstract class AppLocalizations {
   /// App name shown in the title bar
   ///
   /// In en, this message translates to:
-  /// **'Productive Muslim'**
+  /// **'Between Prayers'**
   String get appTitle;
 
   /// Bottom nav: Home / Timeline tab
@@ -152,7 +152,7 @@ abstract class AppLocalizations {
   /// First onboarding step subtitle
   ///
   /// In en, this message translates to:
-  /// **'Let\'s build your productive Muslim life'**
+  /// **'Let\'s build your day between the prayers'**
   String get onboardingWelcomeSubtitle;
 
   /// Onboarding CTA button
@@ -3364,6 +3364,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quran'**
   String get navQuran;
+
+  /// No description provided for @blockWitr.
+  ///
+  /// In en, this message translates to:
+  /// **'Witr'**
+  String get blockWitr;
+
+  /// No description provided for @blockQiyam.
+  ///
+  /// In en, this message translates to:
+  /// **'Night prayer'**
+  String get blockQiyam;
+
+  /// No description provided for @hijriAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust the Hijri date'**
+  String get hijriAdjust;
+
+  /// No description provided for @hijriAdjustSub.
+  ///
+  /// In en, this message translates to:
+  /// **'For when the month starts earlier or later where you live. Today shows as {date}'**
+  String hijriAdjustSub(String date);
+
+  /// No description provided for @hijriBack2.
+  ///
+  /// In en, this message translates to:
+  /// **'2 days back'**
+  String get hijriBack2;
+
+  /// No description provided for @hijriBack1.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day back'**
+  String get hijriBack1;
+
+  /// No description provided for @hijriSame.
+  ///
+  /// In en, this message translates to:
+  /// **'No change'**
+  String get hijriSame;
+
+  /// No description provided for @hijriAhead1.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day ahead'**
+  String get hijriAhead1;
+
+  /// No description provided for @hijriAhead2.
+  ///
+  /// In en, this message translates to:
+  /// **'2 days ahead'**
+  String get hijriAhead2;
 }
 
 class _AppLocalizationsDelegate

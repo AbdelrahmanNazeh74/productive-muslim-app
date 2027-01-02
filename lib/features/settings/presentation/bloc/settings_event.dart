@@ -83,6 +83,13 @@ class SettingsHijriDisplayToggled extends SettingsEvent {
   List<Object?> get props => [enabled];
 }
 
+class SettingsHijriAdjusted extends SettingsEvent {
+  final int days;
+  const SettingsHijriAdjusted(this.days);
+  @override
+  List<Object?> get props => [days];
+}
+
 class Settings24HourToggled extends SettingsEvent {
   final bool enabled;
   const Settings24HourToggled(this.enabled);

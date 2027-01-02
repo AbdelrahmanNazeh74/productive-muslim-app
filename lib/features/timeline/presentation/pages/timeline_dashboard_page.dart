@@ -55,7 +55,14 @@ class _TimelineDashboardPageState extends State<TimelineDashboardPage> {
       final wasToday = _isToday;
       setState(() => _now = DateTime.now());
       // Past midnight, a screen left on today moves to the new day.
-      if (wasToday && !_isToday) _goTo(_dayOf(_now));
+      if (wasToday && !_isToday) {
+        _goTo(_dayOf(_now));
+        if (_profile.isRamadanMode) {
+          context
+              .read<RamadanBloc>()
+              .add(RamadanDateChanged(date: _now, userProfile: _profile));
+        }
+      }
       _waitForNextMinute();
     });
   }

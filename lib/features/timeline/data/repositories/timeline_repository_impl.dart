@@ -199,26 +199,40 @@ class TimelineRepositoryImpl implements TimelineRepository {
     }
   }
 
+  /// Deletes the days that [find] returns, with their blocks.
+  Future<int> _delete(Future<List<DailyTimelineModel>> Function() find) =>
+      isar.writeTxn(() async {
+        final days = await find();
+        for (final day in days) {
+          await day.blocks.load();
+          await isar.timeBlockModels
+              .deleteAll(day.blocks.map((b) => b.id).toList());
+          await isar.dailyTimelineModels.delete(day.id);
+        }
+        return days.length;
+      });
+
+  @override
+  Future<Either<Failure, int>> deleteAfter(DateTime date) async {
+    try {
+      final day = DateTime(date.year, date.month, date.day);
+      return Right(await _delete(() => isar.dailyTimelineModels
+          .where()
+          .dateGreaterThan(day)
+          .findAll()));
+    } catch (e) {
+      return Left(DatabaseFailure('Failed to delete days ahead: $e'));
+    }
+  }
+
   @override
   Future<Either<Failure, int>> pruneOlderThan(int days) async {
     try {
       final cutoff = DateTime.now().subtract(Duration(days: days));
-      int count = 0;
-      await isar.writeTxn(() async {
-        final old = await isar.dailyTimelineModels
-            .where()
-            .filter()
-            .dateLessThan(cutoff)
-            .findAll();
-        for (final timeline in old) {
-          await timeline.blocks.load();
-          await isar.timeBlockModels
-              .deleteAll(timeline.blocks.map((b) => b.id).toList());
-          await isar.dailyTimelineModels.delete(timeline.id);
-          count++;
-        }
-      });
-      return Right(count);
+      return Right(await _delete(() => isar.dailyTimelineModels
+          .filter()
+          .dateLessThan(cutoff)
+          .findAll()));
     } catch (e) {
       return Left(DatabaseFailure('Failed to prune timelines: $e'));
     }

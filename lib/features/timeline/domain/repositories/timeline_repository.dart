@@ -29,6 +29,9 @@ abstract class TimelineRepository {
   Future<Either<Failure, DailyTimeline>> setEveningReflection(
       DateTime date, String reflection);
 
+  /// Delete the timelines of every day after [date].
+  Future<Either<Failure, int>> deleteAfter(DateTime date);
+
   /// Delete all timelines older than [days] days (cache pruning).
   Future<Either<Failure, int>> pruneOlderThan(int days);
 }

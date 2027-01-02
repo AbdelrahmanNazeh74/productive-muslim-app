@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:io' show Platform;
 
 import 'package:dartz/dartz.dart';
 import 'package:isar_community/isar.dart';
@@ -31,6 +32,8 @@ import '../../features/prayer/data/repositories/prayer_time_service.dart';
 import '../../features/prayer/domain/entities/prayer_times.dart';
 import '../../features/prayer/domain/usecases/prayer_link.dart';
 import '../../features/prayer/domain/repositories/prayer_cache_repository.dart';
+import '../../features/ramadan/data/models/ramadan_profile_model.dart';
+import '../../features/ramadan/domain/entities/ramadan_entities.dart';
 import '../../features/ramadan/domain/usecases/hijri_converter.dart';
 import '../usecases/usecase.dart';
 import '../services/adhan_choice.dart';
@@ -40,6 +43,7 @@ import '../services/prayer_cache_service.dart';
 import '../services/push_service.dart';
 import '../services/prayer_notification_planner.dart';
 import '../services/prayer_notification_service.dart';
+import '../services/widget_update_service.dart';
 import '../../features/ramadan/domain/usecases/ramadan_timeline_generator.dart';
 import '../../features/analytics/data/repositories/analytics_repository_impl.dart';
 import '../../features/analytics/domain/repositories/analytics_repository.dart';
@@ -120,6 +124,7 @@ class AppDependencies {
   // ── Use Cases — Timeline ─────────────────────────────────────────────────────
   static late GenerateAndSaveTimeline generateAndSaveTimeline;
   static late GetTimeline getTimeline;
+  static late ForgetDaysAhead forgetDaysAhead;
   static late CompleteBlock completeBlock;
   static late SkipBlock skipBlock;
   static late ReopenBlock reopenBlock;
@@ -219,7 +224,15 @@ class AppDependencies {
       repository: timelineRepository,
       prayerTimeService: prayerTimeService,
       generatorService: timelineGeneratorService,
+      ramadanGenerator: ramadanTimelineGenerator,
+      ramadanProfile: () async {
+        final saved = await _isar.ramadanProfileModels.where().findFirst();
+        final now = DateTime.now();
+        return saved?.toEntity() ??
+            RamadanProfile(id: 0, createdAt: now, updatedAt: now);
+      },
     );
+    forgetDaysAhead = ForgetDaysAhead(timelineRepository);
     getTimeline = GetTimeline(timelineRepository);
     final prayerLink =
         PrayerLink(habits: habitsRepository, timeline: timelineRepository);
@@ -278,10 +291,17 @@ class AppDependencies {
           .getPrayerTimesRange(
             profile: profile,
             startDate: now,
-            days: PrayerNotificationPlanner.daysAhead,
+            days: Platform.isAndroid
+                ? PrayerNotificationPlanner.daysOnAndroid
+                : PrayerNotificationPlanner.daysOnApple,
           )
           .fold((_) => const <DailyPrayerTimes>[], (d) => d);
 
+      await WidgetUpdateService.saveUpcoming(
+        days,
+        language: settings.language,
+        use24Hour: settings.show24HourTime,
+      );
       await PrayerNotificationService.schedule(
         PrayerNotificationPlanner.plan(
           days: days,

@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Productive Muslim';
+  String get appTitle => 'Between Prayers';
 
   @override
   String get tabHome => 'Home';
@@ -37,7 +37,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingWelcomeSubtitle =>
-      'Let\'s build your productive Muslim life';
+      'Let\'s build your day between the prayers';
 
   @override
   String get onboardingGetStarted => 'Get Started';
@@ -1931,4 +1931,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navQuran => 'Quran';
+
+  @override
+  String get blockWitr => 'Witr';
+
+  @override
+  String get blockQiyam => 'Night prayer';
+
+  @override
+  String get hijriAdjust => 'Adjust the Hijri date';
+
+  @override
+  String hijriAdjustSub(String date) {
+    return 'For when the month starts earlier or later where you live. Today shows as $date';
+  }
+
+  @override
+  String get hijriBack2 => '2 days back';
+
+  @override
+  String get hijriBack1 => '1 day back';
+
+  @override
+  String get hijriSame => 'No change';
+
+  @override
+  String get hijriAhead1 => '1 day ahead';
+
+  @override
+  String get hijriAhead2 => '2 days ahead';
 }

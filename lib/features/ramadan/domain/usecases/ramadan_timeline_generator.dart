@@ -40,14 +40,16 @@ class RamadanTimelineGenerator {
   }) {
     final hijriDate = _hijri.toHijri(date);
     final ramadanDay = hijriDate.ramadanDay ?? 1;
-    final isLastTen = ramadanDay >= 21;
-    final isOdd = ramadanDay % 2 != 0;
+    // A night comes before its day: the 27th night is the evening of day 26.
+    final tonight = ramadanDay + 1;
+    final isLastTen = tonight >= 21 && tonight <= 30;
+    final isOdd = tonight.isOdd;
 
     final times = _buildRamadanTimes(
       date: date,
       prayerTimes: prayerTimes,
       profile: ramadanProfile,
-      isLastTen: isLastTen,
+      extended: isLastTen && isOdd,
     );
 
     return RamadanDayContext(
@@ -161,7 +163,11 @@ class RamadanTimelineGenerator {
     }
 
     // Qiyam al-Layl (last 10 odd nights only — after Tarawih)
-    if (isOddLastTen && ramadanProfile.praysTarawih) {
+    // They are in the early hours of the day, so the day's own number counts.
+    final thisMorning = ctx.ramadanDayNumber;
+    if (thisMorning >= 21 &&
+        thisMorning.isOdd &&
+        ramadanProfile.praysTarawih) {
       final qiyam = _qiyamBlock(date, ctx);
       if (qiyam != null) {
         _tryInsert(
@@ -177,7 +183,13 @@ class RamadanTimelineGenerator {
     _fillRemainingGaps(blocks: blocks, date: date);
 
     // ── 8. Sort + validate ────────────────────────────────────────────────────
-    blocks.sort((a, b) => a.startTime.compareTo(b.startTime));
+    // At the same minute the prayer goes first, so that iftar can never push
+    // Maghrib out of the day.
+    int rank(TimeBlock b) => b.type == TimeBlockType.prayer ? 0 : 1;
+    blocks.sort((a, b) {
+      final byTime = a.startTime.compareTo(b.startTime);
+      return byTime != 0 ? byTime : rank(a) - rank(b);
+    });
     _resolveOverlaps(blocks);
 
     return DailyTimeline(
@@ -496,7 +508,7 @@ class RamadanTimelineGenerator {
     required DateTime date,
     required DailyPrayerTimes prayerTimes,
     required RamadanProfile profile,
-    required bool isLastTen,
+    required bool extended,
   }) {
     // Suhoor ends at Fajr (last moment to eat)
     final suhoorEnd = prayerTimes.fajr.time;
@@ -519,7 +531,7 @@ class RamadanTimelineGenerator {
         prayerTimes.isha.prayerEnd().add(const Duration(minutes: 20));
 
     // Tarawih duration (extended on last 10 odd nights)
-    final tarawihDur = isLastTen
+    final tarawihDur = extended
         ? profile.tarawihDurationMinutes + 30
         : profile.tarawihDurationMinutes;
     final tarawihEnd = tarawihStart.add(Duration(minutes: tarawihDur));

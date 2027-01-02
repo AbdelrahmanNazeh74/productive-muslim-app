@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'المسلم المنتج';
+  String get appTitle => 'بين الصلوات';
 
   @override
   String get tabHome => 'الرئيسية';
@@ -1959,4 +1959,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navQuran => 'القرآن';
+
+  @override
+  String get blockWitr => 'الوتر';
+
+  @override
+  String get blockQiyam => 'قيام الليل';
+
+  @override
+  String get hijriAdjust => 'تعديل التاريخ الهجري';
+
+  @override
+  String hijriAdjustSub(String date) {
+    return 'لو بدأ الشهر في بلدك قبل الحساب أو بعده. التاريخ الآن: $date';
+  }
+
+  @override
+  String get hijriBack2 => 'قبل بيومين';
+
+  @override
+  String get hijriBack1 => 'قبل بيوم';
+
+  @override
+  String get hijriSame => 'بدون تعديل';
+
+  @override
+  String get hijriAhead1 => 'بعد بيوم';
+
+  @override
+  String get hijriAhead2 => 'بعد بيومين';
 }

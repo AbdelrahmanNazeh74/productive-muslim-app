@@ -35,7 +35,10 @@ class RamadanModeToggled extends RamadanEvent {
 
 class RamadanProfileUpdated extends RamadanEvent {
   final RamadanProfile profile;
-  const RamadanProfileUpdated(this.profile);
+
+  /// For building the day again once the new settings are saved.
+  final UserProfile userProfile;
+  const RamadanProfileUpdated(this.profile, {required this.userProfile});
   @override
   List<Object?> get props => [profile];
 }
@@ -196,6 +199,10 @@ class RamadanBloc extends Bloc<RamadanEvent, RamadanState> {
         ramadanProfile: model.toEntity(),
         status: RamadanStatus.active,
       ));
+      if (state.isRamadanMode) {
+        add(RamadanTimelineRequested(
+            date: DateTime.now(), userProfile: event.userProfile));
+      }
     } catch (e) {
       emit(state.copyWith(errorMessage: 'Failed to save Ramadan settings: $e'));
     }

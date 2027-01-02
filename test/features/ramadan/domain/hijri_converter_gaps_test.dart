@@ -5,6 +5,28 @@ import 'package:productive_muslim/features/ramadan/domain/usecases/hijri_convert
 void main() {
   const converter = HijriConverter();
 
+  test('every day for thirty years is a real Hijri date, one after another',
+      () {
+    var before = converter.toHijri(DateTime.utc(2024));
+    for (var i = 1; i < 11000; i++) {
+      final day = DateTime.utc(2024).add(Duration(days: i));
+      final h = converter.toHijri(DateTime(day.year, day.month, day.day));
+      expect(h.month, inInclusiveRange(1, 12), reason: '$day');
+      expect(h.day == before.day + 1 || h.day == 1, isTrue, reason: '$day');
+      before = h;
+    }
+  });
+
+  test('the person can move the date to match the moon where they are', () {
+    final day = DateTime(2027, 2, 20);
+    final plain = converter.toHijri(day);
+    addTearDown(() => HijriConverter.adjustment = 0);
+    HijriConverter.adjustment = -1;
+    expect(converter.toHijri(day).day, plain.day - 1);
+    final back = converter.toGregorian(converter.toHijri(day));
+    expect((back.year, back.month, back.day), (2027, 2, 20));
+  });
+
   // ── ramadanStart ─────────────────────────────────────────────────────────────
 
   group('HijriConverter.ramadanStart', () {

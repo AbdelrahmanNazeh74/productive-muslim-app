@@ -21,10 +21,14 @@ class DisplayPrefs extends InheritedWidget {
   final bool use24Hour;
   final bool showHijri;
 
+  /// Here so that a change shows at once; the converter itself applies it.
+  final int hijriAdjustment;
+
   const DisplayPrefs({
     super.key,
     this.use24Hour = false,
     this.showHijri = true,
+    this.hijriAdjustment = 0,
     required super.child,
   });
 
@@ -35,7 +39,9 @@ class DisplayPrefs extends InheritedWidget {
 
   @override
   bool updateShouldNotify(DisplayPrefs old) =>
-      old.use24Hour != use24Hour || old.showHijri != showHijri;
+      old.use24Hour != use24Hour ||
+      old.showHijri != showHijri ||
+      old.hijriAdjustment != hijriAdjustment;
 }
 
 /// For code that runs without a screen: notifications and the widget.
@@ -201,7 +207,16 @@ extension LabelContext on BuildContext {
     bool named(String word) => lower.contains(word);
     return switch (b.type) {
       TimeBlockType.prayer =>
-        linked == null ? saved : (named('tarawih') ? l10n.blockTarawih : prayer(linked)),
+        // The night prayers of Ramadan are not one of the five.
+        named('tarawih')
+            ? l10n.blockTarawih
+            : named('witr')
+                ? l10n.blockWitr
+                : named('qiyam')
+                    ? l10n.blockQiyam
+                    : linked == null
+                        ? saved
+                        : prayer(linked),
       TimeBlockType.prayerBuffer =>
         linked == null ? saved : l10n.blockPrepare(prayer(linked)),
       TimeBlockType.sleep => l10n.blockSleep,
