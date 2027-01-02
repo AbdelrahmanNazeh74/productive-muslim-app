@@ -1233,6 +1233,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupRowSub => 'Save a copy and bring it back';
 
   @override
+  String get notifRefused => 'Notifications are off on this phone';
+
+  @override
+  String get notifRefusedSub =>
+      'No adhan or reminder can reach you. Tap to allow them.';
+
+  @override
   String get privacyFull => 'Privacy policy';
 
   @override

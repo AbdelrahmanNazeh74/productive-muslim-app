@@ -1263,6 +1263,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupRowSub => 'احفظ نسخة واستعدها';
 
   @override
+  String get notifRefused => 'الإشعارات مغلقة على هذا الهاتف';
+
+  @override
+  String get notifRefusedSub => 'لن يصلك أذان ولا تذكير. اضغط للسماح بها.';
+
+  @override
   String get privacyFull => 'سياسة الخصوصية';
 
   @override

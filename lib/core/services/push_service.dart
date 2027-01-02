@@ -40,6 +40,8 @@ class PushService {
   String _language = languages.first;
   Future<void>? _running;
 
+  /// Leaves the permission to [PrayerNotificationService], which asks once.
+  ///
   /// Makes Firebase match the person's choice. Safe to call often: it only
   /// reaches the network when the choice or the language has changed.
   Future<void> apply({required bool enabled, required String language}) {
@@ -58,7 +60,6 @@ class PushService {
 
       if (enabled) {
         await _messaging.setAutoInitEnabled(true);
-        await _messaging.requestPermission();
         await _messaging.getToken();
         // Only a topic that was joined can be left: Firebase refuses the rest.
         if (languages.contains(applied)) {

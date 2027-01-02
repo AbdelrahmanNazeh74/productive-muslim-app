@@ -6,8 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockMessaging extends Mock implements FirebaseMessaging {}
 
-class _MockSettings extends Mock implements NotificationSettings {}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late _MockMessaging messaging;
@@ -23,8 +21,6 @@ void main() {
     when(() => messaging.setAutoInitEnabled(any())).thenAnswer((_) async {});
     when(() => messaging.deleteToken()).thenAnswer((_) async {});
     when(() => messaging.getToken()).thenAnswer((_) async => 'token');
-    when(() => messaging.requestPermission())
-        .thenAnswer((_) async => _MockSettings());
     when(() => messaging.subscribeToTopic(any())).thenAnswer((_) async {});
     when(() => messaging.unsubscribeFromTopic(any())).thenAnswer((_) async {});
   });
