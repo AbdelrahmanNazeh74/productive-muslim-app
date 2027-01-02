@@ -123,7 +123,9 @@ if PART=='off':
     for k in range(40):
         time.sleep(5); a=sh('dumpsys','audio')
         live=[l.strip()[:200] for l in a.splitlines() if 'state:started' in l]
-        if live or k%8==0: print('AUDIO',sh('date').strip(),live[:3],flush=True)
+        if live or k%8==0 or k>17: print('AUDIO',sh('date').strip(),live[:3],flush=True)
+    print('EVENTS',*[l[:330] for l in sh('logcat','-d','-b','events').splitlines() if re.search('notification_(enqueue|alert|cancel)',l)][-45:],sep='\nEV ',flush=True)
+    print(*['SND '+l[:220] for l in sh('logcat','-d').splitlines() if re.search('NotificationPlayer|RingtonePlayer|MediaPlayer|MediaFocus',l)][-30:],sep='\n',flush=True)
     check('dhuhr adhan',any('(الظهر)' in y for y in titles())); shot('adhan'); crash()
 def clock(d,tz=None):
     if tz: sh('service','call','alarm','3','s16',tz)
