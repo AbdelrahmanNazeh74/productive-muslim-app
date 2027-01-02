@@ -3,6 +3,7 @@ import 'package:isar_community/isar.dart';
 
 import '../../../../core/errors/failures.dart';
 import '../../../habits/data/models/habit_model.dart';
+import '../../../habits/data/repositories/habits_repository_impl.dart';
 import '../../../habits/domain/usecases/streak_calculator.dart';
 import '../../domain/entities/analytics_entities.dart';
 import '../../domain/repositories/analytics_repository.dart';
@@ -30,6 +31,7 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
   Future<Either<Failure, AnalyticsSnapshot>> getSnapshot(
       AnalyticsPeriod period) async {
     try {
+      await refreshStreaks(isar, streakCalculator);
       final now = DateTime.now();
       final to = DateTime(now.year, now.month, now.day);
       final from = DateTime(to.year, to.month, to.day - period.days + 1);

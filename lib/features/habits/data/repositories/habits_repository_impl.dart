@@ -23,6 +23,7 @@ class HabitsRepositoryImpl implements HabitsRepository {
   @override
   Future<Either<Failure, List<Habit>>> getAllHabits() async {
     try {
+      await refreshStreaks(isar, streakCalculator);
       final models = await isar.habitModels
           .filter()
           .isActiveEqualTo(true)
@@ -137,6 +138,8 @@ class HabitsRepositoryImpl implements HabitsRepository {
 
         model
           ..completed = true
+          ..excused = false
+          ..pauseReason = StreakPauseReason.none.name
           ..completedAt = DateTime.now()
           ..note = note;
 
@@ -178,6 +181,8 @@ class HabitsRepositoryImpl implements HabitsRepository {
               ..completed = false);
 
         model
+          ..completed = false
+          ..completedAt = null
           ..excused = true
           ..pauseReason = reason.name
           ..note = note;
@@ -447,41 +452,46 @@ class HabitsRepositoryImpl implements HabitsRepository {
   /// streak counts on the HabitModel in sync.
   Future<void> _recalculateStreak(String habitId) async {
     try {
-      final habitModel = await isar.habitModels
-          .filter()
-          .habitIdEqualTo(habitId)
-          .findFirst();
-      if (habitModel == null) return;
-
-      // Load all records for this habit (full history needed for streak)
-      final records = await isar.streakRecordModels
-          .filter()
-          .habitIdEqualTo(habitId)
-          .sortByDate()
-          .findAll();
-
-      final result = streakCalculator.calculate(
-        records: records.map((m) => m.toEntity()).toList(),
-        scheduledDays: habitModel.scheduledDays,
-        targetFrequencyPerWeek: habitModel.targetFrequencyPerWeek,
-      );
-
-      // Find last completion
-      final lastCompleted = records
-          .where((r) => r.completed)
-          .fold<DateTime?>(null, (prev, r) {
-        return prev == null || r.date.isAfter(prev) ? r.date : prev;
-      });
-
-      await isar.writeTxn(() async {
-        habitModel
-          ..currentStreak = result.current
-          ..longestStreak = result.longest
-          ..lastCompletedDate = lastCompleted;
-        await isar.habitModels.put(habitModel);
-      });
+      await refreshStreaks(isar, streakCalculator, only: habitId);
     } catch (_) {
       // Silently fail — streak recalc is non-critical
     }
+  }
+}
+
+/// Brings the saved streaks up to date. A streak also ends when nothing is
+/// done, so this runs whenever they are about to be shown.
+Future<void> refreshStreaks(Isar isar, StreakCalculator calculator,
+    {String? only}) async {
+  final habits = only == null
+      ? await isar.habitModels.where().findAll()
+      : await isar.habitModels.filter().habitIdEqualTo(only).findAll();
+  final changed = <HabitModel>[];
+  for (final habit in habits) {
+    final records = await isar.streakRecordModels
+        .filter()
+        .habitIdEqualTo(habit.habitId)
+        .sortByDate()
+        .findAll();
+    // Nothing recorded: what was saved, as from an older backup, stays.
+    if (records.isEmpty && only == null) continue;
+    final result = calculator.calculate(
+      records: [for (final r in records) r.toEntity()],
+      scheduledDays: habit.scheduledDays,
+      targetFrequencyPerWeek: habit.targetFrequencyPerWeek,
+    );
+    final last = records.where((r) => r.completed).lastOrNull?.date;
+    if (habit.currentStreak == result.current &&
+        habit.longestStreak == result.longest &&
+        habit.lastCompletedDate == last) {
+      continue;
+    }
+    changed.add(habit
+      ..currentStreak = result.current
+      ..longestStreak = result.longest
+      ..lastCompletedDate = last);
+  }
+  if (changed.isNotEmpty) {
+    await isar.writeTxn(() => isar.habitModels.putAll(changed));
   }
 }
