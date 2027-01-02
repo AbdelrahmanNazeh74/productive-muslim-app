@@ -159,6 +159,9 @@ if PART.startswith('shots'):
     print('SENS',[l.strip()[:120] for l in sh('dumpsys','sensorservice').splitlines() if re.search('agnet|otation',l)][:12])
     tap(w('^ *القبلة','^ *Qibla'),wait=25); full('qibla100_'+L); texts('qibla 100')
     point(136); time.sleep(25); full('qibla136_'+L); texts('qibla 136')
+    print('LOC',[l.strip()[:200] for l in sh('dumpsys','location').splitlines() if re.search('last location|last coarse|enabled|betweenprayers',l)][:25])
+    if PART.endswith('en'):
+        tap('Use where I am now',wait=20,opt=True); texts('use here'); shot('use_here')
     point(136,2.2); time.sleep(15); shot('magnet'); texts('magnet')
     point(300); time.sleep(40); shot('q300'); texts('qibla 300')
     swipe_up(); shot('qdown'); sh('input','keyevent','4'); time.sleep(2)
