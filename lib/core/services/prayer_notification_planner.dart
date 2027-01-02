@@ -62,6 +62,18 @@ class PrayerNotificationPlanner {
   static const int habitReminderHour = 21;
   static const Duration quranAfterFajr = Duration(minutes: 30);
 
+  /// The longest adhan is three and a quarter minutes, and Android stops a
+  /// notification's sound when another one arrives.
+  static const Duration adhanLength = Duration(minutes: 5);
+
+  static DateTime _afterAdhan(DateTime time, DailyPrayerTimes day) {
+    for (final prayer in day.ordered) {
+      final end = prayer.time.add(adhanLength);
+      if (!time.isBefore(prayer.time) && time.isBefore(end)) return end;
+    }
+    return time;
+  }
+
   static List<PlannedReminder> planReminders({
     required List<DailyPrayerTimes> days,
     required UserProfile profile,
@@ -71,20 +83,22 @@ class PrayerNotificationPlanner {
     final planned = <PlannedReminder>[];
     void add(ReminderKind kind, DateTime time, int daySlot) {
       if (!time.isAfter(now) || _isQuiet(time, settings)) return;
-      planned
-          .add(PlannedReminder(kind: kind, time: time, daySlot: daySlot));
+      planned.add(PlannedReminder(kind: kind, time: time, daySlot: daySlot));
     }
 
     for (var i = 0; i < days.length && i < reminderDays; i++) {
       final slot = slotOf(days[i].date);
       if (settings.quranReminder && profile.dailyQuranPagesGoal > 0) {
-        add(ReminderKind.quran, days[i].fajr.time.add(quranAfterFajr),
-            slot);
+        add(ReminderKind.quran, days[i].fajr.time.add(quranAfterFajr), slot);
       }
       if (settings.habitReminders) {
         final day = days[i].date;
-        add(ReminderKind.habits,
-            DateTime(day.year, day.month, day.day, habitReminderHour), slot);
+        add(
+            ReminderKind.habits,
+            _afterAdhan(
+                DateTime(day.year, day.month, day.day, habitReminderHour),
+                days[i]),
+            slot);
       }
     }
     return planned;

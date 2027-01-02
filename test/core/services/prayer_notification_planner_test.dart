@@ -35,7 +35,7 @@ UserProfile _profile({int buffer = 10}) => UserProfile(
       isOnboardingComplete: true,
     );
 
-DailyPrayerTimes _day(int day) {
+DailyPrayerTimes _day(int day, {(int, int) isha = (21, 55)}) {
   PrayerTime at(PrayerName name, int hour, int minute) => PrayerTime(
         name: name,
         time: DateTime(2026, 7, day, hour, minute),
@@ -48,7 +48,7 @@ DailyPrayerTimes _day(int day) {
     dhuhr: at(PrayerName.dhuhr, 13, 0),
     asr: at(PrayerName.asr, 16, 35),
     maghrib: at(PrayerName.maghrib, 20, 0),
-    isha: at(PrayerName.isha, 21, 55),
+    isha: at(PrayerName.isha, isha.$1, isha.$2),
   );
 }
 
@@ -138,9 +138,8 @@ void main() {
   test('a day keeps its slot when the plan is made again the next day', () {
     final first = _plan(days: 10);
     final later = _plan(days: 10, now: DateTime(2026, 7, 2));
-    int slot(List<PlannedNotification> plan) => plan
-        .firstWhere((n) => n.time == DateTime(2026, 7, 5, 4, 20))
-        .daySlot;
+    int slot(List<PlannedNotification> plan) =>
+        plan.firstWhere((n) => n.time == DateTime(2026, 7, 5, 4, 20)).daySlot;
     expect(slot(later), slot(first));
   });
 
@@ -163,6 +162,21 @@ void main() {
         (ReminderKind.quran, DateTime(2026, 7, 1, 4, 50)),
         (ReminderKind.habits, DateTime(2026, 7, 1, 21)),
       ]);
+    });
+
+    test('the evening reminder waits for an adhan to end', () {
+      DateTime habitsWith((int, int) isha) =>
+          PrayerNotificationPlanner.planReminders(
+            days: [_day(1, isha: isha)],
+            profile: _profile(),
+            settings: AppSettings.defaults,
+            now: DateTime(2026, 7, 1),
+          ).last.time;
+      expect(habitsWith((20, 58)), DateTime(2026, 7, 1, 21, 3));
+      expect(habitsWith((21, 0)), DateTime(2026, 7, 1, 21, 5));
+      expect(habitsWith((20, 55)), DateTime(2026, 7, 1, 21));
+      // Before an adhan it is over in a moment.
+      expect(habitsWith((21, 1)), DateTime(2026, 7, 1, 21));
     });
 
     test('each switch turns off its own reminder', () {
