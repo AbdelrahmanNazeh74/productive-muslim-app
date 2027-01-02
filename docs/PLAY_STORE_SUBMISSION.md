@@ -1,191 +1,82 @@
-# Google Play Store Submission
+# Putting the app on Google Play
 
-Step-by-step guide to submit Productive Muslim to the Google Play Store.
+Checked against Google's help pages on 2 January 2027. Texts to copy are in
+[store_listing.md](../assets/store_listing.md), pictures in [store](store).
 
----
+## Order of work
 
-## Prerequisites
+1. Open a personal developer account, 25 USD once. Google checks the owner's
+   identity, and doesn't accept prepaid cards.
+2. Create the app: name from the listing, Arabic as default, App, Free.
+   A free app can't be made paid later.
+3. Make the upload key: [ANDROID_SIGNING.md](ANDROID_SIGNING.md).
+4. On GitHub: Actions, Play Store bundle, Run workflow. Download
+   `between-prayers-play-store`; the file to upload is `app-release.aab`.
+5. Testing, Closed testing, Create track. Upload the file. Google offers Play
+   App Signing: accept it.
+6. Add Google's signing key to Firebase, or sign-in fails for everyone who
+   installs from Play. See the last section of ANDROID_SIGNING.md.
+7. Fill in the forms below and send for review.
+8. A new personal account needs at least 12 testers who stay opted in for 14
+   days in a row. Invite about 20. Then apply for production access.
 
-- Google account with access to [Google Play Console](https://play.google.com/console)
-- One-time developer registration fee ($25 USD)
-- Release signing keystore set up — see `docs/ANDROID_SIGNING.md`
-- Privacy policy hosted at a live URL
+## Answers for App content
 
----
+They describe version 1.0.0. Change them with the app.
 
-## 1 — Create the app in Play Console
-
-1. Go to [play.google.com/console](https://play.google.com/console) → **Create app**
-2. Fill in:
-   - **App name:** `Productive Muslim`
-   - **Default language:** English (United States)
-   - **App or game:** App
-   - **Free or paid:** Free
-3. Accept the Declarations → **Create app**
-
----
-
-## 2 — Build the release App Bundle
-
-```bash
-# Ensure key.properties and keystore are in place — see docs/ANDROID_SIGNING.md
-flutter build appbundle --release
-```
-
-Output:
-```
-build/app/outputs/bundle/release/app-release.aab
-```
-
----
-
-## 3 — Set up the release track
-
-Play Store uses tracks to control rollout. For a first submission, use **Internal Testing** to verify everything works, then promote to Production.
-
-### Internal Testing (recommended first step)
-1. Play Console → your app → **Testing → Internal testing → Create new release**
-2. Upload `app-release.aab`
-3. Add release notes (see `assets/store_listing.md` → What's New)
-4. **Save** → **Review release** → **Start rollout to Internal testing**
-
-### Production release (after internal testing passes)
-1. Play Console → **Production → Create new release**
-2. Upload the same AAB (or promote the internal testing release)
-3. Set **Rollout percentage** to 20% for a staged rollout (recommended for first launch)
-
----
-
-## 4 — Store listing
-
-Navigate to **Grow → Store presence → Main store listing**.
-
-Full copy for every field is in `assets/store_listing.md`. Summary:
-
-| Field | Value |
+| Form | Answer |
 |---|---|
-| App name | `Productive Muslim` |
-| Short description | `Prayer times, habit streaks & daily scheduling for Muslim productivity.` |
-| Full description | See `assets/store_listing.md` → Google Play Full Description |
+| Ads | No |
+| App access | All functionality available without special access. The account is optional |
+| Target age | 13-15, 16-17, 18 and over. Not aimed at children |
+| News, government, financial features | No |
+| Health apps | Activity and fitness: the day can hold workouts, and workouts are a habit |
+| Content rating | Utility or other. No to violence, sexual content, language, drugs, gambling. People can't message each other. Location isn't shared with other people |
+| Advertising ID | Not used |
 
-### Graphics
-- **App icon:** 512×512 px PNG, no alpha (submit the same icon used in the app)
-- **Feature graphic:** 1024×500 px JPG/PNG (shown at top of store listing)
-- **Phone screenshots:** at least 2, maximum 8 — see `docs/SCREENSHOT_GUIDE.md`
-- **Tablet screenshots (7"):** optional but increases discoverability on tablets
-- **Tablet screenshots (10"):** optional
+### Exact alarms
 
----
+The app declares `USE_EXACT_ALARM`. Core function to choose: alarm clock.
+Explanation to paste:
 
-## 5 — Category
+> The app sounds the adhan at the exact start of each of the five daily prayers, chosen and switched on by the user. This is an alarm: a prayer call that comes minutes late is wrong. The user can switch it off for each prayer.
 
-Navigate to **App content → App category**:
+If Google refuses, replace it in `AndroidManifest.xml` by
+`SCHEDULE_EXACT_ALARM` without `maxSdkVersion`. People then have to allow it
+in the phone's settings.
 
-| Field | Value |
-|---|---|
-| Application type | Apps |
-| Category | Health & Fitness |
+### Data safety
 
----
+Does the app collect or share user data: **yes, it collects**. Encrypted in
+transit: **yes**. Account: made with Google sign-in. Deletion: in the app and at
+the web address in the listing. Nothing is shared: Firebase works for us.
 
-## 6 — Content rating questionnaire
+Everything in the first group is sent only if the person signs in, as part of
+their own backup, so mark it **optional**.
 
-Navigate to **Policy → App content → Content rating → Start questionnaire**.
+| Data type | Why it leaves the phone | Purpose |
+|---|---|---|
+| Name, email address, user ID | Google sign-in | Account management, app functionality |
+| Political or religious beliefs | Prayer records and Ramadan settings in the backup | App functionality |
+| Other personal info | Gender, work and work hours in the backup | App functionality |
+| Approximate location | The place used for prayer times, in the backup | App functionality |
+| Health info | Days excused for illness or the monthly cycle, in the backup | App functionality |
+| Fitness info | Workout habit and days, in the backup | App functionality |
+| Other user-generated content | Habits, notes and bookmarks in the backup | App functionality |
 
-- **Category:** Utility, productivity, communication, or other
-- Answer all violence / sexual content / gambling questions as **No**
-- **Result:** Everyone (ESRB), G (PEGI), 4+ (App Store equivalent)
+| Data type | Why it leaves the phone | Purpose | Optional |
+|---|---|---|---|
+| Crash logs | Firebase Crashlytics | Analytics (diagnosing problems) | No |
+| Diagnostics | Device model and system version with a crash | Analytics | No |
+| Device or other IDs | Firebase installation and message address | App functionality, developer communications | No |
 
----
+Don't tick: precise location, contacts, photos, files, messages, calendar,
+purchases, browsing, app interactions. The app doesn't send them.
 
-## 7 — Target audience
+## Before every upload
 
-Navigate to **Policy → App content → Target audience and content**:
-
-- **Target age group:** 13 and over (or 18 and over — either works; this app is appropriate for all Muslim users 13+)
-- **Primarily child-directed:** No
-
----
-
-## 8 — Privacy policy
-
-A privacy policy URL is **required** before you can publish.
-
-- URL: `https://productivemuslim.app/privacy`
-- The policy should state:
-  - No personal data is collected or transmitted
-  - Location is used only to calculate prayer times and is never stored or shared
-  - All app data remains on the user's device
-  - No third-party analytics or advertising SDKs
-
-Navigate to **Policy → App content → Privacy policy** → enter the URL.
-
----
-
-## 9 — Ads declaration
-
-Navigate to **Policy → App content → Ads**:
-
-- **Does your app contain ads?** No
-
----
-
-## 10 — Data safety form
-
-Navigate to **Policy → App content → Data safety**:
-
-| Question | Answer |
-|---|---|
-| Does your app collect or share any of the required user data types? | No |
-| Is all of the user data collected by your app encrypted in transit? | Yes (nothing is transmitted) |
-| Do you provide a way for users to request that their data is deleted? | Yes — Settings → Reset All Data |
-
-No data types need to be declared since nothing leaves the device.
-
----
-
-## 11 — App access
-
-Navigate to **Policy → App content → App access**:
-
-- Select **All or most functionality is accessible without special access** (no login required)
-
----
-
-## 12 — Review and publish
-
-1. Complete all required sections (each shows a green tick in the sidebar)
-2. Play Console → **Production → Review release**
-3. Address any policy warnings (there should be none for this app)
-4. **Start rollout to Production** (or your chosen rollout percentage)
-5. Expected review time: 1–3 business days for first-time submission
-
----
-
-## Version management
-
-- Increment `versionCode` in `pubspec.yaml` for every upload (Play Store rejects a duplicate version code)
-- Increment `versionName` for user-visible releases
-
-```yaml
-# pubspec.yaml
-version: 1.0.0+1   # versionName: 1.0.0 | versionCode: 1
-```
-
-Next upload: `1.0.0+2`, `1.0.1+3`, etc.
-
----
-
-## Checklist before publishing
-
-- [ ] `flutter build appbundle --release` succeeds
-- [ ] AAB signed with the release keystore (not debug key)
-- [ ] Internal testing track tested on at least one physical device
-- [ ] All store listing fields completed (name, short desc, full desc)
-- [ ] Feature graphic uploaded (1024×500 px)
-- [ ] At least 2 phone screenshots uploaded
-- [ ] App icon uploaded (512×512 px)
-- [ ] Content rating questionnaire completed (result: Everyone)
-- [ ] Privacy policy URL live and accessible
-- [ ] Data safety form completed
-- [ ] `versionCode` in `pubspec.yaml` is incremented
+- CI is green, launch checks on both Android versions included.
+- `version` in `pubspec.yaml` and `AppConstants.appVersion` match. The build
+  number rises by itself.
+- The mushaf stays free: its colours may not be sold, put behind a subscription
+  or shown beside ads. See [QURAN.md](QURAN.md).

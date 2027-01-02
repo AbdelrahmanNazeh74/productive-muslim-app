@@ -1,163 +1,131 @@
-# Store Listing — Productive Muslim v1.0.0
+# Google Play listing
 
-> Reference document for Play Store and App Store submissions.
-> Copy each section into the respective store field.
+Copy each box into the field of the same name. Arabic is the default language;
+English is added as a translation. Pictures are in `docs/store`.
 
----
+Say only what the app does: it has no qibla and no adhkar book. Google refuses
+words like "best" or "number one" in a listing.
 
-## Google Play Store
+## Arabic (default)
 
-### App Name (50 chars max)
-```
-Productive Muslim
-```
-
-### Short Description (80 chars max)
-```
-Prayer times, habit streaks & daily scheduling for Muslim productivity.
-```
-
-### Full Description (4000 chars max)
+App name, 30 characters at most:
 
 ```
-🕌 Productive Muslim — Balance · Purpose · Growth
-
-Productive Muslim is the all-in-one daily planner built around the five pillars of your faith. It automatically schedules your entire day around prayer times, your work hours, and Sunnah practices — so you never have to choose between deen and dunya again.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🗓️ INTELLIGENT DAILY TIMELINE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Prayer times calculated locally for your exact location using the Adhan algorithm — no internet required
-• Your work schedule, sleep time, and personal goals are anchored into a conflict-free daily plan
-• Golden Hour (post-Fajr to sunrise) protected as a dedicated spiritual window
-• Qaylula (midday nap) scheduled automatically between Dhuhr and Asr
-• Deep Work blocks intelligently placed during your peak productivity hours
-• Live countdown timer to your next prayer — always visible in the header
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🔥 HABIT STREAKS WITH SPIRITUAL DEPTH
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• 12–15 habit templates seeded from your profile: 5 daily prayers, Quran recitation, morning/evening Adhkar, hydration, Tahajjud, workout, and more
-• Streak calculator respects excused days (travel, illness, or cycle) — your streak never breaks unfairly
-• Weekly Spiritual Score: Prayers 50% · Quran 20% · Habits 20% · Fitness 10%
-• Personal-best celebrations with full-screen animations
-• Habit completion heat map — see your consistency at a glance
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🌙 RAMADAN MODE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Activates automatically when Hijri month = 9 (or toggle manually)
-• Suhoor, Iftar, Tarawih, and Qiyam al-Layl integrated into your daily schedule
-• Last Ten Nights: extended Tarawih + Qiyam al-Layl on odd nights (21, 23, 25, 27, 29)
-• Live Iftar countdown in seconds
-• Night-sky themed UI for the blessed month
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📊 ANALYTICS DASHBOARD
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Weekly prayer on-time rate by salah name
-• Habit completion bar chart (daily green/amber/red thresholds)
-• Monthly heatmap calendar — ⭐ on perfect days
-• Weekly score trend line with dashed average reference
-• Habit leaderboard with 🥇🥈🥉 rankings
-• Period picker: This Week / This Month / Last 3 Months
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🔒 FULLY PRIVATE — NO SERVERS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• All data stored locally on your device — never synced to any server
-• No account required, no sign-in, no tracking
-• Prayer times computed on-device using the open-source Adhan library
-• Reset and wipe all data at any time from Settings
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⚙️ CUSTOMISATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• 10 prayer calculation methods: MWL, ISNA, Egypt, Mecca, Karachi, Tehran, Gulf, Kuwait, Qatar, Singapore
-• Hanafi and Shafi madhab for Asr timing
-• Prayer buffer time (wudu + travel) adjustable per prayer
-• Per-prayer notification with quiet-hours support
-• Light / Dark / System theme
-• Hijri date display option
-• Female-aware habit tracking with cycle pause support
-
-Productive Muslim respects your time, your faith, and your privacy. May it be a means of barakah in your daily life. 🤲
+بين الصلوات: يومك ومصحفك
 ```
 
----
-
-## App Store (Apple)
-
-### App Name (30 chars max)
-```
-Productive Muslim
-```
-
-### Subtitle (30 chars max)
-```
-Prayer, Habits & Daily Planner
-```
-
-### Promotional Text (170 chars max — shown above description, can be updated without review)
-```
-New in v1.0: Intelligent daily scheduling around your prayer times, Ramadan mode, habit streaks, and a beautiful analytics dashboard.
-```
-
-### Description (4000 chars max)
-*(Use the same Full Description text as Google Play above — Apple uses the same field limit)*
-
-### Keywords (100 chars max, comma-separated)
-```
-prayer times,muslim planner,islamic app,habit tracker,quran,ramadan,salah,productivity,adhan
-```
-
-### 5 Keyword Tags (for ASO)
-1. `muslim productivity app`
-2. `prayer time reminder`
-3. `islamic habit tracker`
-4. `quran daily planner`
-5. `ramadan schedule`
-
----
-
-## What's New — Version 1.0.0
+Short description, 80 at most:
 
 ```
-First release of Productive Muslim 🕌
-
-• Intelligent daily timeline built around your prayer times and work schedule
-• Habit streaks for prayers, Quran, Adhkar, fitness and more
-• Ramadan mode with Suhoor, Iftar, Tarawih and Qiyam al-Layl scheduling
-• Analytics dashboard: prayer rates, habit heatmap, weekly score trends
-• Fully private — no accounts, no servers, all data stays on your device
-
-جزاكم الله خيراً — May Allah reward you with good.
+نظّم يومك حول الصلاة: مواقيت وأذان ومصحف كامل وعادات يومية ووضع رمضان
 ```
 
----
+Full description, 4000 at most:
 
-## Content Rating
-
-- **Google Play**: Everyone (no violence, no adult content, no gambling)
-- **App Store**: 4+ (suitable for all ages)
-
-## Category
-
-- **Primary**: Health & Fitness
-- **Secondary** (Play Store): Lifestyle
-- **Secondary** (App Store): Lifestyle
-
-## Support URL
 ```
-https://productivemuslim.app/support
+«بين الصلوات» يرتّب يومك حول الصلوات الخمس. أدخل مواعيد عملك ونومك، فيضع التطبيق الصلاة أولًا ثم يوزّع العمل والطعام والقرآن والرياضة على ما بينها.
+
+يومك
+• جدول لكل يوم حسب مواقيت الصلاة في مدينتك ومواعيد عملك.
+• سماء تتغير مع الوقت الحقيقي: شروق وغروب وقمر بحسب يوم الشهر الهجري.
+• علّم ما أنجزته، وشاهد ما بقي حتى الصلاة التالية.
+
+المواقيت والأذان
+• تُحسب المواقيت على هاتفك دون إنترنت، بطرق حساب متعددة منها الهيئة المصرية وأم القرى ورابطة العالم الإسلامي.
+• أذان بأصوات متعددة مع أذان خاص بالفجر، أو اختر ملفًا صوتيًا من هاتفك.
+• تنبيه قبل الصلاة، ومفتاح لكل صلاة، وساعات هدوء.
+• أداة للشاشة الرئيسية تعرض الصلاة القادمة.
+
+المصحف
+• مصحف المدينة كاملًا، ٦٠٤ صفحات، بألوان التجويد، نهارًا وليلًا.
+• حدّد آية أو أكثر لنسخها أو سماعها أو قراءة تفسيرها أو حفظ علامة عندها.
+• ثمانية كتب تفسير وترجمة إنجليزية وثمانية قرّاء، وبحث يتجاهل التشكيل والهمزات.
+• الصفحات والتفسير الميسّر تعمل دون إنترنت. التلاوات وبقية التفاسير تحتاج إليه.
+
+العادات والتقدم
+• تابع صلواتك وعاداتك، ومنها ورد القرآن.
+• يوم المرض أو السفر أو العذر لا يكسر سلسلتك.
+• ملخص أسبوعي يوضح الصلاة التي تحتاج إلى اهتمام.
+
+رمضان
+• يُعاد ترتيب اليوم حول السحور والإفطار والتراويح.
+• عدّ تنازلي للإفطار، واهتمام خاص بالعشر الأواخر.
+
+الخصوصية
+• مجاني، بلا إعلانات، وبلا حساب إجباري.
+• بياناتك محفوظة على هاتفك. إذا أردت نسخة احتياطية سجّل الدخول بحساب Google، ويمكنك حذف الحساب ونسخه من داخل التطبيق.
+
+عربي وإنجليزي، بوضع نهاري وليلي.
 ```
 
-## Marketing URL
+## English
+
+App name:
+
 ```
-https://productivemuslim.app
+Between Prayers: Day & Quran
 ```
 
-## Privacy Policy URL
+Short description:
+
 ```
-https://productivemuslim.app/privacy
+Plan your day around prayer: prayer times, adhan, full mushaf, habits, Ramadan
 ```
+
+Full description:
+
+```
+Between Prayers arranges your day around the five daily prayers. Enter your work and sleep hours. The app puts prayer first, then fits work, meals, Quran and exercise into the time between.
+
+YOUR DAY
+• A schedule for each day, from the prayer times in your city and your work hours.
+• A sky that follows the real time: sunrise, sunset, and a moon for the day of the Hijri month.
+• Tick off what is done and see how long is left until the next prayer.
+
+PRAYER TIMES AND ADHAN
+• Times are worked out on your phone, with no internet, using one of several calculation methods.
+• A real adhan in several voices, with its own recording for Fajr, or an audio file of yours.
+• A reminder before each prayer, a switch for each prayer, and quiet hours.
+• A home screen widget with the next prayer.
+
+THE MUSHAF
+• The whole Madinah mushaf, 604 pages, with tajweed colours, for day and night.
+• Select one ayah or several to copy, hear, explain or bookmark them.
+• Eight tafsir books, an English translation, eight reciters, and a search that ignores marks.
+• The pages and one tafsir work offline. Recitations and the other tafsir books need internet.
+
+HABITS AND PROGRESS
+• Follow your prayers and habits, such as daily Quran.
+• A day of illness, travel or another excuse doesn't break your streak.
+• A weekly summary shows which prayer needs care.
+
+RAMADAN
+• The day is rebuilt around Suhoor, Iftar and Tarawih.
+• A countdown to Iftar, and the last ten nights marked.
+
+PRIVACY
+• Free, with no ads, and no account needed.
+• Your data stays on your phone. For a backup, sign in with Google. You can delete the account and its backups inside the app.
+
+In Arabic and English, light and dark.
+```
+
+## What's new, first version
+
+```
+أول إصدار من «بين الصلوات».
+```
+
+```
+The first version of Between Prayers.
+```
+
+## Other fields
+
+| Field | Value |
+|---|---|
+| Category | Lifestyle |
+| Tags | Choose from Google's list: Islamic calendar or prayer, Planner, Habit tracker |
+| Privacy policy | https://abdelrahmannazeh74.github.io/Portfolio/between-prayers/privacy.html |
+| Account deletion | https://abdelrahmannazeh74.github.io/Portfolio/between-prayers/privacy.html#delete |
+| Website | https://abdelrahmannazeh74.github.io/Portfolio/ |
