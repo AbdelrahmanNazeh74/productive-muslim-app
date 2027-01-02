@@ -6,7 +6,7 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import 'package:productive_muslim/core/errors/failures.dart';
 import 'package:productive_muslim/features/backup/data/services/isar_local_data_store.dart';
 import 'package:productive_muslim/features/backup/data/models/backup_codec.dart';

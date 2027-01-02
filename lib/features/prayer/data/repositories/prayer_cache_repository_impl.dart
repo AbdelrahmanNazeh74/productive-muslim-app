@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/prayer_times.dart';

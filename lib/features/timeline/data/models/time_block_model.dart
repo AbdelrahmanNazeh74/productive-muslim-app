@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import '../../domain/entities/time_block.dart';
 import '../../../prayer/domain/entities/prayer_times.dart';
 

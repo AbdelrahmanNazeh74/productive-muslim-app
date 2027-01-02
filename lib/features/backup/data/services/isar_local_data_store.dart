@@ -1,5 +1,5 @@
 import 'package:async/async.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../habits/data/models/habit_model.dart';

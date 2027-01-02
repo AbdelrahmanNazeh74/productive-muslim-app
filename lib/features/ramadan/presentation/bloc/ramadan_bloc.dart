@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 
 import '../../../../features/onboarding/domain/entities/user_profile.dart';
 import '../../../../features/prayer/data/repositories/prayer_time_service.dart';

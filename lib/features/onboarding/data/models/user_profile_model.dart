@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import '../../domain/entities/user_profile.dart';
 
 part 'user_profile_model.g.dart';
