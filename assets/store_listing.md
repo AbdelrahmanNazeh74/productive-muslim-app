@@ -3,8 +3,9 @@
 Copy each box into the field of the same name. Arabic is the default language;
 English is added as a translation. Pictures are in `docs/store`.
 
-Say only what the app does: it has no qibla and no adhkar book. Google refuses
-words like "best" or "number one" in a listing.
+Say only what the app does: it has no adhkar book. Google refuses words like
+"best" or "number one" in a listing, and "accurate" is not ours to promise: the
+qibla is as good as the sensor in the phone.
 
 ## Arabic (default)
 
@@ -17,7 +18,7 @@ App name, 30 characters at most:
 Short description, 80 at most:
 
 ```
-نظّم يومك حول الصلاة: مواقيت وأذان ومصحف كامل وعادات يومية ووضع رمضان
+نظّم يومك حول الصلاة: مواقيت وأذان وقبلة ومصحف كامل وعادات ووضع رمضان
 ```
 
 Full description, 4000 at most:
@@ -35,6 +36,11 @@ Full description, 4000 at most:
 • أذان بأصوات متعددة مع أذان خاص بالفجر، أو اختر ملفًا صوتيًا من هاتفك.
 • تنبيه قبل الصلاة، ومفتاح لكل صلاة، وساعات هدوء.
 • أداة للشاشة الرئيسية تعرض الصلاة القادمة.
+
+القبلة
+• اتجاه القبلة من مكانك الآن، أو من مدينتك إن لم تسمح بالموقع، دون إنترنت.
+• تُصحَّح البوصلة إلى الشمال الحقيقي، وينبهك التطبيق حين تحتاج ضبطًا أو يكون قربها مغناطيس.
+• تظهر الشمس على الدائرة في مكانها الحقيقي لتتأكد بعينك، وبها تعرف القبلة نهارًا إن لم يكن في هاتفك بوصلة.
 
 المصحف
 • مصحف المدينة كاملًا، ٦٠٤ صفحات، بألوان التجويد، نهارًا وليلًا.
@@ -69,7 +75,7 @@ Between Prayers: Day & Quran
 Short description:
 
 ```
-Plan your day around prayer: prayer times, adhan, full mushaf, habits, Ramadan
+Plan your day around prayer: times, adhan, qibla, full mushaf, habits, Ramadan
 ```
 
 Full description:
@@ -87,6 +93,11 @@ PRAYER TIMES AND ADHAN
 • A real adhan in several voices, with its own recording for Fajr, or an audio file of yours.
 • A reminder before each prayer, a switch for each prayer, and quiet hours.
 • A home screen widget with the next prayer.
+
+QIBLA
+• The direction from where you are now, or from your city if you don't allow location, with no internet.
+• The compass is corrected to true north, and the app tells you when it needs adjusting or a magnet is near.
+• The sun is drawn where the real sun is, so you can check with your own eyes. By day it also shows the way on a phone without a compass.
 
 THE MUSHAF
 • The whole Madinah mushaf, 604 pages, with tajweed colours, for day and night.

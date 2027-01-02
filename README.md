@@ -24,6 +24,12 @@ Fajr, the sun crosses each prayer, and the moon shows the day of the Hijri month
   translation, eight reciters and a search that ignores marks and hamzas. The
   text is checked letter by letter against three sources; see
   [docs/QURAN.md](docs/QURAN.md).
+- **Qibla.** The bearing comes from where the phone is, the compass is turned from
+  magnetic to true north, and the page refuses to confirm a direction while the
+  sensor is uncalibrated or a magnet is near. The sun is drawn at its real place
+  on the dial as a check, and replaces the compass on phones without one. A test
+  compares the bearing from every city that can see it with the sun's direction
+  at the minute it stands over the Kaaba.
 - **Habits and streaks.** A starter set comes from your profile. An excused day
   pauses a streak instead of breaking it.
 - **Insights.** Which prayer needs care this week, each habit against its own
@@ -51,7 +57,8 @@ Fajr, the sun crosses each prayer, and the moon shows the day of the Hijri month
 - App news needs an anonymous Firebase token. It is made only after setup, and
   turning the switch off deletes it.
 - Only an approximate location is asked for, and it is kept to about a kilometre.
-  Choosing a city replaces it.
+  Choosing a city replaces it. The qibla page uses the place where the phone is
+  and doesn't save it.
 - [Firestore rules](firestore.rules) let an account reach only its own backups,
   and check what is written.
 - Signing out of all devices closes the account's data to every earlier sign-in,
