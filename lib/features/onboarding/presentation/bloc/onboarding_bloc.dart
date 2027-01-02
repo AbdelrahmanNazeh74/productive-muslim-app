@@ -195,7 +195,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       } catch (_) {}
 
       position ??= await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.low,
+        desiredAccuracy: LocationAccuracy.high,
       ).timeout(
         const Duration(seconds: 15),
         onTimeout: () => throw TimeoutException('Location request timed out'),
